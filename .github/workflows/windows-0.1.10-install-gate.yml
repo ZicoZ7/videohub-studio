@@ -31,9 +31,11 @@ jobs:
             $file = Join-Path $env:RUNNER_TEMP "VideoHub-Studio-Setup-$version.exe"
             $proc = Start-Process -FilePath $file -ArgumentList '/S' -WindowStyle Hidden -Wait -PassThru
             if ($proc.ExitCode -ne 0) { throw "Setup $version failed with code $($proc.ExitCode)" }
-            $registry = @('HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall', 'HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall')
-            $entry = @(Get-ChildItem $registry | Get-ItemProperty | Where-Object { $_.DisplayName -eq 'VideoHub Studio' -and $_.DisplayVersion -eq $version })
-            if ($entry.Count -ne 1) { throw "Setup $version did not register exactly one installed app" }
+            $registry = @('HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall', 'HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall', 'HKLM:\SOFTWARE\WOW6432Node\Microsoft\Windows\CurrentVersion\Uninstall')
+            $matching = @(Get-ChildItem $registry -ErrorAction SilentlyContinue | Get-ItemProperty | Where-Object DisplayName -match '(?i)VideoHub')
+            $matching | Select-Object DisplayName,DisplayVersion,InstallLocation | Format-List | Out-Host
+            $entry = @($matching | Where-Object { $_.DisplayVersion -in @($version, "$version.0") })
+            if ($entry.Count -ne 1) { throw "Setup $version did not register exactly one VideoHub entry; found $($entry.Count)" }
             $candidates = @()
             if ($entry[0].InstallLocation) { $candidates += (Join-Path $entry[0].InstallLocation 'VideoHub Studio.exe') }
             $candidates += (Join-Path $env:LOCALAPPDATA 'Programs\VideoHub Studio\VideoHub Studio.exe')
@@ -41,7 +43,7 @@ jobs:
             $candidates += (Join-Path $env:ProgramFiles 'VideoHub Studio\VideoHub Studio.exe')
             $s = New-Object -ComObject WScript.Shell
             $shortcutDirs = @([Environment]::GetFolderPath('Programs'),[Environment]::GetFolderPath('CommonPrograms'),[Environment]::GetFolderPath('DesktopDirectory'),[Environment]::GetFolderPath('CommonDesktopDirectory'))
-            $links = @(Get-ChildItem -LiteralPath $shortcutDirs -Filter 'VideoHub Studio.lnk' -File -Recurse -ErrorAction SilentlyContinue)
+            $links = @(Get-ChildItem -LiteralPath $shortcutDirs -Filter '*VideoHub*.lnk' -File -Recurse -ErrorAction SilentlyContinue)
             $targets = @($links | ForEach-Object { $s.CreateShortcut($_.FullName).TargetPath })
             $candidates += $targets
             $exe = $candidates | Where-Object { $_ -and (Test-Path -LiteralPath $_ -PathType Leaf) } | Select-Object -First 1
