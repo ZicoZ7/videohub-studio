@@ -27,6 +27,21 @@ Windows x64 is the packaged edition. macOS and Linux browser-mode setup is exper
 
 </details>
 
+## Styles
+
+**Main Styles.** Version 0.1.9 includes 12 built-in styles, including Explainer Pro, 3D Film Pro, and PS2.
+
+![VideoHub Main Styles showing all 12 built-in styles](docs/screenshots/main-styles.png)
+
+<details>
+<summary>See the optional Alternative Styles catalog</summary>
+
+The optional catalog is installed separately. Its guides and preview imagery remain subject to the original publishers' terms; the screenshot shows the catalog, not content bundled with this repository.
+
+![VideoHub Alternative Styles catalog with search and category filters](docs/screenshots/alternative-styles.png)
+
+</details>
+
 ## Contribute
 
 See [CONTRIBUTING.md](CONTRIBUTING.md) for setup, tests, and pull requests. The hub listens on your own computer and does not publish footage or projects.
