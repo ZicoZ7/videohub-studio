@@ -1,0 +1,105 @@
+name: Windows installer gate for 0.1.10
+on:
+  push:
+    branches: [qa/windows-0.1.10-installer]
+jobs:
+  upgrade:
+    runs-on: windows-2025
+    timeout-minutes: 20
+    permissions:
+      contents: write
+    steps:
+      - name: Download and verify the exact Windows installers
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $old = Join-Path $env:RUNNER_TEMP 'VideoHub-Studio-Setup-0.1.8.exe'
+          $new = Join-Path $env:RUNNER_TEMP 'VideoHub-Studio-Setup-0.1.10.exe'
+          Invoke-WebRequest -Uri 'https://assets-2-prod.whop.com/public/uploads/2026-12-08/ea5c27f0-3626-4b56-89a8-7ef80e45ea7a/application.exe' -OutFile $old -TimeoutSec 180
+          gh release download v0.1.10 --repo ZicoZ7/videohub-studio --pattern 'VideoHub-Studio-Setup-0.1.10.exe' --dir $env:RUNNER_TEMP
+          if ($LASTEXITCODE) { throw 'Unable to download the approved draft' }
+          if ((Get-FileHash $old).Hash -ine 'c5e41552e003388ca11a7eaedd910ef1a0301e95f2f2cdc410026ab33d7cbcbb') { throw '0.1.8 installer digest mismatch' }
+          if ((Get-FileHash $new).Hash -ine '315f800463cfa0bd78f7078812afaff7c69cc8ee53f37055b79143c6e4a54e97') { throw '0.1.10 installer digest mismatch' }
+          if ((Get-Item $new).VersionInfo.ProductVersion -ne '0.1.10') { throw '0.1.10 installer version mismatch' }
+      - name: Install 0.1.8 on clean Windows, upgrade to 0.1.10 and verify saved project
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          function Install-Version([string]$version) {
+            $file = Join-Path $env:RUNNER_TEMP "VideoHub-Studio-Setup-$version.exe"
+            $proc = Start-Process -FilePath $file -ArgumentList '/S' -WindowStyle Hidden -Wait -PassThru
+            if ($proc.ExitCode -ne 0) { throw "Setup $version failed with code $($proc.ExitCode)" }
+            $registry = @('HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall', 'HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall')
+            $entry = @(Get-ChildItem $registry | Get-ItemProperty | Where-Object { $_.DisplayName -eq 'VideoHub Studio' -and $_.DisplayVersion -eq $version })
+            if ($entry.Count -ne 1) { throw "Setup $version did not register exactly one installed app" }
+            $candidates = @()
+            if ($entry[0].InstallLocation) { $candidates += (Join-Path $entry[0].InstallLocation 'VideoHub Studio.exe') }
+            $candidates += (Join-Path $env:LOCALAPPDATA 'Programs\VideoHub Studio\VideoHub Studio.exe')
+            $candidates += (Join-Path $env:LOCALAPPDATA 'Programs\videohub-studio\VideoHub Studio.exe')
+            $candidates += (Join-Path $env:ProgramFiles 'VideoHub Studio\VideoHub Studio.exe')
+            $s = New-Object -ComObject WScript.Shell
+            $shortcutDirs = @([Environment]::GetFolderPath('Programs'),[Environment]::GetFolderPath('CommonPrograms'),[Environment]::GetFolderPath('DesktopDirectory'),[Environment]::GetFolderPath('CommonDesktopDirectory'))
+            $links = @(Get-ChildItem -LiteralPath $shortcutDirs -Filter 'VideoHub Studio.lnk' -File -Recurse -ErrorAction SilentlyContinue)
+            $targets = @($links | ForEach-Object { $s.CreateShortcut($_.FullName).TargetPath })
+            $candidates += $targets
+            $exe = $candidates | Where-Object { $_ -and (Test-Path -LiteralPath $_ -PathType Leaf) } | Select-Object -First 1
+            if (-not $exe -or $targets -notcontains $exe) { throw "Installed executable or shortcut missing after $version" }
+            $product = (Get-Item -LiteralPath $exe).VersionInfo.ProductVersion
+            if ($product -notin @($version, "$version.0")) { throw "Wrong installed executable: $product" }
+            Write-Host "Verified registered version and shortcut: $version"
+            return $exe
+          }
+          $workspace = Join-Path $env:RUNNER_TEMP 'SyntheticVideoHubWorkspace'
+          $films = Join-Path $workspace 'films'
+          $film = Join-Path $films 'upgrade-sample'
+          $data = Join-Path $env:APPDATA 'VideoHub Studio\hub'
+          $config = Join-Path $data 'config.json'
+          $filmFile = Join-Path $film 'index.html'
+          if (Test-Path -LiteralPath $data) { throw 'Runner is not clean' }
+          $old = Install-Version '0.1.8'
+          New-Item -ItemType Directory -Path $data,$film -Force | Out-Null
+          @{baseDir=$workspace;agentActivity=$false;roots=@(@{path=$films;type='container';enabled=$true})} | ConvertTo-Json -Depth 4 | Set-Content -LiteralPath $config
+          '<!doctype html><title>Installer upgrade sample</title><canvas></canvas>' | Set-Content -LiteralPath $filmFile
+          $env:VIDEOHUB_GUARD = 'off'
+          $env:VIDEOHUB_JOBS = 'off'
+          $env:VIDEOHUB_NO_WINDOW = '1'
+          $env:VIDEOHUB_PORT = '22109'
+          $listen = 'http://127.0.0.1:22109'
+          function Check-Version($exe,[string]$version) {
+            $desktop = Start-Process -FilePath $exe -ArgumentList '--headless','--disable-gpu' -WindowStyle Hidden -PassThru
+            $serverPid = $null
+            try {
+              for ($i=0; $i -lt 100; $i++) {
+                try { $serverPid=(Invoke-RestMethod "$listen/api/ping" -TimeoutSec 2).pid; if($serverPid){break} } catch {}
+                if ($desktop.HasExited) { throw "Desktop $version exited on launch" }
+                Start-Sleep -Milliseconds 300
+              }
+              if (-not $serverPid) { throw "Desktop $version did not start its engine" }
+              $status=Invoke-RestMethod "$listen/api/app-update" -TimeoutSec 5
+              if ($status.current -ne $version) { throw "Unexpected served version $($status.current)" }
+              $effective=Invoke-RestMethod "$listen/api/config" -TimeoutSec 5
+              if ($effective.workspace -ne $workspace) { throw 'Saved workspace was not restored' }
+              $list=Invoke-RestMethod "$listen/api/projects?refresh=1" -TimeoutSec 10
+              $sample=$list.projects | Where-Object name -eq 'upgrade-sample'
+              if (-not $sample.id) { throw 'Saved project not listed' }
+              if ($version -eq '0.1.10') {
+                $studio=Invoke-RestMethod "$listen/api/studio/status" -TimeoutSec 10
+                if ($studio.styles.Count -ne 12 -or ($studio.styles | ConvertTo-Json -Depth 8) -notmatch '(?i)3d.film.pro' -or ($studio.styles | ConvertTo-Json -Depth 8) -notmatch '(?i)PS2') { throw 'New handed-off styles missing' }
+              }
+              return $sample.id
+            } finally {
+              if (-not $desktop.HasExited) { Stop-Process -Id $desktop.Id -Force }
+              if ($serverPid -and (Get-Process -Id $serverPid -ErrorAction SilentlyContinue)) { Stop-Process -Id $serverPid -Force }
+              Start-Sleep -Milliseconds 1200
+            }
+          }
+          $idBefore = Check-Version $old '0.1.8'
+          $hashConfig=(Get-FileHash $config).Hash
+          $hashProject=(Get-FileHash $filmFile).Hash
+          $new = Install-Version '0.1.10'
+          if ($new -ne $old) { throw 'Installer did not upgrade in place' }
+          $idAfter = Check-Version $new '0.1.10'
+          if ($idBefore -ne $idAfter -or (Get-FileHash $config).Hash -ne $hashConfig -or (Get-FileHash $filmFile).Hash -ne $hashProject) { throw 'Upgrade changed the saved project or settings' }
+          Write-Host 'PASS: clean 0.1.8 install, exact 0.1.10 installer in-place upgrade, shortcuts, original project and settings, new styles.'
