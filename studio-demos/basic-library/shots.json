@@ -1,0 +1,187 @@
+[
+  {
+    "name": "Stonebridge Crossing",
+    "t0": 0,
+    "t1": 3
+  },
+  {
+    "name": "Mercury Diner",
+    "t0": 3,
+    "t1": 6
+  },
+  {
+    "name": "Bayside Bakehouse",
+    "t0": 6,
+    "t1": 9
+  },
+  {
+    "name": "Gardenia Grocer",
+    "t0": 9,
+    "t1": 12
+  },
+  {
+    "name": "Tidewash Laundromat",
+    "t0": 12,
+    "t1": 15
+  },
+  {
+    "name": "Meteor Arcade",
+    "t0": 15,
+    "t1": 18
+  },
+  {
+    "name": "Blue Current Club",
+    "t0": 18,
+    "t1": 21
+  },
+  {
+    "name": "WAVE Radio Booth",
+    "t0": 21,
+    "t1": 24
+  },
+  {
+    "name": "Needle Drop Records",
+    "t0": 24,
+    "t1": 27
+  },
+  {
+    "name": "Glasswing Hotel Lobby",
+    "t0": 27,
+    "t1": 30
+  },
+  {
+    "name": "Sunspoke Bowling Lanes",
+    "t0": 30,
+    "t1": 33
+  },
+  {
+    "name": "Mirage Cinema Entrance",
+    "t0": 33,
+    "t1": 36
+  },
+  {
+    "name": "Kite Portrait Studio",
+    "t0": 36,
+    "t1": 39
+  },
+  {
+    "name": "Seabright Bus Stop",
+    "t0": 39,
+    "t1": 42
+  },
+  {
+    "name": "Citrus Boulevard",
+    "t0": 42,
+    "t1": 45
+  },
+  {
+    "name": "Whitecap Causeway",
+    "t0": 45,
+    "t1": 48
+  },
+  {
+    "name": "Beacon Service Station",
+    "t0": 48,
+    "t1": 51
+  },
+  {
+    "name": "Breakwater Yard",
+    "t0": 51,
+    "t1": 54
+  },
+  {
+    "name": "Seaglass Pool Deck",
+    "t0": 54,
+    "t1": 57
+  },
+  {
+    "name": "Saltline Lifeguard Post",
+    "t0": 57,
+    "t1": 60
+  },
+  {
+    "name": "Cypress Fishing Pier",
+    "t0": 60,
+    "t1": 63
+  },
+  {
+    "name": "Osprey Beach Court",
+    "t0": 63,
+    "t1": 66
+  },
+  {
+    "name": "Riptide Board Shop",
+    "t0": 66,
+    "t1": 69
+  },
+  {
+    "name": "Seabreeze Home · Entry Hall",
+    "t0": 69,
+    "t1": 72
+  },
+  {
+    "name": "Seabreeze Home · Living Room",
+    "t0": 72,
+    "t1": 75
+  },
+  {
+    "name": "Seabreeze Home · Bedroom",
+    "t0": 75,
+    "t1": 78
+  },
+  {
+    "name": "Seabreeze Home · Bathroom",
+    "t0": 78,
+    "t1": 81
+  },
+  {
+    "name": "Seabreeze Home · Kitchen",
+    "t0": 81,
+    "t1": 84
+  },
+  {
+    "name": "Seabreeze Home · Dining Room",
+    "t0": 84,
+    "t1": 87
+  },
+  {
+    "name": "Jazz Age · Kitchen",
+    "t0": 87,
+    "t1": 90
+  },
+  {
+    "name": "Jazz Age · Brick Entry",
+    "t0": 90,
+    "t1": 93
+  },
+  {
+    "name": "Jazz Age · Soda Fountain",
+    "t0": 93,
+    "t1": 96
+  },
+  {
+    "name": "Jazz Age · Basement Club",
+    "t0": 96,
+    "t1": 99
+  },
+  {
+    "name": "Wavecrest Marina",
+    "t0": 99,
+    "t1": 102
+  },
+  {
+    "name": "Solana Photo Lab",
+    "t0": 102,
+    "t1": 105
+  },
+  {
+    "name": "Maribel Sign Shop",
+    "t0": 105,
+    "t1": 108
+  },
+  {
+    "name": "Indigo Garage",
+    "t0": 108,
+    "t1": 111
+  }
+]

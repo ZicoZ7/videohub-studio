@@ -1,0 +1,21 @@
+.vh-caption-frame { container-type: inline-size; }
+.vh-film-caption {
+  position: absolute;
+  z-index: 4;
+  left: 8%;
+  right: 8%;
+  bottom: 15.5%;
+  color: #fff;
+  text-align: center;
+  font: 900 5.8cqw/1.14 "Arial Rounded MT Bold", "Arial Black", Arial, sans-serif;
+  letter-spacing: -.035em;
+  -webkit-text-stroke: .99cqw #121014;
+  paint-order: stroke fill;
+  text-shadow: 0 .35cqw .12cqw #121014;
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+  pointer-events: none;
+}
+.vh-caption-frame.landscape .vh-film-caption { font-size: 3.4cqw; -webkit-text-stroke-width: .56cqw; bottom: 12%; }
+
+.vh-film-caption[hidden] { display: none; }

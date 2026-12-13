@@ -1,0 +1,225 @@
+{
+  "schemaVersion": 1,
+  "shared": [
+    "SKILL.md",
+    "README.md",
+    "references/VIDEOHUB_WORKFLOW.md",
+    "references/PRODUCTION_DETAIL.md",
+    "Videohub-main/skill/videohub/SKILL.md"
+  ],
+  "styles": {
+    "basic": [
+      "references/BASIC.md",
+      "studio-demos/basic-library/shots.json"
+    ],
+    "vice-city": [
+      "references/VICE_CITY.md",
+      "references/BASIC.md",
+      "studio-demos/vice-city-library/shots.json"
+    ],
+    "3d-film": [
+      "references/3D_FILM.md",
+      "templates/styles/3d-film/assets/SOURCES.md",
+      "studio-demos/3d-film-library/shots.json"
+    ],
+    "wojak": [
+      "references/WOJAK.md",
+      "studio-demos/wojak-library/shots.json"
+    ],
+    "wojak-pro": [
+      "references/WOJAK_PRO.md",
+      "references/WOJAK.md",
+      "studio-demos/wojak-pro-library/shots.json"
+    ],
+    "vice-city-pro": [
+      "references/VICE_CITY_PRO.md",
+      "references/VICE_CITY.md",
+      "references/WOJAK_PRO.md",
+      "references/WOJAK.md",
+      "studio-demos/vice-city-pro-library/shots.json"
+    ],
+    "glass-edit": [
+      "references/GLASS_EDIT.md"
+    ],
+    "pixel-explain": [
+      "references/PIXEL_EXPLAIN.md"
+    ],
+    "vox": [
+      "references/VOX.md"
+    ],
+    "explainer-pro": [
+      "references/EXPLAINER_PRO.md"
+    ],
+    "ps2": [
+      "references/PS2.md"
+    ],
+    "3d-film-pro": [
+      "references/3D_FILM_PRO.md",
+      "references/3D_FILM.md"
+    ]
+  },
+  "files": [
+    {
+      "path": "LICENSES/ROCKETBOX/CREDITS.md",
+      "sha256": "05fc20126f73a3e03b963d53265854d0675213a65f02608d100cdcc1888f9d32"
+    },
+    {
+      "path": "LICENSES/ROCKETBOX/LICENSE",
+      "sha256": "5d7e8299f1815672b173d74b78bee2798a5a6d4ea553a873c786590b3268b43c"
+    },
+    {
+      "path": "LICENSES/ROCKETBOX/LICENSE-ROCKETBOX.md",
+      "sha256": "9ffb0f829a6cf76078e8ac6f93e2a40dc818a4427410fa9751657bdade6e0523"
+    },
+    {
+      "path": "LICENSES/THREE.txt",
+      "sha256": "8b378ebe60e2fe500158cb0ac71cb5e8b7d92953c2abcc63a0eb90499653b5bc"
+    },
+    {
+      "path": "README.md",
+      "sha256": "44a7a6ab3ee14de3cd688e19d19613609c0d504749920381b49f2a6c2a28dba0"
+    },
+    {
+      "path": "SKILL.md",
+      "sha256": "0bd5d64098ffeddeb121e6f1ce2bc1884cf1a0446a8f6a3874551f727f46b55d"
+    },
+    {
+      "path": "Videohub-main/LICENSE",
+      "sha256": "f6ce5ef9847906ba552f2daaab4e2399a0f54dc2d3e7c368a3d315df28ec9e28"
+    },
+    {
+      "path": "Videohub-main/server/resources/lemo-opuscar/LICENSE.txt",
+      "sha256": "929244b65fa3150a448f1fe90e5d0e8b680f327e808aae79235a63311f0c19eb"
+    },
+    {
+      "path": "Videohub-main/skill/videohub/SKILL.md",
+      "sha256": "edda39d1adf94416209935ee579c2ef83f7f82a8f4528024d235621eb175ad7e"
+    },
+    {
+      "path": "Videohub-main/templates/new-film/README.md",
+      "sha256": "c0d010b2f643fa15da2913580f89859047918aaeafef793dbb6b095378d6c780"
+    },
+    {
+      "path": "Videohub-main/templates/thumbnail/SCHEMA.md",
+      "sha256": "1c62840905473952e01bdedaa815ae6bae0baa7df40c3ec05860f99965ad2d8d"
+    },
+    {
+      "path": "Videohub-main/ui/style-previews/3d-film-pro-cast/CREDITS.md",
+      "sha256": "05fc20126f73a3e03b963d53265854d0675213a65f02608d100cdcc1888f9d32"
+    },
+    {
+      "path": "Videohub-main/ui/style-previews/3d-film-pro-cast/LICENSE-ROCKETBOX.md",
+      "sha256": "9ffb0f829a6cf76078e8ac6f93e2a40dc818a4427410fa9751657bdade6e0523"
+    },
+    {
+      "path": "Videohub-main/ui/style-previews/ps2-cast/CREDITS.md",
+      "sha256": "05fc20126f73a3e03b963d53265854d0675213a65f02608d100cdcc1888f9d32"
+    },
+    {
+      "path": "Videohub-main/ui/style-previews/ps2-cast/LICENSE-ROCKETBOX.md",
+      "sha256": "9ffb0f829a6cf76078e8ac6f93e2a40dc818a4427410fa9751657bdade6e0523"
+    },
+    {
+      "path": "references/3D_FILM.md",
+      "sha256": "36d2dc09de91210a6192bf68f6bc559cf7edd2f325ffd5d7493415a181dde730"
+    },
+    {
+      "path": "references/3D_FILM_PRO.md",
+      "sha256": "0ec32c08472765db4aff33bade76034f401f4878ae3d800acb75dcfddc4ec536"
+    },
+    {
+      "path": "references/BASIC.md",
+      "sha256": "9749d03d96d22ae5ddd667753aab7dc66547d3e3fbdcca005d4f0b5944f707d6"
+    },
+    {
+      "path": "references/EXPLAINER_PRO.md",
+      "sha256": "ce22404855b25d7de064804d254db38f4cc46ee51c471e0c352c67aa34aa2c8c"
+    },
+    {
+      "path": "references/GLASS_EDIT.md",
+      "sha256": "84325ffb7a005939f51142b2a301d8975a21e1e61048c691afdbef69d4db80c8"
+    },
+    {
+      "path": "references/HYBRID_EXPLAINER_PRO.md",
+      "sha256": "861e35c417882631a4ca52eb1c7f92b509f28349b4e77ba5eb53cf3308d485fe"
+    },
+    {
+      "path": "references/PIXEL_EXPLAIN.md",
+      "sha256": "0123ff879a0579c4f52941f2f502acdc45cffe1f67d40a0eb2a3e1e96d8c2b71"
+    },
+    {
+      "path": "references/PRODUCTION_DETAIL.md",
+      "sha256": "4e8459ac10ccd1fcb0c6d2205192ceb23789a2427550f028c4070b79c01fd5b7"
+    },
+    {
+      "path": "references/PS2.md",
+      "sha256": "f910475ef22146da6d21cbb9c4b44ef298464b306918d18468f47cddf5be69bb"
+    },
+    {
+      "path": "references/VICE_CITY.md",
+      "sha256": "246963b335d598b6df664729eaaec10fe36b76dc336a9ee7b581028082211285"
+    },
+    {
+      "path": "references/VICE_CITY_PRO.md",
+      "sha256": "94576f2e55ce2bc101c885f97485870feb46f3760cfc620a827945767feaed09"
+    },
+    {
+      "path": "references/VIDEOHUB_WORKFLOW.md",
+      "sha256": "72640f8d80d1fac2a57b04e87f35cec7d42ded94f2492d08266cc63bccb09afd"
+    },
+    {
+      "path": "references/VOX.md",
+      "sha256": "72fafefb4c72f360d950716e97eedcf821315fa277922c68f1fa0e1f979f7fa6"
+    },
+    {
+      "path": "references/WOJAK.md",
+      "sha256": "73f1e4d33f3523208c9fe5d22e3ce57d2cbcb8353cb6ee81e686bdd4da7c4f40"
+    },
+    {
+      "path": "references/WOJAK_PRO.md",
+      "sha256": "e0f17e1cedba307246d9c1d9ab6d948b8b90d0e66d1a492db3e52323f61ae53d"
+    },
+    {
+      "path": "studio-demos/3d-film-library/shots.json",
+      "sha256": "4609b01e94640591530811c44e7500a2c026bfb003b2b286c6327e72ee113a05"
+    },
+    {
+      "path": "studio-demos/basic-library/shots.json",
+      "sha256": "61f8e941748ec4129cb26204a91dd9141b1103106dfccf3505e9118288cbedcc"
+    },
+    {
+      "path": "studio-demos/vice-city-library/shots.json",
+      "sha256": "a32b30c872638edd8c946eead092431f0410722d2bad53d7619e0f94c7d99dd2"
+    },
+    {
+      "path": "studio-demos/vice-city-pro-library/shots.json",
+      "sha256": "653ceeb319d219d6e063582486179d712bf9ef1ebb4a93cfba0881745cc5e3c7"
+    },
+    {
+      "path": "studio-demos/wojak-library/shots.json",
+      "sha256": "83d79c7a32bc1cb5df5f43bb392d2858df6486d896ed3f196070ad6eed45f351"
+    },
+    {
+      "path": "studio-demos/wojak-pro-library/shots.json",
+      "sha256": "60f1c5955bf57e9e71432e6a81548be2834391204466531411bbc46a585e75e8"
+    },
+    {
+      "path": "templates/styles/3d-film-pro/assets/CREDITS.md",
+      "sha256": "05fc20126f73a3e03b963d53265854d0675213a65f02608d100cdcc1888f9d32"
+    },
+    {
+      "path": "templates/styles/3d-film-pro/assets/LICENSE-ROCKETBOX.md",
+      "sha256": "9ffb0f829a6cf76078e8ac6f93e2a40dc818a4427410fa9751657bdade6e0523"
+    },
+    {
+      "path": "templates/styles/3d-film/assets/SOURCES.md",
+      "sha256": "1c374018f10b975452fdf88112917e7b5296c202122a1c19661f4eadddc91b65"
+    }
+  ],
+  "omitted": [
+    "Private reference media, frame studies, screenshots, house annotations, original recordings, and working projects.",
+    "Private Wojak reference drawings and old screenshot-derived assets are not included; the editable procedural Wojak Pro style and original demos are included.",
+    "Lemo-Opuscar remains a separately acquired local checkout. No vendor guides, prompts, media or source checkout are bundled.",
+    "Windows FFmpeg and FFprobe: install a trusted copy separately before transcribing or exporting."
+  ]
+}

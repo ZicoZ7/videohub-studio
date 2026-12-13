@@ -1,0 +1,408 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark light">
+  <title>Studio · arc LockIn Crew VideoHub</title>
+  <link rel="icon" href="/icon.svg?v=2" type="image/svg+xml">
+  <script src="/theme.js"></script>
+  <link rel="stylesheet" href="/studio-theme.css">
+  <link rel="stylesheet" href="/rail.css">
+  <link rel="stylesheet" href="/studio.css">
+  <link rel="stylesheet" href="/studio-extras.css">
+  <script type="module" src="/studio.js"></script>
+  <script type="module" src="/community-setup.js"></script>
+  <script type="module" src="/media-setup.js"></script>
+</head>
+<body class="studio-page">
+  <nav class="rail" id="rail" aria-label="Main"></nav>
+  <div class="studio-shell">
+  <div class="local-strip">LOCAL WORKSPACE <span aria-hidden="true">✦</span> Video stays on this computer</div>
+  <header class="bar">
+    <a class="brand" href="/#/"><img src="/icon.svg?v=2" width="34" height="34" alt="">arc LockIn Crew VideoHub<span> / Studio</span></a>
+    <div class="studio-header-actions" id="studio-header-actions">
+    <a class="back" href="/#/">VideoHub home <span aria-hidden="true">↗</span></a>
+    </div>
+  </header>
+  <main>
+    <section id="community-first-run" class="panel community-setup" hidden aria-label="Community setup"></section>
+    <section id="ffmpeg-setup" class="panel" hidden aria-label="FFmpeg setup">
+      <h2>Set up video and audio tools</h2>
+      <p>You can browse styles and edit projects now. Transcription and renders need both FFmpeg and FFprobe.</p>
+      <p>Download FFmpeg once. VideoHub installs it only for this app. No admin access or Windows changes.</p>
+      <button class="button accent" type="button">Set up video and audio tools</button>
+      <progress class="local-progress" aria-label="Download progress" hidden max="100"></progress>
+      <p class="status" role="status"></p>
+    </section>
+    <header class="workspace-hero">
+      <div class="workspace-hero-copy">
+        <h1>Animation Studio</h1>
+        <p>Transcribe recordings, edit your timeline, and review films as they’re built.</p>
+      </div>
+      <div class="workspace-hero-art" aria-hidden="true"><img id="hero-image" src="/studio-hero.png" alt=""><span>VICE CITY</span></div>
+    </header>
+    <nav aria-label="Studio sections" class="tabs">
+      <a href="#transcribe" data-tab="transcribe">Transcribe</a>
+      <a href="#films" data-tab="films">Film library</a>
+      <a href="#cast" data-tab="cast">Cast &amp; poses</a>
+      <a href="#styles" data-tab="styles">Styles</a>
+      <a href="#locations" data-tab="locations">3D sets &amp; sound</a>
+    </nav>
+
+    <section id="transcribe" class="section" aria-label="Transcribe">
+      <div class="layout">
+        <form id="transcription-form" class="panel">
+          <h2>Add media</h2>
+          <p class="muted">Choose a video or audio file from this computer.</p>
+          <div id="drop" class="drop">
+            <span class="drop-icon" aria-hidden="true">↥</span>
+            <label class="button accent" for="media">Choose video or audio</label>
+            <input id="media" type="file" accept="audio/*,video/*,.mkv,.flac,.m4a,.opus,.wma,.avi,.aiff">
+            <p id="picked" class="muted">Or drag a file here</p>
+          </div>
+          <video id="video" controls playsinline hidden></video>
+          <audio id="audio" controls hidden></audio>
+          <label for="film">Add word timing to a film</label>
+          <select id="film"><option value="">Save a standalone transcript</option></select>
+          <button id="load-transcript" class="button subtle" type="button" disabled>Open saved film transcript</button>
+          <label for="language">Spoken language</label>
+          <select id="language"><option value="auto">Auto-detect</option><option value="en">English</option></select>
+          <button type="submit" class="button accent submit" id="transcribe-button" disabled>Transcribe</button>
+          <progress id="transcribe-progress" class="local-progress" aria-label="Transcription progress" hidden max="100"></progress>
+          <p id="work" class="status" role="status">Whisper runs locally on your CPU.</p>
+          <details id="audio-tools" class="audio-tools" hidden>
+            <summary>Trim &amp; adjust sound</summary>
+            <div class="fields">
+              <label>Start (s)<input type="number" id="trim-start" min="0" step="0.01" value="0"></label>
+              <label>End (s)<input type="number" id="trim-end" min="0" step="0.01" placeholder="End of file"></label>
+              <label>Gain (dB)<input type="number" id="trim-gain" min="-36" max="12" step="0.5" value="0"></label>
+            </div>
+            <button id="export-sound" class="button" type="button">Export edited WAV</button>
+            <a id="edited-audio-link" class="button" hidden>Download WAV</a>
+            <audio id="edited-audio" controls hidden></audio>
+          </details>
+        </form>
+
+        <div class="panel results">
+          <h2>Transcript</h2>
+          <p id="empty" class="muted">Your text and word-by-word timeline will appear here.</p>
+          <div id="result" hidden>
+            <p id="attachment" class="status" hidden></p>
+            <label for="transcript-text">Script</label>
+            <textarea id="transcript-text" class="transcript-text" dir="auto" rows="6"></textarea>
+            <div id="downloads" class="actions"></div>
+            <h3>Word timeline</h3>
+            <p class="muted">Select a word to edit its text and timing, and jump to its place in the recording.</p>
+            <div id="timeline" class="timeline" aria-label="Word timeline"></div>
+            <div id="word-editor" class="fields" hidden>
+              <label>Text<input id="edit-word" type="text" autocomplete="off"></label>
+              <label>Start (s)<input id="edit-start" type="number" min="0" step="0.001"></label>
+              <label>End (s)<input id="edit-end" type="number" min="0" step="0.001"></label>
+            </div>
+            <div class="actions edit-actions">
+              <button id="new-word" type="button">Add word</button>
+              <button id="update-word" type="button" hidden>Update word</button>
+              <button id="remove-word" type="button" hidden>Remove word</button>
+            </div>
+            <label id="apply-label" hidden><input id="apply-timing" type="checkbox"> Use edited timing in VideoHub</label>
+            <button id="save-transcript" class="button accent" type="button">Save edits</button>
+            <p id="edit-status" class="status" role="status"></p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="films" class="section" hidden aria-label="Film library">
+      <div class="panel film-panel">
+        <div class="film-heading">
+          <div><h2>Film library</h2><p class="muted">Watch the live build or a saved version. Pause on a frame, draw a marker or attach a reference image, then send the note.</p></div>
+          <a id="full-review" class="button" hidden>Full-size review ↗</a>
+        </div>
+        <div class="fields film-fields">
+          <label>Film<select id="library-film"></select></label>
+          <label>Version<select id="library-version"></select></label>
+        </div>
+        <p id="film-status" class="status" role="status"></p>
+        <iframe id="film-review" title="VideoHub film player and frame notes" hidden></iframe>
+      </div>
+    </section>
+
+    <section id="cast" class="section" hidden aria-label="Cast and poses">
+      <div class="layout cast-layout">
+        <div class="panel art-panel" id="toon-cast-preview">
+          <div class="art-stage" id="art" aria-label="Character preview"></div>
+          <div class="art-caption"><div><h2 id="character-name">Cast preview</h2><p id="character-role" class="muted"></p></div><div class="actions">
+            <button id="animate" class="button" type="button" aria-pressed="false">Animate</button>
+            <button id="save-character" class="button" type="button">Save SVG</button>
+          </div></div>
+        </div>
+        <div class="panel art-panel" id="film-cast-preview" hidden>
+          <div class="art-stage film-cast-stage" id="film-cast-stage" aria-label="3D character preview"></div>
+          <div class="art-caption"><div><h2 id="film-cast-name">Cast preview</h2><p id="film-cast-role" class="muted"></p></div><div class="actions">
+            <button id="film-cast-role-alternative" type="button" hidden></button>
+            <button id="film-cast-play" class="button" type="button" aria-pressed="false" disabled>Animate</button>
+            <button id="film-cast-save" class="button" type="button" disabled>Save PNG</button>
+          </div></div>
+        </div>
+        <div class="panel art-panel" id="rocket-cast-preview" hidden>
+          <div class="art-stage film-cast-stage rocket-cast-stage" aria-label="Rocketbox 3D character preview"><canvas id="rocket-cast-canvas" width="660" height="620"></canvas></div>
+          <div class="art-caption"><div><h2 id="rocket-cast-name">Rocketbox cast</h2><p id="rocket-cast-role" class="muted"></p></div><div class="actions">
+            <button id="rocket-cast-play" class="button" type="button" aria-pressed="false" disabled>Animate</button>
+            <button id="rocket-cast-save" class="button" type="button" disabled>Save PNG</button>
+          </div></div>
+        </div>
+        <div class="panel controls">
+          <h2>Character controls</h2>
+          <label for="cast-style">Art style</label>
+          <select id="cast-style"><option value="vice-city">Vice City</option><option value="vice-city-pro">Vice City Pro</option><option value="basic">Basic</option><option value="3d-film">3D Film</option><option value="3d-film-pro">3D Film Pro</option><option value="ps2">PS2</option><option value="wojak">Wojak Basic</option><option value="wojak-pro">Wojak Pro</option></select>
+          <div id="toon-cast-controls">
+          <label for="character">Character</label><select id="character"></select>
+          <label for="pose">Pose</label><select id="pose"></select>
+            <div id="wojak-view-control" hidden>
+              <label for="wojak-view">View</label><select id="wojak-view"><option value="0" selected>Front</option><option value="0.32">Slight turn</option><option value="0.63">Three-quarter</option><option value="side">Side</option><option value="back">Back</option><option value="face">Face close-up</option></select>
+            </div>
+          <div id="human-controls">
+            <label for="mood">Expression</label><select id="mood"></select>
+            <div id="wojak-effects" class="body-fields" hidden>
+              <div><label for="wojak-emotion">Emotion intensity <output id="wojak-emotion-value" for="wojak-emotion">100%</output></label>
+                <input id="wojak-emotion" type="range" min="0" max="100" value="100"></div>
+              <div><label for="wojak-exertion">Exertion and sweat <output id="wojak-exertion-value" for="wojak-exertion">0%</output></label>
+                <input id="wojak-exertion" type="range" min="0" max="100" value="0"></div>
+            </div>
+            <div id="cast-wardrobe">
+            <label for="outfit">Outfit</label><select id="outfit"></select>
+            <div class="body-fields">
+              <div><label for="body-build">Body build</label><select id="body-build"></select></div>
+              <div><label for="body-height">Height</label><select id="body-height"></select></div>
+            </div>
+            <div class="color-row">
+              <label>Primary <input type="color" id="primary"></label>
+              <label>Accent <input type="color" id="secondary"></label>
+            </div>
+            </div>
+            <label for="mouth">Mouth</label><select id="mouth"></select>
+            <div class="checks"><label><input type="checkbox" id="blink"> Blink</label><label><input type="checkbox" id="prop" checked> Hand prop</label></div>
+            <button type="button" id="reset" class="button">Reset appearance</button>
+          </div>
+          </div>
+          <div id="film-cast-controls" hidden>
+            <label for="film-cast-character">Character</label><select id="film-cast-character"></select>
+            <label for="film-cast-outfit">Outfit</label><select id="film-cast-outfit"></select>
+            <div class="body-fields">
+              <div><label for="film-cast-build">Body build</label><select id="film-cast-build"></select></div>
+              <div><label for="film-cast-height">Height</label><select id="film-cast-height"></select></div>
+            </div>
+            <label for="film-cast-action">Pose or action</label><select id="film-cast-action"></select>
+            <label for="film-cast-expression">Expression</label><select id="film-cast-expression"></select>
+            <label for="film-cast-mouth">Mouth</label><select id="film-cast-mouth"><option value="">Follow expression</option><option value="closed">Closed</option><option value="talk">Talk</option><option value="wide">Wide</option><option value="ee">Ee</option><option value="oo">Oo</option></select>
+            <div class="checks"><label><input id="film-cast-blink" type="checkbox"> Blink</label><label><input id="film-cast-hand-prop" type="checkbox" checked> Hand prop</label></div>
+            <label for="film-cast-accessory">Held item</label><select id="film-cast-accessory"></select>
+            <label for="film-cast-gaze">Head direction</label><select id="film-cast-gaze"></select>
+            <label for="film-cast-angle">View</label><select id="film-cast-angle"><option value="0">Front</option><option value="34">Three-quarter</option><option value="90">Side</option><option value="180">Back</option><option value="face">Face close-up</option></select>
+          </div>
+          <div id="rocket-cast-controls" hidden>
+            <label for="rocket-cast-character">Character and fitted outfit</label><select id="rocket-cast-character"></select>
+            <label for="rocket-cast-action">Pose or action</label><select id="rocket-cast-action"></select>
+            <label for="rocket-cast-seek">Action time <output id="rocket-cast-time" for="rocket-cast-seek">0.00 s</output></label>
+            <input id="rocket-cast-seek" type="range" min="0" max="1" step="0.01" value="0" disabled>
+            <div class="body-fields">
+              <div><label for="rocket-cast-view">View</label><select id="rocket-cast-view"><option value="0">Front</option><option value="34">Three-quarter</option><option value="90">Side</option><option value="180">Back</option><option value="face">Face close-up</option></select></div>
+              <div><label for="rocket-cast-expression">Expression</label><select id="rocket-cast-expression"><option value="calm">Calm</option><option value="attentive">Attentive</option><option value="pleased">Pleased</option><option value="concerned">Concerned</option><option value="surprised">Surprised</option><option value="skeptical">Skeptical</option></select></div>
+            </div>
+            <label for="rocket-cast-mouth">Mouth</label><select id="rocket-cast-mouth"><option value="">Follow expression</option><option value="closed">Closed</option><option value="talk">Speech test</option><option value="ah">Ah</option><option value="ee">Ee</option><option value="oo">Oo</option></select>
+            <label for="rocket-cast-gaze">Head and gaze</label><select id="rocket-cast-gaze"><option value="0">Forward</option><option value="-1">Look left</option><option value="1">Look right</option></select>
+            <div class="checks"><label><input id="rocket-cast-blink" type="checkbox" checked> Blink</label><label><input id="rocket-cast-in-place" type="checkbox" checked> In place</label></div>
+            <p class="muted">The outfit belongs to the model. Pick another character for a different ready-fitted outfit.</p>
+          </div>
+        </div>
+      </div>
+      <details class="panel pose-panel" id="toon-cast-poses" open><summary>All poses for this character</summary><div id="pose-grid" class="pose-grid"></div></details>
+      <details class="panel pose-panel" id="film-cast-poses" open hidden><summary>3D poses and actions</summary><div id="film-cast-grid" class="pose-grid"></div></details>
+      <details class="panel pose-panel" id="rocket-cast-poses" open hidden><summary>Rocketbox actions</summary><div id="rocket-cast-grid" class="actions"></div></details>
+      <p id="cast-error" class="status" role="status"></p>
+    </section>
+
+    <section id="styles" class="section" hidden aria-label="Styles">
+      <div class="panel style-library">
+        <h2>Main Styles</h2>
+        <div id="main-style-cards" class="style-cards"></div>
+      </div>
+      <div class="panel style-library">
+        <h2>Alternative Styles</h2>
+        <div class="style-filters">
+          <label>Search styles<input id="alternative-style-search" type="search"></label>
+          <label>Category<select id="alternative-style-category"></select></label>
+        </div>
+        <div id="alternative-style-cards" class="style-cards"></div>
+        <button id="alternative-style-more" class="button" type="button" hidden>Show more</button>
+        <p id="alternative-style-status" class="status" role="status">Loading alternative styles…</p>
+      </div>
+      <dialog id="glass-edit-preview" class="panel style-dialog" aria-labelledby="glass-edit-title">
+        <div class="film-heading"><h2 id="glass-edit-title">Glass Edit</h2><button id="glass-edit-close" type="button" aria-label="Close preview">×</button></div>
+        <canvas id="glass-edit-canvas" width="1280" height="720" aria-label="Glass Edit motion study"></canvas>
+        <div class="actions">
+          <button id="glass-edit-play" type="button" disabled>Play</button>
+          <button id="glass-edit-mute" type="button" aria-pressed="false" disabled>Mute</button>
+          <select id="glass-edit-study" aria-label="Motion study">
+            <option value="launch">Daymark launch</option>
+            <option value="workflow">Draftline workflow</option>
+          </select>
+          <input id="glass-edit-seek" type="range" min="0" max="0" value="0" aria-label="Preview position" disabled>
+          <button id="glass-edit-guide" type="button" aria-controls="glass-edit-document" aria-expanded="false">Style guide</button>
+        </div>
+        <section id="glass-edit-document" class="style-document" aria-label="Glass Edit style guide" tabindex="0" hidden></section>
+        <p id="glass-edit-feedback" class="status" role="status"></p>
+      </dialog>
+      <dialog id="pixel-explain-preview" class="panel style-dialog" aria-labelledby="pixel-explain-title">
+        <div class="film-heading"><h2 id="pixel-explain-title">Pixel Explain</h2><button id="pixel-explain-close" type="button" aria-label="Close preview">×</button></div>
+        <canvas id="pixel-explain-canvas" width="540" height="960" aria-label="Lantern Market motion study"></canvas>
+        <div class="actions">
+          <button id="pixel-explain-play" type="button" disabled>Play</button>
+          <button id="pixel-explain-mute" type="button" aria-pressed="false" disabled>Mute</button>
+          <select id="pixel-explain-study" aria-label="Pixel Explain study">
+            <option value="market">Lantern Market · Character-led</option>
+            <option value="layout">Stall Layout · Props &amp; Diagrams</option>
+          </select>
+          <input id="pixel-explain-seek" type="range" min="0" max="0" value="0" aria-label="Preview position" disabled>
+          <button id="pixel-explain-guide" type="button" aria-controls="pixel-explain-document" aria-expanded="false">Style guide</button>
+        </div>
+        <section id="pixel-explain-document" class="style-document" aria-label="Pixel Explain style guide" tabindex="0" hidden></section>
+        <p id="pixel-explain-feedback" class="status" role="status"></p>
+      </dialog>
+      <dialog id="explainer-pro-preview" class="panel style-dialog" aria-labelledby="explainer-pro-title">
+        <div class="film-heading"><h2 id="explainer-pro-title">Explainer Pro</h2><button id="explainer-pro-close" type="button" aria-label="Close preview">x</button></div>
+        <canvas id="explainer-pro-canvas" width="720" height="1280" aria-label="Explainer Pro motion study"></canvas>
+        <div class="actions">
+          <button id="explainer-pro-play" type="button" disabled>Play</button>
+          <button id="explainer-pro-mute" type="button" aria-pressed="false" disabled>Mute</button>
+          <select id="explainer-pro-study" aria-label="Explainer Pro study">
+            <option value="flask">Inside a Vacuum Flask</option>
+            <option value="zipper">How a Zipper Locks</option>
+            <option value="coin">The Coin That Reappears</option>
+            <option value="draft">The Draft Under the Door</option>
+            <option value="echo">One Clap, Two Sounds</option>
+            <option value="bag">The Backpack That Pulls Back</option>
+            <option value="pendulum">Two Pendulums</option>
+            <option value="shadow">The Shadow That Grows</option>
+            <option value="belt">Where the Checkout Belt Goes</option>
+            <option value="sink">Where the Splash Goes</option>
+            <option value="lens">The Phone That Goes Dark</option>
+            <option value="buzz">Why the Nightstand Buzzes</option>
+            <option value="gear">What a Lower Bike Gear Changes</option>
+          </select>
+          <input id="explainer-pro-seek" type="range" min="0" max="0" value="0" aria-label="Preview position" disabled>
+          <button id="explainer-pro-guide" type="button" aria-controls="explainer-pro-document" aria-expanded="false">Style guide</button>
+        </div>
+        <section id="explainer-pro-document" class="style-document" aria-label="Explainer Pro style guide" tabindex="0" hidden></section>
+        <p id="explainer-pro-feedback" class="status" role="status"></p>
+      </dialog>
+      <dialog id="3d-film-pro-preview" class="panel style-dialog" aria-labelledby="3d-film-pro-title">
+        <div class="film-heading"><h2 id="3d-film-pro-title">3D Film Pro</h2><button id="3d-film-pro-close" type="button" aria-label="Close preview">x</button></div>
+        <canvas id="3d-film-pro-canvas" width="960" height="540" aria-label="3D Film Pro motion study"></canvas>
+        <div class="actions">
+          <button id="3d-film-pro-play" type="button" disabled>Play</button>
+          <button id="3d-film-pro-mute" type="button" aria-pressed="false" disabled>Mute</button>
+          <input id="3d-film-pro-seek" type="range" min="0" max="0" value="0" aria-label="Preview position" disabled>
+          <button id="3d-film-pro-guide" type="button" aria-controls="3d-film-pro-document" aria-expanded="false">Style guide</button>
+        </div>
+        <section id="3d-film-pro-document" class="style-document" aria-label="3D Film Pro style guide" tabindex="0" hidden></section>
+        <p id="3d-film-pro-feedback" class="status" role="status"></p>
+      </dialog>
+      <dialog id="ps2-preview" class="panel style-dialog" aria-labelledby="ps2-title">
+        <div class="film-heading"><h2 id="ps2-title">PS2</h2><button id="ps2-close" type="button" aria-label="Close preview">x</button></div>
+        <canvas id="ps2-canvas" width="540" height="960" aria-label="PS2 motion study"></canvas>
+        <div class="actions">
+          <button id="ps2-play" type="button" disabled>Play</button>
+          <button id="ps2-mute" type="button" aria-pressed="false" disabled>Mute</button>
+          <select id="ps2-study" aria-label="PS2 study">
+            <option value="montage">Last Tram (9:16)</option>
+            <option value="dialogue">At the Terminus (4:3)</option>
+            <option value="winter">Winter Crossing (9:16, 34.4s)</option><option value="coast">Coast After Hours (9:16, 34.1s)</option></select>
+          <input id="ps2-seek" type="range" min="0" max="0" value="0" aria-label="Preview position" disabled>
+          <button id="ps2-guide" type="button" aria-controls="ps2-document" aria-expanded="false">Style guide</button>
+        </div>
+        <section id="ps2-document" class="style-document" aria-label="PS2 style guide" tabindex="0" hidden></section>
+        <p id="ps2-feedback" class="status" role="status"></p>
+      </dialog>
+      <dialog id="vox-preview" class="panel style-dialog" aria-labelledby="vox-title">
+        <div class="film-heading"><h2 id="vox-title">Vox</h2><button id="vox-close" type="button" aria-label="Close preview">×</button></div>
+        <canvas id="vox-canvas" width="540" height="960" aria-label="Vox motion study"></canvas>
+        <div class="actions">
+          <button id="vox-play" type="button" disabled>Play</button>
+          <button id="vox-mute" type="button" aria-pressed="false" disabled>Mute</button>
+          <select id="vox-study" aria-label="Vox study">
+            <option value="files">Two of Three · Interface and data</option>
+            <option value="greenwich">Why Greenwich? · Geography</option>
+            <option value="people">The Spare Key · Pixel People</option>
+          </select>
+          <input id="vox-seek" type="range" min="0" max="0" value="0" aria-label="Preview position" disabled>
+          <button id="vox-guide" type="button" aria-controls="vox-document" aria-expanded="false">Style guide</button>
+        </div>
+        <section id="vox-document" class="style-document" aria-label="Vox style guide" tabindex="0" hidden></section>
+        <p id="vox-feedback" class="status" role="status"></p>
+      </dialog>
+      <dialog id="alternative-style-preview" class="panel style-dialog">
+        <div class="film-heading"><h2 id="alternative-style-title"></h2><button id="alternative-style-close" type="button" aria-label="Close preview">×</button></div>
+        <div id="alternative-style-media"></div>
+        <div class="actions">
+          <button id="alternative-style-guide" type="button" aria-expanded="false" aria-controls="alternative-style-document">Style guide</button>
+          <button id="alternative-style-skill" type="button" aria-expanded="false" aria-controls="alternative-style-document">Skill instructions</button>
+          <button id="alternative-style-copy" type="button">Copy style prompt</button>
+        </div>
+        <section id="alternative-style-document" class="style-document" aria-label="Style documentation" tabindex="0" hidden></section>
+        <form id="alternative-style-form" class="style-filters">
+          <label>Film<select id="alternative-style-film"></select></label>
+          <button id="alternative-style-save" type="submit" class="button accent" disabled>Save for film</button>
+        </form>
+        <p id="alternative-style-feedback" class="status" role="status"></p>
+      </dialog>
+    </section>
+    <section id="locations" class="section" hidden aria-label="3D sets and sound">
+      <div class="layout">
+        <div class="panel art-panel">
+          <div id="set-view" class="set-view"><p>Loading the set library…</p></div>
+          <div class="art-caption set-control">
+            <div class="set-fields">
+              <label>Art style<select id="sets-style"><option value="vice-city">Vice City</option><option value="vice-city-pro">Vice City Pro</option><option value="basic">Basic</option><option value="3d-film">3D Film</option><option value="wojak">Wojak Basic</option><option value="wojak-pro">Wojak Pro</option></select></label>
+              <label id="sets-browse-label" hidden>Browse<select id="sets-browse"><option value="location">Locations</option><option value="prop">Standalone props</option></select></label>
+              <label id="location-label">Location<select id="location"></select></label>
+              <label id="prop-label" hidden>Prop<select id="location-prop"></select></label>
+              <label>Lighting<select id="set-look" disabled>
+                <option value="">Set default</option><option value="day">Day</option><option value="golden">Golden hour</option>
+                <option value="night">Night</option><option value="overcast">Overcast</option><option value="rain">Rain</option>
+              </select></label>
+              <label id="set-background-label" hidden>Background<select id="set-background">
+                <option value="">Shot default</option><option value="room">Room</option><option value="bold">Bold color</option>
+              </select></label>
+              <label id="set-color-label" hidden>Background color <input id="set-color" type="color" value="#f5f7d5"></label>
+              <label id="set-weather-label" hidden>Weather<select id="set-weather">
+                <option value="">Shot default</option><option value="clear">Clear</option><option value="overcast">Overcast</option>
+                <option value="rain">Rain</option><option value="snow">Snow</option>
+              </select></label>
+            </div>
+            <div class="actions"><button id="play-set" class="button" disabled type="button">Play shot</button><a id="review" class="button accent" hidden>Open live review</a></div>
+          </div>
+          <p id="location-status" class="status" role="status"></p>
+        </div>
+        <div class="panel">
+          <h2>Sound effects</h2>
+          <label for="sound-search">Find a sound</label><input id="sound-search" type="search" placeholder="Search sounds">
+          <div id="sound-library" class="sound-list"></div>
+          <a id="download-effect" class="button subtle" hidden>Download WAV</a>
+          <audio id="sound-preview" controls hidden></audio>
+          <details class="audio-tools">
+            <summary>Add a sound to the library</summary>
+            <label>Sound file<input id="new-effect-file" type="file" accept="audio/*,video/*,.mkv"></label>
+            <label>Reusable name<input id="new-effect-name" type="text" placeholder="Example: elevator-bell" maxlength="70"></label>
+            <button id="add-effect" type="button" class="button accent">Add sound</button>
+            <p id="sound-status" class="status" role="status"></p>
+          </details>
+        </div>
+      </div>
+    </section>
+  </main>
+  </div>
+</body>
+</html>
+

@@ -1,0 +1,97 @@
+[
+  {
+    "name": "Study desk",
+    "t0": 0,
+    "t1": 4
+  },
+  {
+    "name": "Tabletop insert",
+    "t0": 4,
+    "t1": 7
+  },
+  {
+    "name": "Bedroom",
+    "t0": 7,
+    "t1": 10.5
+  },
+  {
+    "name": "Hallway threshold",
+    "t0": 10.5,
+    "t1": 14
+  },
+  {
+    "name": "Gym bench",
+    "t0": 14,
+    "t1": 17.5
+  },
+  {
+    "name": "Demo · Phone distraction",
+    "t0": 17.5,
+    "t1": 20.5
+  },
+  {
+    "name": "Demo · Friends at the desk",
+    "t0": 20.5,
+    "t1": 24.5
+  },
+  {
+    "name": "Demo · Micah, Rina and their pets",
+    "t0": 24.5,
+    "t1": 28.5
+  },
+  {
+    "name": "Demo · Supporting cast",
+    "t0": 28.5,
+    "t1": 32.5
+  },
+  {
+    "name": "Open field",
+    "t0": 32.5,
+    "t1": 35.5
+  },
+  {
+    "name": "Chapter card",
+    "t0": 35.5,
+    "t1": 37
+  },
+  {
+    "name": "Study desk over the shoulder",
+    "t0": 37,
+    "t1": 41
+  },
+  {
+    "name": "Prop · Book",
+    "t0": 41,
+    "t1": 43
+  },
+  {
+    "name": "Prop · Notepad",
+    "t0": 43,
+    "t1": 45
+  },
+  {
+    "name": "Prop · Phone",
+    "t0": 45,
+    "t1": 47
+  },
+  {
+    "name": "Prop · Timer",
+    "t0": 47,
+    "t1": 49
+  },
+  {
+    "name": "Prop · Laptop",
+    "t0": 49,
+    "t1": 51
+  },
+  {
+    "name": "Prop · Calendar",
+    "t0": 51,
+    "t1": 53
+  },
+  {
+    "name": "Prop · Barbell",
+    "t0": 53,
+    "t1": 55
+  }
+]

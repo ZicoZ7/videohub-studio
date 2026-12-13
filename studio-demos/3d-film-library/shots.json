@@ -1,0 +1,537 @@
+[
+  {
+    "name": "Signal room",
+    "t0": 0,
+    "t1": 3
+  },
+  {
+    "name": "Service corridor",
+    "t0": 3,
+    "t1": 6
+  },
+  {
+    "name": "River deck",
+    "t0": 6,
+    "t1": 9
+  },
+  {
+    "name": "Workshop",
+    "t0": 9,
+    "t1": 12
+  },
+  {
+    "name": "Motel walk",
+    "t0": 12,
+    "t1": 15
+  },
+  {
+    "name": "Marine gallery",
+    "t0": 15,
+    "t1": 18
+  },
+  {
+    "name": "Walnut conference room",
+    "t0": 18,
+    "t1": 20.5
+  },
+  {
+    "name": "Raked cinema auditorium",
+    "t0": 20.5,
+    "t1": 23
+  },
+  {
+    "name": "Mystery film hallway",
+    "t0": 23,
+    "t1": 25.5
+  },
+  {
+    "name": "Mystery film bungalow",
+    "t0": 25.5,
+    "t1": 28
+  },
+  {
+    "name": "Home · Entry hall",
+    "t0": 28,
+    "t1": 31
+  },
+  {
+    "name": "Home · Living room",
+    "t0": 31,
+    "t1": 34
+  },
+  {
+    "name": "Home · Bedroom",
+    "t0": 34,
+    "t1": 37
+  },
+  {
+    "name": "Home · Bathroom",
+    "t0": 37,
+    "t1": 40
+  },
+  {
+    "name": "Home · Kitchen",
+    "t0": 40,
+    "t1": 43
+  },
+  {
+    "name": "Home · Dining room",
+    "t0": 43,
+    "t1": 46
+  },
+  {
+    "name": "Mercury Diner",
+    "t0": 46,
+    "t1": 48.5
+  },
+  {
+    "name": "Bayside Bakehouse",
+    "t0": 48.5,
+    "t1": 51
+  },
+  {
+    "name": "Gardenia Grocer",
+    "t0": 51,
+    "t1": 53.5
+  },
+  {
+    "name": "Tidewash Laundromat",
+    "t0": 53.5,
+    "t1": 56
+  },
+  {
+    "name": "Meteor Arcade",
+    "t0": 56,
+    "t1": 58.5
+  },
+  {
+    "name": "Blue Current Club",
+    "t0": 58.5,
+    "t1": 61
+  },
+  {
+    "name": "WAVE Radio Booth",
+    "t0": 61,
+    "t1": 63.5
+  },
+  {
+    "name": "Needle Drop Records",
+    "t0": 63.5,
+    "t1": 66
+  },
+  {
+    "name": "Glasswing Hotel Lobby",
+    "t0": 66,
+    "t1": 68.5
+  },
+  {
+    "name": "Sunspoke Bowling Lanes",
+    "t0": 68.5,
+    "t1": 71
+  },
+  {
+    "name": "Mirage Cinema Entrance",
+    "t0": 71,
+    "t1": 73.5
+  },
+  {
+    "name": "Kite Portrait Studio",
+    "t0": 73.5,
+    "t1": 76
+  },
+  {
+    "name": "Seabright Bus Stop",
+    "t0": 76,
+    "t1": 78.5
+  },
+  {
+    "name": "Citrus Boulevard",
+    "t0": 78.5,
+    "t1": 81
+  },
+  {
+    "name": "Whitecap Causeway",
+    "t0": 81,
+    "t1": 83.5
+  },
+  {
+    "name": "Beacon Service Station",
+    "t0": 83.5,
+    "t1": 86
+  },
+  {
+    "name": "Breakwater Yard",
+    "t0": 86,
+    "t1": 88.5
+  },
+  {
+    "name": "Seaglass Pool Deck",
+    "t0": 88.5,
+    "t1": 91
+  },
+  {
+    "name": "Saltline Lifeguard Post",
+    "t0": 91,
+    "t1": 93.5
+  },
+  {
+    "name": "Cypress Fishing Pier",
+    "t0": 93.5,
+    "t1": 96
+  },
+  {
+    "name": "Osprey Beach Court",
+    "t0": 96,
+    "t1": 98.5
+  },
+  {
+    "name": "Riptide Board Shop",
+    "t0": 98.5,
+    "t1": 101
+  },
+  {
+    "name": "Jazz Age · Kitchen",
+    "t0": 101,
+    "t1": 103.5
+  },
+  {
+    "name": "Jazz Age · Brick Entry",
+    "t0": 103.5,
+    "t1": 106
+  },
+  {
+    "name": "Jazz Age · Soda Fountain",
+    "t0": 106,
+    "t1": 108.5
+  },
+  {
+    "name": "Jazz Age · Basement Club",
+    "t0": 108.5,
+    "t1": 111
+  },
+  {
+    "name": "Wavecrest Marina",
+    "t0": 111,
+    "t1": 113.5
+  },
+  {
+    "name": "Solana Photo Lab",
+    "t0": 113.5,
+    "t1": 116
+  },
+  {
+    "name": "Maribel Sign Shop",
+    "t0": 116,
+    "t1": 118.5
+  },
+  {
+    "name": "Indigo Garage",
+    "t0": 118.5,
+    "t1": 121
+  },
+  {
+    "name": "Operations office",
+    "t0": 121,
+    "t1": 123.5
+  },
+  {
+    "name": "Maintenance bay",
+    "t0": 123.5,
+    "t1": 126
+  },
+  {
+    "name": "Sunset Boardwalk Steps",
+    "t0": 126,
+    "t1": 128.5
+  },
+  {
+    "name": "Coastal steps and crosswalk",
+    "t0": 128.5,
+    "t1": 131
+  },
+  {
+    "name": "Coastal terrace and travel hotel",
+    "t0": 131,
+    "t1": 133.5
+  },
+  {
+    "name": "Travel hotel elevator",
+    "t0": 133.5,
+    "t1": 136
+  },
+  {
+    "name": "Prop · Vintage radio transceiver",
+    "t0": 136,
+    "t1": 139
+  },
+  {
+    "name": "Prop · Control pedestal",
+    "t0": 139,
+    "t1": 142
+  },
+  {
+    "name": "Prop · Upholstered sofa",
+    "t0": 142,
+    "t1": 145
+  },
+  {
+    "name": "Prop · Bed",
+    "t0": 145,
+    "t1": 148
+  },
+  {
+    "name": "Prop · Wooden coffee table",
+    "t0": 148,
+    "t1": 151
+  },
+  {
+    "name": "Prop · Floor lamp",
+    "t0": 151,
+    "t1": 154
+  },
+  {
+    "name": "Prop · Bath tub",
+    "t0": 154,
+    "t1": 157
+  },
+  {
+    "name": "Prop · Field equipment case",
+    "t0": 157,
+    "t1": 159.16666666666666
+  },
+  {
+    "name": "Prop · Clipboard",
+    "t0": 159.16666666666666,
+    "t1": 161.33333333333334
+  },
+  {
+    "name": "Prop · Flashlight",
+    "t0": 161.33333333333334,
+    "t1": 163.5
+  },
+  {
+    "name": "Prop · Handheld radio",
+    "t0": 163.5,
+    "t1": 165.66666666666666
+  },
+  {
+    "name": "Prop · Booth",
+    "t0": 165.66666666666666,
+    "t1": 167.83333333333334
+  },
+  {
+    "name": "Prop · Arcade cabinet",
+    "t0": 167.83333333333334,
+    "t1": 170
+  },
+  {
+    "name": "Prop · Washer",
+    "t0": 170,
+    "t1": 172.16666666666666
+  },
+  {
+    "name": "Prop · Telephone",
+    "t0": 172.16666666666666,
+    "t1": 174.33333333333334
+  },
+  {
+    "name": "Prop · Shop cart",
+    "t0": 174.33333333333334,
+    "t1": 176.5
+  },
+  {
+    "name": "Prop · Table",
+    "t0": 176.5,
+    "t1": 178.66666666666666
+  },
+  {
+    "name": "Prop · Speaker",
+    "t0": 178.66666666666666,
+    "t1": 180.83333333333334
+  },
+  {
+    "name": "Prop · Pin Rack",
+    "t0": 180.83333333333334,
+    "t1": 183
+  },
+  {
+    "name": "Prop · Bus Stop",
+    "t0": 183,
+    "t1": 185.16666666666666
+  },
+  {
+    "name": "Prop · Tower",
+    "t0": 185.16666666666666,
+    "t1": 187.33333333333334
+  },
+  {
+    "name": "Prop · Basket",
+    "t0": 187.33333333333334,
+    "t1": 189.5
+  },
+  {
+    "name": "Prop · Gas Pump",
+    "t0": 189.5,
+    "t1": 191.66666666666666
+  },
+  {
+    "name": "Prop · Wooden display shelves",
+    "t0": 191.66666666666666,
+    "t1": 193.83333333333334
+  },
+  {
+    "name": "Prop · Park bench",
+    "t0": 193.83333333333334,
+    "t1": 196
+  },
+  {
+    "name": "Prop · Sedan",
+    "t0": 196,
+    "t1": 198.16666666666666
+  },
+  {
+    "name": "Prop · Wooden crate",
+    "t0": 198.16666666666666,
+    "t1": 200.33333333333334
+  },
+  {
+    "name": "Prop · Umbrella",
+    "t0": 200.33333333333334,
+    "t1": 202.5
+  },
+  {
+    "name": "Prop · Surfboard",
+    "t0": 202.5,
+    "t1": 204.66666666666666
+  },
+  {
+    "name": "Prop · Bottle",
+    "t0": 204.66666666666666,
+    "t1": 206.83333333333334
+  },
+  {
+    "name": "Prop · Cup",
+    "t0": 206.83333333333334,
+    "t1": 209
+  },
+  {
+    "name": "Prop · Door",
+    "t0": 209,
+    "t1": 211.16666666666666
+  },
+  {
+    "name": "Prop · Pendant lamp",
+    "t0": 211.16666666666666,
+    "t1": 213.33333333333334
+  },
+  {
+    "name": "Prop · Bollard",
+    "t0": 213.33333333333334,
+    "t1": 215.5
+  },
+  {
+    "name": "Prop · Reel",
+    "t0": 215.5,
+    "t1": 217.66666666666666
+  },
+  {
+    "name": "Prop · Potted plant",
+    "t0": 217.66666666666666,
+    "t1": 219.83333333333334
+  },
+  {
+    "name": "Prop · Metal café stool",
+    "t0": 219.83333333333334,
+    "t1": 222
+  },
+  {
+    "name": "Prop · Light Box",
+    "t0": 222,
+    "t1": 224.16666666666666
+  },
+  {
+    "name": "Prop · Louvers",
+    "t0": 224.16666666666666,
+    "t1": 226.33333333333334
+  },
+  {
+    "name": "Prop · Cassette",
+    "t0": 226.33333333333334,
+    "t1": 228.5
+  },
+  {
+    "name": "Prop · Palm tree",
+    "t0": 228.5,
+    "t1": 230.66666666666666
+  },
+  {
+    "name": "Prop · Industrial tool cart",
+    "t0": 230.66666666666666,
+    "t1": 232.83333333333334
+  },
+  {
+    "name": "Prop · Fire extinguisher",
+    "t0": 232.83333333333334,
+    "t1": 235
+  },
+  {
+    "name": "Prop · Industrial pipe lamp",
+    "t0": 235,
+    "t1": 237.16666666666666
+  },
+  {
+    "name": "Prop · Painted wooden chair",
+    "t0": 237.16666666666666,
+    "t1": 239.33333333333334
+  },
+  {
+    "name": "Prop · Phone",
+    "t0": 239.33333333333334,
+    "t1": 241.5
+  },
+  {
+    "name": "Prop · Orca",
+    "t0": 241.5,
+    "t1": 243.66666666666666
+  },
+  {
+    "name": "Prop · Rolling travel case",
+    "t0": 243.66666666666666,
+    "t1": 245.83333333333334
+  },
+  {
+    "name": "Prop · Travel case robot with wardrobe",
+    "t0": 245.83333333333334,
+    "t1": 248
+  },
+  {
+    "name": "Prop · Modular travel hotel",
+    "t0": 248,
+    "t1": 250.16666666666666
+  },
+  {
+    "name": "Demo · Radio macro",
+    "t0": 250.16666666666666,
+    "t1": 252.36666666666667
+  },
+  {
+    "name": "Demo · Operator reaction",
+    "t0": 252.36666666666667,
+    "t1": 255.23333333333332
+  },
+  {
+    "name": "Demo · Runner stride",
+    "t0": 255.23333333333332,
+    "t1": 257.6333333333333
+  },
+  {
+    "name": "Demo · Courier carry",
+    "t0": 257.6333333333333,
+    "t1": 260.3
+  },
+  {
+    "name": "Demo · Laughter",
+    "t0": 260.3,
+    "t1": 262.46666666666664
+  }
+]

@@ -1,0 +1,427 @@
+[
+  {
+    "name": "Wavecrest Marina",
+    "t0": 0,
+    "t1": 3.8333333333333335
+  },
+  {
+    "name": "Solana Photo Lab",
+    "t0": 3.8333333333333335,
+    "t1": 7.333333333333333
+  },
+  {
+    "name": "Maribel Sign Shop",
+    "t0": 7.333333333333333,
+    "t1": 11
+  },
+  {
+    "name": "Indigo Garage",
+    "t0": 11,
+    "t1": 14.5
+  },
+  {
+    "name": "Seabreeze Hiring Suite",
+    "t0": 14.5,
+    "t1": 17
+  },
+  {
+    "name": "Mirage Cinema Auditorium",
+    "t0": 17,
+    "t1": 19.5
+  },
+  {
+    "name": "Sunset Boardwalk Steps",
+    "t0": 19.5,
+    "t1": 22
+  },
+  {
+    "name": "Mercury Diner",
+    "t0": 22,
+    "t1": 24.5
+  },
+  {
+    "name": "Bayside Bakehouse",
+    "t0": 24.5,
+    "t1": 27
+  },
+  {
+    "name": "Gardenia Grocer",
+    "t0": 27,
+    "t1": 29.5
+  },
+  {
+    "name": "Tidewash Laundromat",
+    "t0": 29.5,
+    "t1": 32
+  },
+  {
+    "name": "Meteor Arcade",
+    "t0": 32,
+    "t1": 34.5
+  },
+  {
+    "name": "Blue Current Club",
+    "t0": 34.5,
+    "t1": 37
+  },
+  {
+    "name": "WAVE Radio Booth",
+    "t0": 37,
+    "t1": 39.5
+  },
+  {
+    "name": "Needle Drop Records",
+    "t0": 39.5,
+    "t1": 42
+  },
+  {
+    "name": "Glasswing Hotel Lobby",
+    "t0": 42,
+    "t1": 44.5
+  },
+  {
+    "name": "Sunspoke Bowling Lanes",
+    "t0": 44.5,
+    "t1": 47
+  },
+  {
+    "name": "Mirage Cinema Entrance",
+    "t0": 47,
+    "t1": 49.5
+  },
+  {
+    "name": "Kite Portrait Studio",
+    "t0": 49.5,
+    "t1": 52
+  },
+  {
+    "name": "Seabright Bus Stop",
+    "t0": 52,
+    "t1": 54.5
+  },
+  {
+    "name": "Citrus Boulevard",
+    "t0": 54.5,
+    "t1": 57
+  },
+  {
+    "name": "Whitecap Causeway",
+    "t0": 57,
+    "t1": 59.5
+  },
+  {
+    "name": "Beacon Service Station",
+    "t0": 59.5,
+    "t1": 62
+  },
+  {
+    "name": "Breakwater Yard",
+    "t0": 62,
+    "t1": 64.5
+  },
+  {
+    "name": "Seaglass Pool Deck",
+    "t0": 64.5,
+    "t1": 67
+  },
+  {
+    "name": "Saltline Lifeguard Post",
+    "t0": 67,
+    "t1": 69.5
+  },
+  {
+    "name": "Cypress Fishing Pier",
+    "t0": 69.5,
+    "t1": 72
+  },
+  {
+    "name": "Osprey Beach Court",
+    "t0": 72,
+    "t1": 74.5
+  },
+  {
+    "name": "Riptide Board Shop",
+    "t0": 74.5,
+    "t1": 77
+  },
+  {
+    "name": "Seabreeze Home · Entry Hall",
+    "t0": 77,
+    "t1": 79.5
+  },
+  {
+    "name": "Seabreeze Home · Living Room",
+    "t0": 79.5,
+    "t1": 82
+  },
+  {
+    "name": "Seabreeze Home · Bedroom",
+    "t0": 82,
+    "t1": 84.5
+  },
+  {
+    "name": "Seabreeze Home · Bathroom",
+    "t0": 84.5,
+    "t1": 87
+  },
+  {
+    "name": "Seabreeze Home · Kitchen",
+    "t0": 87,
+    "t1": 89.5
+  },
+  {
+    "name": "Seabreeze Home · Dining Room",
+    "t0": 89.5,
+    "t1": 92
+  },
+  {
+    "name": "Jazz Age · Kitchen",
+    "t0": 92,
+    "t1": 94.5
+  },
+  {
+    "name": "Jazz Age · Brick Entry",
+    "t0": 94.5,
+    "t1": 97
+  },
+  {
+    "name": "Jazz Age · Soda Fountain",
+    "t0": 97,
+    "t1": 99.5
+  },
+  {
+    "name": "Jazz Age · Basement Club",
+    "t0": 99.5,
+    "t1": 102
+  },
+  {
+    "name": "Bayfront River Crossing",
+    "t0": 102,
+    "t1": 104.5
+  },
+  {
+    "name": "Demo · Wavecrest Marina portrait",
+    "t0": 104.5,
+    "t1": 107.16666666666667
+  },
+  {
+    "name": "Demo · Solana Photo Lab portrait",
+    "t0": 107.16666666666667,
+    "t1": 109.83333333333333
+  },
+  {
+    "name": "Demo · Maribel Sign Shop portrait",
+    "t0": 109.83333333333333,
+    "t1": 112.5
+  },
+  {
+    "name": "Demo · Indigo Garage portrait",
+    "t0": 112.5,
+    "t1": 115.16666666666667
+  },
+  {
+    "name": "Demo · Dev walking",
+    "t0": 115.16666666666667,
+    "t1": 119.16666666666667
+  },
+  {
+    "name": "Prop · Photo Enlarger",
+    "t0": 119.16666666666667,
+    "t1": 121.96666666666667
+  },
+  {
+    "name": "Prop · Marina Radio",
+    "t0": 121.96666666666667,
+    "t1": 124.76666666666667
+  },
+  {
+    "name": "Prop · Paint Kit",
+    "t0": 124.76666666666667,
+    "t1": 127.56666666666666
+  },
+  {
+    "name": "Prop · Roof Practical",
+    "t0": 127.56666666666666,
+    "t1": 130.36666666666667
+  },
+  {
+    "name": "Prop · Equipment Case",
+    "t0": 130.36666666666667,
+    "t1": 133.16666666666666
+  },
+  {
+    "name": "Prop · Reel",
+    "t0": 133.16666666666666,
+    "t1": 135.96666666666667
+  },
+  {
+    "name": "Prop · Cassette",
+    "t0": 135.96666666666667,
+    "t1": 138.76666666666668
+  },
+  {
+    "name": "Prop · Stool",
+    "t0": 138.76666666666668,
+    "t1": 141.56666666666666
+  },
+  {
+    "name": "Prop · Planter",
+    "t0": 141.56666666666666,
+    "t1": 144.36666666666667
+  },
+  {
+    "name": "Prop · Period Door",
+    "t0": 144.36666666666667,
+    "t1": 147.16666666666666
+  },
+  {
+    "name": "Prop · Period Lamp",
+    "t0": 147.16666666666666,
+    "t1": 149.96666666666667
+  },
+  {
+    "name": "Prop · Period Bottle",
+    "t0": 149.96666666666667,
+    "t1": 152.76666666666668
+  },
+  {
+    "name": "Prop · Period Cup",
+    "t0": 152.76666666666668,
+    "t1": 155.56666666666666
+  },
+  {
+    "name": "Prop · Booth",
+    "t0": 155.56666666666666,
+    "t1": 158.36666666666667
+  },
+  {
+    "name": "Prop · Cabinet",
+    "t0": 158.36666666666667,
+    "t1": 161.16666666666666
+  },
+  {
+    "name": "Prop · Washer",
+    "t0": 161.16666666666666,
+    "t1": 163.96666666666667
+  },
+  {
+    "name": "Prop · Telephone",
+    "t0": 163.96666666666667,
+    "t1": 166.76666666666668
+  },
+  {
+    "name": "Prop · Cart",
+    "t0": 166.76666666666668,
+    "t1": 169.56666666666666
+  },
+  {
+    "name": "Prop · Table",
+    "t0": 169.56666666666666,
+    "t1": 172.36666666666667
+  },
+  {
+    "name": "Prop · Speaker",
+    "t0": 172.36666666666667,
+    "t1": 175.16666666666666
+  },
+  {
+    "name": "Prop · Pin Rack",
+    "t0": 175.16666666666666,
+    "t1": 177.96666666666667
+  },
+  {
+    "name": "Prop · Bus Stop",
+    "t0": 177.96666666666667,
+    "t1": 180.76666666666668
+  },
+  {
+    "name": "Prop · Tower",
+    "t0": 180.76666666666668,
+    "t1": 183.56666666666666
+  },
+  {
+    "name": "Prop · Basket",
+    "t0": 183.56666666666666,
+    "t1": 186.36666666666667
+  },
+  {
+    "name": "Prop · Gas Pump",
+    "t0": 186.36666666666667,
+    "t1": 189.16666666666666
+  },
+  {
+    "name": "Prop · Shelf",
+    "t0": 189.16666666666666,
+    "t1": 191.96666666666667
+  },
+  {
+    "name": "Prop · Bench",
+    "t0": 191.96666666666667,
+    "t1": 194.76666666666668
+  },
+  {
+    "name": "Prop · Car",
+    "t0": 194.76666666666668,
+    "t1": 197.56666666666666
+  },
+  {
+    "name": "Prop · Crate",
+    "t0": 197.56666666666666,
+    "t1": 200.36666666666667
+  },
+  {
+    "name": "Prop · Umbrella",
+    "t0": 200.36666666666667,
+    "t1": 203.16666666666666
+  },
+  {
+    "name": "Prop · Board",
+    "t0": 203.16666666666666,
+    "t1": 205.96666666666667
+  },
+  {
+    "name": "Prop · Home Couch",
+    "t0": 205.96666666666667,
+    "t1": 208.76666666666668
+  },
+  {
+    "name": "Prop · Home Bed",
+    "t0": 208.76666666666668,
+    "t1": 211.56666666666666
+  },
+  {
+    "name": "Prop · Home Table",
+    "t0": 211.56666666666666,
+    "t1": 214.36666666666667
+  },
+  {
+    "name": "Prop · Home Lamp",
+    "t0": 214.36666666666667,
+    "t1": 217.16666666666666
+  },
+  {
+    "name": "Prop · Home Tub",
+    "t0": 217.16666666666666,
+    "t1": 219.96666666666667
+  },
+  {
+    "name": "Prop · Bollard",
+    "t0": 219.96666666666667,
+    "t1": 222.76666666666668
+  },
+  {
+    "name": "Prop · Light Box",
+    "t0": 222.76666666666668,
+    "t1": 225.56666666666666
+  },
+  {
+    "name": "Prop · Louvers",
+    "t0": 225.56666666666666,
+    "t1": 228.36666666666667
+  },
+  {
+    "name": "Prop · Palm",
+    "t0": 228.36666666666667,
+    "t1": 231.16666666666666
+  }
+]

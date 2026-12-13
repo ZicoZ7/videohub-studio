@@ -1,0 +1,23 @@
+{
+  "name": "cartoon-3d-film",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "preview": "node preview.mjs",
+    "studio": "node remotion.mjs studio",
+    "still": "node remotion.mjs still",
+    "export": "node remotion.mjs render"
+  },
+  "dependencies": {
+    "@react-three/fiber": "9.8.2",
+    "@react-three/postprocessing": "3.2.2",
+    "@remotion/cli": "4.0.545",
+    "@remotion/three": "4.0.545",
+    "esbuild": "0.28.2",
+    "postprocessing": "6.39.6",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "remotion": "4.0.545",
+    "three": "0.187.0"
+  }
+}

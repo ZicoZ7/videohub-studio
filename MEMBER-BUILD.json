@@ -1,0 +1,18 @@
+{
+  "edition": "community",
+  "styles": [
+    "basic",
+    "vice-city",
+    "3d-film",
+    "wojak",
+    "wojak-pro",
+    "vice-city-pro",
+    "glass-edit",
+    "pixel-explain",
+    "vox",
+    "explainer-pro",
+    "ps2",
+    "3d-film-pro"
+  ],
+  "lemo": "user-import"
+}
