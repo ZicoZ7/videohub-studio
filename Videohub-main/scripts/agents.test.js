@@ -137,7 +137,12 @@ test('Codex: the codex CLI registers when present, then our entry gets the time 
   assert.ok(dry.actions.some(a => /would register Codex/.test(a)));
   const r = await integrateAgents({ ...o, agents: ['codex'], find: () => 'codex', run, globalRule: false }); assert.deepEqual(r.errors, []);
   assert.deepEqual(calls, [['mcp', 'add', 'videohub', '--', 'node', mcpJs], ['mcp', 'list']]); assert.equal(codexEntry(fs.readFileSync(p.config, 'utf8')).timeout, CODEX_TOOL_TIMEOUT);
-  calls.length = 0; const u = await integrateAgents({ ...o, action: 'uninstall', agents: ['codex'], find: () => 'codex', run: (_f, a) => { calls.push(a); return { status: 0 }; } });
+  calls.length = 0;
+  const removed = [];
+  const u = await integrateAgents({ ...o, action: 'uninstall', agents: ['codex'], find: () => 'codex',
+    run: (_f, a) => { calls.push(a); return { status: 0 }; },
+    recycle: async paths => { removed.push(...paths); return paths.map(() => ({ ok: true })); } });
+  assert.deepEqual(removed, [p.skill]);
   assert.deepEqual(u.errors, []); assert.deepEqual(calls, [['mcp', 'remove', 'videohub']]); assert.equal(codexEntry(fs.readFileSync(p.config, 'utf8')).start, -1);
 });
 test('Codex is detected from CODEX_HOME and accepted by the option parser', () => {

@@ -31,5 +31,24 @@ jobs:
           package-manager-cache: false
       - run: npm ci --ignore-scripts --no-audit --no-fund
       - run: npm run check
+      - name: Install FFmpeg on Windows if needed
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          if (-not (Get-Command ffmpeg -ErrorAction SilentlyContinue)) {
+            choco install ffmpeg --yes --no-progress
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          }
+      - name: Install FFmpeg on Linux if needed
+        if: runner.os == 'Linux'
+        shell: bash
+        run: command -v ffmpeg >/dev/null || (sudo apt-get update && sudo apt-get install -y ffmpeg)
+      - name: Install FFmpeg on macOS if needed
+        if: runner.os == 'macOS'
+        shell: bash
+        env:
+          HOMEBREW_NO_AUTO_UPDATE: '1'
+        run: command -v ffmpeg >/dev/null || brew install ffmpeg
+      - run: ffmpeg -version
       - run: npm test
       - run: node scripts/smoke-source.mjs

@@ -68,6 +68,19 @@ test('HTTPS is opt-in; network failure, untrusted URLs and official same-origin 
   assert.equal(found.file,undefined);
 });
 
+test('the manifest check allows a slow DNS or server response without accepting redirects', async t=>{
+  const opts=await fixture(null,null);
+  const c=new AbortController();
+  const timeout=t.mock.method(AbortSignal,'timeout',()=>c.signal);
+  const r=await checkAppUpdate({...opts,feed:OFFICIAL_UPDATE_FEED,fetcher:async (_url,request)=>{
+    assert.equal(request.signal,c.signal);
+    assert.equal(request.redirect,'error');
+    return new Response(JSON.stringify({...release,version:opts.current}));
+  }});
+  assert.equal(r.state,'current');
+  assert.deepEqual(timeout.mock.calls.map(call=>call.arguments),[[20_000]]);
+});
+
 const cdn='https://assets-2-prod.whop.com/public/uploads/2026-12-08/e7d81741-acbd-4452-b457-dc2ffedf43ab/application.exe';
 const packagedRelease={...release,filename:'VideoHub-Studio-Setup-0.1.3.exe',url:cdn,bytes:Buffer.byteLength(contents)};
 test('packaged check accepts strict official asset metadata and does not download anything',async()=>{

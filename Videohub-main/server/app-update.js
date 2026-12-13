@@ -49,8 +49,10 @@ function trustedHttps(value) {
   } catch {}
   return null;
 }
+// Allow a slow official feed response without changing URL or installer validation.
+const manifestTimeoutMs=20_000;
 async function readOnline(source, fetcher) {
-  const r=await fetcher(source,{signal:AbortSignal.timeout(8000),redirect:'error',cache:'no-store',headers:{Accept:'application/json'}});
+  const r=await fetcher(source,{signal:AbortSignal.timeout(manifestTimeoutMs),redirect:'error',cache:'no-store',headers:{Accept:'application/json'}});
   if(!r.ok || !r.body) throw Error('The release server did not return a manifest.');
   const reader=r.body.getReader(); const chunks=[]; let size=0, done=false;
   try {
