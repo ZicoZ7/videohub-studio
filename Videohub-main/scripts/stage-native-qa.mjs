@@ -2,6 +2,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import assert from 'node:assert/strict';
+import { createHash } from 'node:crypto';
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 
@@ -19,28 +20,37 @@ const git = args => {
   assert.equal(r.status,0,r.stderr);
   return r.stdout;
 };
-git(['diff', '--quiet', 'HEAD', '--']);
+const revision = git(['rev-parse', 'HEAD']).trim();
 const rootFile = /^(?:README\.md|SKILL\.md|STYLE-DOCS\.json|MEMBER-BUILD\.json|LICENSE|THIRD-PARTY-NOTICES\.md)$/;
 const rootDir = /^(?:references|templates|studio-demos|LICENSES|scripts)\//;
 const hubDir = /^Videohub-main\/(?:claude|docs|engine-hooks|examples|scripts|server|skill|templates|ui)\//;
 const hubFile = /^Videohub-main\/(?:README\.md|package\.json|package-lock\.json|LICENSE)$/;
-for (const name of git(['ls-files','-z']).split('\0').filter(Boolean)) {
+for (const row of git(['ls-tree','-rz','--full-tree',revision]).split('\0').filter(Boolean)) {
+  const entry = /^([0-9]+) (\S+) ([a-f0-9]{40})\t([\s\S]+)$/.exec(row);
+  assert.ok(entry,'Malformed committed tree entry');
+  const [,mode,type,oid,name] = entry;
   if (!rootFile.test(name) && !rootDir.test(name) && !hubDir.test(name) && !hubFile.test(name)) continue;
   assert.ok(!/\\|(^|\/)\.\.(\/|$)/.test(name));
   if (/(^|\/)\.(?!well-known\/)|(?:\.test\.js|\.ps1|\.exe|\.cmd|\.pem|\.pfx|\.p12)$/i.test(name)) continue;
-  const from = path.join(root,name);
-  assert.ok(fs.lstatSync(from).isFile(), 'Tracked symlink/special file rejected: '+name);
-  assert.ok(fs.realpathSync(from).startsWith(path.resolve(root)+path.sep),'Escaped public checkout: '+name);
+  assert.ok(type==='blob' && ['100644','100755'].includes(mode), 'Tracked symlink/special file rejected: '+name);
   const to = path.join(studio,name);
   fs.mkdirSync(path.dirname(to),{recursive:true});
-  fs.copyFileSync(from,to);
+  const out = fs.openSync(to,'wx');
+  try {
+    const blob = spawnSync('git',['cat-file','blob',oid],{cwd:root,stdio:['ignore',out,'inherit']});
+    assert.equal(blob.status,0,'Cannot read exact committed blob '+name);
+  } finally { fs.closeSync(out); }
 }
 
 const docs = JSON.parse(fs.readFileSync(path.join(studio,'STYLE-DOCS.json'),'utf8'));
 assert.equal(Object.keys(docs.styles).length,12);
-for (const name of [...docs.shared,...Object.values(docs.styles).flat()]) {
+const hashes = new Map(docs.files.map(row=>[row.path,row.sha256]));
+for (const name of [...new Set([...docs.shared,...Object.values(docs.styles).flat()])]) {
   assert.ok(typeof name==='string' && !path.isAbsolute(name) && !name.split('/').includes('..'));
   assert.ok(fs.statSync(path.join(studio,name)).isFile(),'Installed style guide missing: '+name);
+  assert.match(hashes.get(name)||'', /^[a-f0-9]{64}$/, 'Style guide has no SHA-256: '+name);
+  const actual = createHash('sha256').update(fs.readFileSync(path.join(studio,name))).digest('hex');
+  assert.equal(actual,hashes.get(name),'Installed style guide hash mismatch: '+name);
 }
 fs.mkdirSync(app);
 fs.mkdirSync(runtime,{recursive:true});
