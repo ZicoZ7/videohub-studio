@@ -8,6 +8,20 @@ Open **Releases** and download the VideoHub Studio installer listed under **Asse
 
 Windows x64 is the packaged edition. macOS and Linux browser-mode setup is experimental; no native installer is promised here. See [platform support](Videohub-main/docs/PLATFORMS.md).
 
+## Set up from source with an AI coding agent
+
+If you’d rather run VideoHub from source, paste this into Codex, Claude Code, or another coding agent that can run commands on your computer. The GitHub **Source code (zip)** is a source archive, not a desktop installer.
+
+```text
+Set up VideoHub Studio from https://github.com/ZicoZ7/videohub-studio on this computer. Use an empty folder for a clone, or use the copy I already downloaded. Detect my OS and architecture. Read README.md, CONTRIBUTING.md, and Videohub-main/docs/PLATFORMS.md before running commands.
+
+Follow the documented source setup. Check Node.js, FFmpeg/FFprobe, and a supported native browser. Ask me before installing system packages, using admin access, or changing global settings. Keep security protections enabled and leave my existing projects and agent settings alone.
+
+Start VideoHub locally and verify that the address it prints opens. Check whether transcription, live preview, and export are ready, and tell me what’s missing rather than calling an untested feature ready.
+
+For video work, read SKILL.md and STYLE-DOCS.json, then follow the shared production guides and all the guides for the style I choose. Use the full guides for camera, motion, lighting, and editing. Review the live preview with me before rendering.
+```
+
 ## Screenshots
 
 **Live film review.** Play a video from code, leave notes on specific frames, and review scenes, captions, and sound on one timeline.
