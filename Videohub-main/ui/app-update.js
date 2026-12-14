@@ -1,7 +1,9 @@
-// User-initiated Windows update checking and verified downloads. Never runs installers.
+// Check once when Windows Settings opens. Downloads still require a click; never runs installers.
+let autoChecked = false;
 export function appUpdatePanel({h,api}) {
   const version=h('p',{class:'sub'},'Reading the installed version.');
   const folder=h('p',{class:'sub'});
+  const publicReleases=h('a',{href:'https://github.com/ZicoZ7/videohub-studio/releases',target:'_blank',rel:'noopener noreferrer',hidden:true},'Open public Windows releases');
   const status=h('p',{class:'sub',role:'status','aria-live':'polite'});
   const meter=h('progress',{max:'100',hidden:true,'aria-label':'Update download progress',style:{width:'100%'}});
   const details=h('div',{},status,meter);
@@ -17,6 +19,7 @@ export function appUpdatePanel({h,api}) {
     const {phase,total,received,error,file:installer} = info.download || {};
     const busy=inProgress(phase);
     const offered=info.state==='available' && info.source==='online' && !!info.onlineDownloads;
+    publicReleases.hidden=!(info.onlineDownloads && ['network','invalid'].includes(info.state));
     checkButton.disabled=checking||busy;
     downloadButton.hidden=!offered||phase==='ready';
     downloadButton.disabled=busy;
@@ -40,13 +43,24 @@ export function appUpdatePanel({h,api}) {
     try { show(await api('/api/app-update')); }
     catch { status.textContent='Update status is unavailable. Check for updates again.';checkButton.disabled=false; }
   }
-  refresh();
-  checkButton.addEventListener('click',async ()=>{
+  async function check() {
+    if(checking) return;
+    autoChecked=true;
     checking=true; checkButton.disabled=true; downloadButton.hidden=true; showButton.hidden=true;
     status.textContent='Checking for updates.';
     try { const info=await api('/api/app-update?check=1'); checking=false;show(info); }
     catch { checking=false;checkButton.disabled=false;status.textContent='Could not check for updates. Try again.'; }
-  });
+  }
+  async function init() {
+    checkButton.disabled=true;
+    try {
+      const info=await api('/api/app-update');
+      if(info.onlineConfigured && info.onlineDownloads && !info.state && !autoChecked) await check();
+      else if(!checking) show(info);
+    } catch { status.textContent='Update status is unavailable. Check for updates again.';checkButton.disabled=false; }
+  }
+  void init();
+  checkButton.addEventListener('click',check);
   downloadButton.addEventListener('click',async ()=>{
     downloadButton.disabled=true;
     try { show(await api('/api/app-update/download',{method:'POST'})); }
@@ -57,5 +71,5 @@ export function appUpdatePanel({h,api}) {
     catch { status.textContent='Could not open the folder. Use the file path shown below.'; }
   });
   const actions=h('div',{class:'row',style:{gap:'8px',flexWrap:'wrap'}},checkButton,downloadButton,showButton);
-  return h('section',{class:'panel',id:'app-updates',style:{padding:'14px'}},version,actions,details,file,folder);
+  return h('section',{class:'panel',id:'app-updates',style:{padding:'14px'}},version,actions,details,file,folder,publicReleases);
 }
