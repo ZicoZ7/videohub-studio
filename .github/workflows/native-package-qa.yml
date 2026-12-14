@@ -33,6 +33,7 @@ jobs:
           cd "$VIDEOHUB_NATIVE_STAGE/app"
           node "$RUNNER_TEMP/videohub-packager/node_modules/electron-builder/cli.js" --config ../electron-builder.json --publish never
       - name: Mount macOS DMG and launch its packaged app
+        timeout-minutes: 2
         if: runner.os == 'macOS'
         run: |
           set -euo pipefail
@@ -45,6 +46,7 @@ jobs:
           trap 'hdiutil detach "$mountpoint"' EXIT
           node "$GITHUB_WORKSPACE/Videohub-main/scripts/smoke-native-qa.mjs" "$mountpoint/VideoHub Studio QA.app/Contents/MacOS/VideoHub Studio QA"
       - name: Extract Linux AppImage and launch its packaged app
+        timeout-minutes: 2
         if: runner.os == 'Linux'
         run: |
           set -euo pipefail

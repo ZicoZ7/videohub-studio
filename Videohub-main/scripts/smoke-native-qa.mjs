@@ -65,5 +65,10 @@ try {
     const ended=once(app,'exit');
     app.kill();
     await Promise.race([ended,delay(3000)]);
+    if(app.exitCode===null && app.signalCode===null) app.kill('SIGKILL');
   }
+  // Chromium child processes may inherit these pipes even after the desktop process exits.
+  app.stdout.destroy();
+  app.stderr.destroy();
+  app.unref();
 }
