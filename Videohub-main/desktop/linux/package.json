@@ -1,0 +1,8 @@
+{
+  "name": "videohub-linux-packager",
+  "version": "1.0.0",
+  "private": true,
+  "dependencies": {
+    "electron-builder": "26.18.0"
+  }
+}
