@@ -52,4 +52,11 @@ jobs:
           files=(*.AppImage)
           test "${#files[@]}" -eq 1 && test -f "${files[0]}"
           "./${files[0]}" --appimage-extract >/dev/null
+          # Extraction into a user-owned directory drops the Chromium helper's root ownership.
+          # Repair that single helper in this temporary runner; keep Chromium sandboxing enabled.
+          helper="$PWD/squashfs-root/chrome-sandbox"
+          test -f "$helper" && test ! -L "$helper"
+          sudo chown root:root -- "$helper"
+          sudo chmod 4755 -- "$helper"
+          test "$(stat -c '%u:%a' "$helper")" = '0:4755'
           xvfb-run -a node "$GITHUB_WORKSPACE/Videohub-main/scripts/smoke-native-qa.mjs" "$PWD/squashfs-root/videohub-studio-qa"
