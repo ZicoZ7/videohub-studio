@@ -51,13 +51,19 @@ jobs:
               sudo apt-get purge -y "$package"
             fi
           done
-          # GitHub's runner image can also expose a Chromium wrapper outside apt.
-          # Move only its known entry point aside inside this disposable VM.
-          if [[ -e /usr/bin/chromium || -L /usr/bin/chromium ]]; then
-            sudo mv -- /usr/bin/chromium "$RUNNER_TEMP/videohub-qa-runner-chromium"
-          fi
+          # The hosted image includes both chromium and chromium-browser aliases outside apt.
+          # Move only known command entry points aside inside this disposable VM.
+          stash="$RUNNER_TEMP/videohub-qa-image-tools"
+          mkdir -p "$stash"
           for tool in ffmpeg ffprobe google-chrome google-chrome-stable chromium chromium-browser microsoft-edge microsoft-edge-stable whisper-cli; do
-            if command -v "$tool"; then echo "::error::Unexpected preinstalled tool: $tool"; exit 1; fi
+            while entry="$(command -v "$tool")"; do
+              case "$entry" in
+                "/usr/bin/$tool"|"/usr/local/bin/$tool"|"/snap/bin/$tool") ;;
+                *) echo "::error::Unexpected preinstalled tool location: $entry"; exit 1;;
+              esac
+              sudo mv -- "$entry" "$stash/${entry//\//_}"
+              hash -r
+            done
           done
       - name: Package and install the test DEB using the normal package manager
         env:
