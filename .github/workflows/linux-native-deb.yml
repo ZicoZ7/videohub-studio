@@ -1,6 +1,11 @@
 name: Ubuntu native installer QA
 on:
   workflow_dispatch:
+    inputs:
+      version:
+        description: 'Release candidate version; omit for QA'
+        type: string
+        required: false
   pull_request:
     paths:
       - '.github/workflows/linux-native-deb.yml'
@@ -30,7 +35,9 @@ jobs:
           node-version: ${{ steps.toolchain.outputs.node }}
           package-manager-cache: false
       - name: Build the Ubuntu DEB without publishing
-        run: bash Videohub-main/desktop/linux/build-deb.sh --qa "$RUNNER_TEMP/videohub-ubuntu"
+        env:
+          VERSION: ${{ inputs.version }}
+        run: bash Videohub-main/desktop/linux/build-deb.sh "${VERSION:---qa}" "$RUNNER_TEMP/videohub-ubuntu"
       - name: Install on the runner from the normal apt entry point
         run: |
           set -euo pipefail
@@ -41,11 +48,11 @@ jobs:
           test "${#packages[@]}" -eq 1
           name="${packages[0]}"
           sha256sum -c "$name.sha256"
-          test "$(dpkg-deb --field "$name" Package)" = videohub-studio-qa
+          pkg="$(dpkg-deb --field "$name" Package)"; [[ "$pkg" = videohub-studio || "$pkg" = videohub-studio-qa ]]
           sudo apt-get update
           sudo apt-get install -y "./$name" espeak-ng xvfb
-          test "$(dpkg-query -W -f='${db:Status-Status}' videohub-studio-qa)" = installed
-          desktop="$(dpkg -L videohub-studio-qa | grep -E '^/usr/share/applications/[^/]+\.desktop$')"
+          test "$(dpkg-query -W -f='${db:Status-Status}' $pkg)" = installed
+          desktop="$(dpkg -L "$pkg" | grep -E '^/usr/share/applications/[^/]+\.desktop$')"
           test -f "$desktop"
           ! grep -E -- '--no-sandbox|--disable-setuid-sandbox' "$desktop"
       - name: Transcribe and export through the installed app
@@ -53,4 +60,15 @@ jobs:
           set -euo pipefail
           command -v google-chrome
           espeak-ng -v en-us -s 140 -w "$RUNNER_TEMP/videohub-speech.wav" 'The camera is ready. The video studio is open. The camera is ready.'
-          env -u WHISPER_CLI -u VIDEOHUB_BROWSER xvfb-run -a node Videohub-main/scripts/smoke-linux-installed-media.mjs "$(command -v videohub-studio-qa)" "$RUNNER_TEMP/videohub-speech.wav"
+          env -u WHISPER_CLI -u VIDEOHUB_BROWSER xvfb-run -a node Videohub-main/scripts/smoke-linux-installed-media.mjs "$(command -v videohub-studio-qa || command -v videohub-studio)" "$RUNNER_TEMP/videohub-speech.wav"
+
+      - name: Preserve the exact tested release package and checksum
+        if: inputs.version != ''
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: ubuntu-tested-candidate
+          path: |
+            ${{ runner.temp }}/videohub-ubuntu/*.deb
+            ${{ runner.temp }}/videohub-ubuntu/*.sha256
+          if-no-files-found: error
+          retention-days: 2
