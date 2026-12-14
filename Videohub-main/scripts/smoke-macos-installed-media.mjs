@@ -1,4 +1,4 @@
-// Test the ordinary apt-installed launcher, including the actual app's media HTTP and job APIs.
+// Test the app copied from the macOS DMG, including its actual media and job APIs.
 import assert from 'node:assert/strict';
 import {spawn,spawnSync} from 'node:child_process';
 import fs from 'node:fs';
@@ -11,7 +11,9 @@ assert.equal(process.env.GITHUB_ACTIONS,'true');
 assert.equal(process.platform,'darwin');
 assert.notEqual(process.getuid(),0,'Launch as the regular runner user, not root');
 const [executable, fixture]=process.argv.slice(2);
-assert.ok(executable.endsWith('/VideoHub Studio QA.app/Contents/MacOS/VideoHub Studio QA'));
+const preview=process.env.VIDEOHUB_MAC_PREVIEW==='1';
+const product=preview?'VideoHub Studio':'VideoHub Studio QA';
+assert.ok(executable.endsWith('/'+product+'.app/Contents/MacOS/'+product));
 assert.ok(fs.realpathSync(executable).startsWith(fs.realpathSync(process.env.RUNNER_TEMP)+path.sep));
 assert.ok(fs.statSync(fixture).size>32000);
 const stage=fs.realpathSync(process.env.VIDEOHUB_NATIVE_STAGE);
@@ -46,10 +48,14 @@ try {
   const studio=await (await call('/api/studio/status')).json();
   assert.equal(studio.styles.length,12);
   const update=await (await call('/api/app-update')).json();
-  assert.equal(update.current,'0.0.0-native-qa');
+  assert.equal(update.current,(preview?'0.1.11-macos-preview.1':'0.0.0-native-qa'));
   console.log('PASS: DMG app copied to the disposable runner and unprivileged packaged desktop launch; no Chromium sandbox bypass.');
   const t=await (await call('/api/studio/transcribe?name=videohub-speech.wav&lang=en',
     {method:'POST',headers:{'content-type':'application/octet-stream',origin},body:fs.readFileSync(fixture)},150000)).json();
+  if (preview) {
+    const model=path.join(data,'models','ggml-base-q5_1.bin');
+    assert.equal(fs.statSync(model).size,59_707_625,'first launch must have downloaded the pinned model');
+  }
   assert.match(t.content,/camera/i);
   assert.match(t.content,/studio|ready/i);
   assert.ok(t.words.length>=5);
@@ -93,4 +99,3 @@ try {
   app.stderr.destroy();
   app.unref();
 }
-

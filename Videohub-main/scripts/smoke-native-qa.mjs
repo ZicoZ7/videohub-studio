@@ -42,7 +42,7 @@ try {
   const config=await (await get('/api/config')).json();
   assert.equal(path.resolve(config.workspace),workspace);
   const status=await (await get('/api/app-update')).json();
-  assert.equal(status.current,'0.0.0-native-qa');
+  assert.equal(status.current,(process.env.VIDEOHUB_MAC_PREVIEW==='1'?'0.1.11-macos-preview.1':'0.0.0-native-qa'));
   const studio=await (await get('/api/studio/status')).json();
   assert.equal(studio.styles.length,12);
   assert.match(JSON.stringify(studio.styles),/ps2/i);

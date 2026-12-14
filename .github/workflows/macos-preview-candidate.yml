@@ -1,0 +1,170 @@
+name: macOS preview candidate QA
+on:
+  push:
+    branches: [qa/macos-preview-release]
+permissions:
+  contents: read
+env:
+  VIDEOHUB_MAC_PREVIEW: '1'
+jobs:
+  macos-media:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-15, macos-15-intel]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
+        with:
+          node-version: 22
+          package-manager-cache: false
+      - name: Prepare real media tools and an original synthetic voice fixture
+        run: |
+          set -euo pipefail
+          if ! command -v ffmpeg >/dev/null || ! command -v ffprobe >/dev/null; then
+            if [[ "$(uname -m)" = arm64 ]]; then
+              HOMEBREW_NO_AUTO_UPDATE=1 brew install ffmpeg
+            else
+            # Test-only fallback on Intel; avoid a Homebrew source build exceeding the runner deadline.
+            npm install --ignore-scripts --no-audit --no-fund --prefix "$RUNNER_TEMP/media-tooling" @ffmpeg-installer/darwin-x64@4.1.0 @ffprobe-installer/darwin-x64@5.1.0
+            mkdir -p "$RUNNER_TEMP/media-bin"
+            install -m 0755 "$RUNNER_TEMP/media-tooling/node_modules/@ffmpeg-installer/darwin-x64/ffmpeg" "$RUNNER_TEMP/media-bin/ffmpeg"
+            install -m 0755 "$RUNNER_TEMP/media-tooling/node_modules/@ffprobe-installer/darwin-x64/ffprobe" "$RUNNER_TEMP/media-bin/ffprobe"
+            export PATH="$RUNNER_TEMP/media-bin:$PATH"
+            printf '%s\n' "$RUNNER_TEMP/media-bin" >> "$GITHUB_PATH"
+            fi
+          fi
+          command -v ffprobe
+          test -x '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome'
+          pin=2eeeba56e9edd762b4b38467bab96c2517163158
+          source="$RUNNER_TEMP/whisper-cpp"
+          git init "$source"
+          git -C "$source" fetch --depth 1 https://github.com/ggml-org/whisper.cpp.git "$pin"
+          git -C "$source" checkout --detach FETCH_HEAD
+          test "$(git -C "$source" rev-parse HEAD)" = "$pin"
+          cmake -S "$source" -B "$source/build" -DCMAKE_BUILD_TYPE=Release -DGGML_NATIVE=OFF -DGGML_METAL=OFF -DBUILD_SHARED_LIBS=OFF -DWHISPER_BUILD_TESTS=OFF -DWHISPER_BUILD_EXAMPLES=ON
+          cmake --build "$source/build" --target whisper-cli --parallel 3
+          printf 'VIDEOHUB_TEST_WHISPER_SOURCE=%s\n' "$source" >> "$GITHUB_ENV"
+          say -o "$RUNNER_TEMP/fixture.aiff" "The camera is ready. The video studio is open. The camera is ready."
+          ffmpeg -v error -i "$RUNNER_TEMP/fixture.aiff" -ar 16000 -ac 1 "$RUNNER_TEMP/videohub-speech.wav"
+      - run: node --test scripts/whisper-model.test.mjs
+      - run: node Videohub-main/scripts/stage-native-qa.mjs
+      - name: Bundle the native Whisper executable and license
+        run: |
+          set -euo pipefail
+          test -z "${WHISPER_MODEL:-}" && test -z "${WHISPER_CLI:-}"
+          dest="$VIDEOHUB_NATIVE_STAGE/runtime/whisper"
+          mkdir "$dest"
+          install -m 0755 "$VIDEOHUB_TEST_WHISPER_SOURCE/build/bin/whisper-cli" "$dest/whisper-cli"
+          install -m 0644 "$VIDEOHUB_TEST_WHISPER_SOURCE/LICENSE" "$dest/LICENSE"
+      - run: npm install --prefix "$RUNNER_TEMP/videohub-packager" --no-audit --no-fund electron-builder@26.18.0
+      - name: Build and copy the DMG app without publishing
+        env:
+          CSC_IDENTITY_AUTO_DISCOVERY: 'false'
+        run: |
+          set -euo pipefail
+          cd "$VIDEOHUB_NATIVE_STAGE/app"
+          node "$RUNNER_TEMP/videohub-packager/node_modules/electron-builder/cli.js" --config ../electron-builder.json --publish never
+          cd ../out
+          files=(*.dmg)
+          test "${#files[@]}" -eq 1 && test -f "${files[0]}"
+          mountpoint="$VIDEOHUB_NATIVE_STAGE/mounted"
+          mkdir "$mountpoint"
+          hdiutil attach "${files[0]}" -nobrowse -readonly -mountpoint "$mountpoint"
+          trap 'hdiutil detach "$mountpoint"' EXIT
+          file "$mountpoint/VideoHub Studio.app/Contents/MacOS/VideoHub Studio"
+          mkdir "$RUNNER_TEMP/Applications"
+          ditto "$mountpoint/VideoHub Studio.app" "$RUNNER_TEMP/Applications/VideoHub Studio.app"
+      - name: Test the packaged app's real media and guide availability
+        timeout-minutes: 7
+        run: |
+          node Videohub-main/scripts/smoke-native-qa.mjs "$RUNNER_TEMP/Applications/VideoHub Studio.app/Contents/MacOS/VideoHub Studio"
+          node Videohub-main/scripts/smoke-macos-installed-media.mjs "$RUNNER_TEMP/Applications/VideoHub Studio.app/Contents/MacOS/VideoHub Studio" "$RUNNER_TEMP/videohub-speech.wav"
+      - name: Record default policy assessment and checksum the exact candidate
+        run: |
+          set -euo pipefail
+          app="$RUNNER_TEMP/Applications/VideoHub Studio.app"
+          (
+            set +e
+            spctl --assess --verbose=4 --type execute "$app" 2>&1
+            result=$?
+            echo "Gatekeeper assessment exit: $result (no settings changed)"
+          ) | tee "$VIDEOHUB_NATIVE_STAGE/out/gatekeeper-${{ runner.arch }}.txt"
+          cd "$VIDEOHUB_NATIVE_STAGE/out"
+          shasum -a 256 *.dmg > "SHA256SUMS-${{ runner.arch }}.txt"
+          cat "SHA256SUMS-${{ runner.arch }}.txt"
+          wc -c *.dmg
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: macos-preview-${{ runner.arch }}
+          path: |
+            ${{ env.VIDEOHUB_NATIVE_STAGE }}/out/*.dmg
+            ${{ env.VIDEOHUB_NATIVE_STAGE }}/out/SHA256SUMS-*.txt
+            ${{ env.VIDEOHUB_NATIVE_STAGE }}/out/gatekeeper-*.txt
+          if-no-files-found: error
+          retention-days: 3
+          compression-level: 0
+
+  draft-release:
+    needs: macos-media
+    runs-on: ubuntu-24.04
+    permissions:
+      actions: read
+      contents: write
+    timeout-minutes: 12
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: macos-preview-*
+          path: verified
+      - name: Stage the exact tested DMGs as a draft prerelease
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          [[ "$GH_REPO" = ZicoZ7/videohub-studio && "$GITHUB_REF_NAME" = qa/macos-preview-release ]]
+          root="$PWD/verified"
+          tag=v0.1.11-macos-preview.1
+          files=()
+          for row in ARM64:arm64 X64:x64; do
+            bucket="${row%:*}"
+            arch="${row#*:}"
+            dmg="VideoHub-Studio-0.1.11-macos-preview.1-${arch}.dmg"
+            cd "$root/macos-preview-$bucket"
+            sha256sum --check "SHA256SUMS-$bucket.txt"
+            test -s "$dmg"
+            files+=("$PWD/$dmg" "$PWD/SHA256SUMS-$bucket.txt")
+          done
+          cd "$RUNNER_TEMP"
+          cat > mac-preview-notes.md <<'NOTES'
+          ## Experimental macOS preview
+
+          Separate downloads are available for **Apple silicon (ARM64)** and **Intel (x64)** on macOS 15. This preview is **not notarized by Apple**. macOS may warn or prevent it from opening. Leave Gatekeeper enabled; if this preview is blocked, use a supported build or see the project documentation.
+
+          This preview expects FFmpeg and FFprobe on your Mac (for example, through Homebrew's ffmpeg formula) and a supported native Chromium browser such as Google Chrome for rendering. The app includes Whisper and downloads its size- and SHA-256-verified speech model the first time you transcribe. Video processing and project files stay local.
+
+          Hosted macOS tests mounted and copied these exact DMGs, transcribed a synthetic speech clip, exported and fully decoded an H.264 MP4 with audio, reopened the project, and checked the packaged style guides. The hosted launch test is not a guarantee that a fresh Mac will accept a browser download. Compare the DMG against the included SHA-256 file before installation.
+
+          This prerelease does not replace the stable Windows download or its updater.
+          NOTES
+          if gh release view "$tag" --json isDraft --jq .isDraft >/dev/null 2>&1; then
+            echo 'Release or draft already exists; refusing to overwrite it.' >&2
+            exit 1
+          fi
+          gh release create "$tag" "${files[@]}" --target "$GITHUB_SHA" --title 'VideoHub Studio 0.1.11 macOS Preview 1' --notes-file mac-preview-notes.md --draft --prerelease --latest=false
+          mkdir redownload
+          gh release download "$tag" --dir redownload
+          cd redownload
+          for bucket in ARM64 X64; do
+            sha256sum --check "SHA256SUMS-$bucket.txt"
+            cmp "SHA256SUMS-$bucket.txt" "$root/macos-preview-$bucket/SHA256SUMS-$bucket.txt"
+          done
+          for f in *.dmg; do
+            wc -c "$f"
+            sha256sum "$f"
+          done
