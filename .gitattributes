@@ -1,0 +1,2 @@
+# Style-guide SHA-256 is calculated over the canonical LF Markdown bytes.
+*.md text eol=lf
