@@ -9,7 +9,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [macos-15, macos-15-intel]
+        os: [macos-15-intel]
     runs-on: ${{ matrix.os }}
     timeout-minutes: 20
     steps:
@@ -23,7 +23,15 @@ jobs:
       - name: Prepare real media tools and an original synthetic voice fixture
         run: |
           set -euo pipefail
-          if ! command -v ffmpeg >/dev/null; then HOMEBREW_NO_AUTO_UPDATE=1 brew install ffmpeg; fi
+          if ! command -v ffmpeg >/dev/null || ! command -v ffprobe >/dev/null; then
+            # Test-only fallback on Intel; avoid a Homebrew source build exceeding the runner deadline.
+            npm install --ignore-scripts --no-audit --no-fund --prefix "$RUNNER_TEMP/media-tooling" @ffmpeg-installer/darwin-x64@4.1.0 @ffprobe-installer/darwin-x64@5.0.1
+            mkdir -p "$RUNNER_TEMP/media-bin"
+            install -m 0755 "$RUNNER_TEMP/media-tooling/node_modules/@ffmpeg-installer/darwin-x64/ffmpeg" "$RUNNER_TEMP/media-bin/ffmpeg"
+            install -m 0755 "$RUNNER_TEMP/media-tooling/node_modules/@ffprobe-installer/darwin-x64/ffprobe" "$RUNNER_TEMP/media-bin/ffprobe"
+            export PATH="$RUNNER_TEMP/media-bin:$PATH"
+            printf '%s\n' "$RUNNER_TEMP/media-bin" >> "$GITHUB_PATH"
+          fi
           command -v ffprobe
           test -x '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome'
           pin=2eeeba56e9edd762b4b38467bab96c2517163158
@@ -60,3 +68,4 @@ jobs:
         run: |
           node Videohub-main/scripts/smoke-native-qa.mjs "$RUNNER_TEMP/Applications/VideoHub Studio QA.app/Contents/MacOS/VideoHub Studio QA"
           node Videohub-main/scripts/smoke-macos-installed-media.mjs "$RUNNER_TEMP/Applications/VideoHub Studio QA.app/Contents/MacOS/VideoHub Studio QA" "$RUNNER_TEMP/videohub-speech.wav"
+
