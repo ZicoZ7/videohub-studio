@@ -1,0 +1,24 @@
+{
+  "ubuntu": "24.04",
+  "arch": "x64",
+  "node": "22.23.5",
+  "whisper": {
+    "source": "https://github.com/ggml-org/whisper.cpp.git",
+    "revision": "2eeeba56e9edd762b4b38467bab96c2517163158",
+    "version": "1.8.3"
+  },
+  "debDepends": [
+    "libgtk-3-0t64",
+    "libnotify4",
+    "libnss3",
+    "libxss1",
+    "libxtst6",
+    "xdg-utils",
+    "libatspi2.0-0t64",
+    "libuuid1",
+    "libsecret-1-0",
+    "libasound2t64",
+    "ffmpeg",
+    "libgomp1"
+  ]
+}

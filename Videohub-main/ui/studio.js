@@ -18,6 +18,10 @@ const json = async (url) => {
   if(!response.ok) throw new Error((await response.json().catch(()=>({}))).error || 'VideoHub is unavailable.');
   return response.json();
 };
+const linuxRenderSetup=element('linux-render-setup');
+if(linuxRenderSetup) json('/api/config').then(({capabilities,integrations})=>{
+  linuxRenderSetup.hidden = capabilities?.platform !== 'linux' || !!integrations?.browser;
+}).catch(()=>{ /* The app is still usable if diagnostics could not load. */ });
 const statusPromise=json('/api/studio/status').then(status=>{
   for(const f of status.films) element('film').append(option(f.id,f.title||f.name));
   if(status.edition==='community'&&Array.isArray(status.styles)){

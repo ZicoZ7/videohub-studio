@@ -1,0 +1,56 @@
+name: Ubuntu native installer QA
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - '.github/workflows/linux-native-deb.yml'
+      - 'Videohub-main/**'
+      - 'STYLE-DOCS.json'
+      - 'SKILL.md'
+      - 'references/**'
+      - 'templates/**'
+      - 'studio-demos/**'
+
+permissions:
+  contents: read
+
+jobs:
+  ubuntu-deb:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Read the pinned runtime version
+        id: toolchain
+        run: echo "node=$(jq -er .node Videohub-main/desktop/linux/toolchain.json)" >> "$GITHUB_OUTPUT"
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
+        with:
+          node-version: ${{ steps.toolchain.outputs.node }}
+          package-manager-cache: false
+      - name: Build the Ubuntu DEB without publishing
+        run: bash Videohub-main/desktop/linux/build-deb.sh --qa "$RUNNER_TEMP/videohub-ubuntu"
+      - name: Install on the runner from the normal apt entry point
+        run: |
+          set -euo pipefail
+          dir="$RUNNER_TEMP/videohub-ubuntu"
+          cd "$dir"
+          shopt -s nullglob
+          packages=(*.deb)
+          test "${#packages[@]}" -eq 1
+          name="${packages[0]}"
+          sha256sum -c "$name.sha256"
+          test "$(dpkg-deb --field "$name" Package)" = videohub-studio-qa
+          sudo apt-get update
+          sudo apt-get install -y "./$name" espeak-ng xvfb
+          test "$(dpkg-query -W -f='${db:Status-Status}' videohub-studio-qa)" = installed
+          desktop="$(dpkg -L videohub-studio-qa | grep -E '^/usr/share/applications/[^/]+\.desktop$')"
+          test -f "$desktop"
+          ! grep -E -- '--no-sandbox|--disable-setuid-sandbox' "$desktop"
+      - name: Transcribe and export through the installed app
+        run: |
+          set -euo pipefail
+          command -v google-chrome
+          espeak-ng -v en-us -s 140 -w "$RUNNER_TEMP/videohub-speech.wav" 'The camera is ready. The video studio is open. The camera is ready.'
+          env -u WHISPER_CLI -u VIDEOHUB_BROWSER xvfb-run -a node Videohub-main/scripts/smoke-linux-installed-media.mjs "$(command -v videohub-studio-qa)" "$RUNNER_TEMP/videohub-speech.wav"
