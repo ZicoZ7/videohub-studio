@@ -2,7 +2,6 @@
   "schemaVersion": 1,
   "shared": [
     "SKILL.md",
-    "README.md",
     "references/VIDEOHUB_WORKFLOW.md",
     "references/PRODUCTION_DETAIL.md",
     "Videohub-main/skill/videohub/SKILL.md"
@@ -76,12 +75,8 @@
       "sha256": "8b378ebe60e2fe500158cb0ac71cb5e8b7d92953c2abcc63a0eb90499653b5bc"
     },
     {
-      "path": "README.md",
-      "sha256": "44a7a6ab3ee14de3cd688e19d19613609c0d504749920381b49f2a6c2a28dba0"
-    },
-    {
       "path": "SKILL.md",
-      "sha256": "0bd5d64098ffeddeb121e6f1ce2bc1884cf1a0446a8f6a3874551f727f46b55d"
+      "sha256": "8b5da511a6d32442329c266402042e32b28707682db44446a54895fe37519cd6"
     },
     {
       "path": "Videohub-main/LICENSE",
@@ -137,7 +132,7 @@
     },
     {
       "path": "references/GLASS_EDIT.md",
-      "sha256": "84325ffb7a005939f51142b2a301d8975a21e1e61048c691afdbef69d4db80c8"
+      "sha256": "504b556c225c3db48bcbe118de7d147d9f3489cc964458b1e4e076b8d227a7ba"
     },
     {
       "path": "references/HYBRID_EXPLAINER_PRO.md",
@@ -145,7 +140,7 @@
     },
     {
       "path": "references/PIXEL_EXPLAIN.md",
-      "sha256": "0123ff879a0579c4f52941f2f502acdc45cffe1f67d40a0eb2a3e1e96d8c2b71"
+      "sha256": "92db2a8c8fcef76cd9dfa47d9cecadd4ab78a466151dd5e4e074cc64aee95745"
     },
     {
       "path": "references/PRODUCTION_DETAIL.md",

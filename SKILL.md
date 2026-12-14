@@ -5,6 +5,6 @@ description: Create and revise code-made films with the local VideoHub Community
 
 # VideoHub Community creator skill
 
-Read [the production guide](references/VIDEOHUB_WORKFLOW.md) and [shot and asset detail](references/PRODUCTION_DETAIL.md). Choose the matching house guide from [Basic](references/BASIC.md), [Vice City](references/VICE_CITY.md), [Vice City Pro](references/VICE_CITY_PRO.md), [3D Film](references/3D_FILM.md), [Wojak Basic](references/WOJAK.md), [Wojak Pro](references/WOJAK_PRO.md), and [Glass Edit](references/GLASS_EDIT.md). Use the matching editable starter.
+Start with [STYLE-DOCS.json](STYLE-DOCS.json) for the current built-in style lanes and the full required file list. Resolve its entries relative to this skill’s directory, read every shared file and every file under the chosen styles key, and follow any required linked guides for the shot, camera, motion, lighting, editing, and measurements. For a hybrid, read both chosen lanes. Open [the production guide](references/VIDEOHUB_WORKFLOW.md) and [shot and asset detail](references/PRODUCTION_DETAIL.md), then use the matching editable starter.
 
 Ask for the intended delivery format, intended style and any supplied voice or reference. Analyze any user-supplied reference before drawing conclusions. Never silently invent a narration track or copy another video’s characters, branding, music or private materials. Review live with the user before rendering.

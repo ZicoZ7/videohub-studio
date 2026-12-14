@@ -47,4 +47,4 @@ Both samples use code-built assets, their own interface artwork, and original so
 
 Start a new landscape project with `scripts/new-film.mjs "<films>" <slug> youtube glass-edit`. Use `shorts glass-edit-workflow` for the portrait study. The starter writes the original sample mix to `public/audio/mix.wav` for review and export. Replace its product material and soundtrack when adapting it to a new film. In a voiced deliverable use the user’s timing and recording and mix the cues underneath.
 
-The [half-second study](reports/glass-edit-half-second.md) records timing, color, motion and audio measurements for the six private references. Compare the studio reel against its relevant reference using the same times, including the frames leading into and out of each cut.
+For a new film, use the public timing, framing, motion, and audio rules above and the bundled editable motion studies. The internal study of private reference videos is not a required input. If the user supplies a reference, compare timing, color, motion, and audio at matching timecodes, including the half-second intervals leading into and out of each cut.
