@@ -50,6 +50,23 @@ if (custom) {
   customDirectory = candidate;
 }
 if (style === 'explainer-pro' && profile === 'youtube') throw new Error('Explainer Pro is vertical; use shorts or reels.');
+const diagramStudy = {
+  'diagram-motion':'bedding',
+  'diagram-motion-thawing':'thawing',
+  'diagram-motion-overhead':'boards',
+  'diagram-motion-microwave':'microwave',
+  'diagram-motion-tracking':'highway',
+  'diagram-motion-potatoes':'potatoes',
+}[style];
+if (diagramStudy && profile === 'youtube') throw new Error('Diagram Motion is vertical; use shorts or reels.');
+let diagramStarter;
+if (diagramStudy) {
+  const [{builtStudies}, {builtStudyMix}] = await Promise.all([
+    import('../templates/styles/diagram-motion/built.mjs'),
+    import('../templates/styles/diagram-motion/built-sound.mjs'),
+  ]);
+  diagramStarter = {id:'diagram-motion',module:'built.mjs',entry:'createDiagramMotionBuild',settings:builtStudies[diagramStudy],mix:builtStudyMix};
+}
 // An existing film has its own edits and review history. mkdir fails if the name is taken.
 mkdirSync(filmDirectory);
 const templateFiles = new Set(['src', 'film.json', 'package.json', 'package-lock.json', 'preview.mjs', 'profiles.mjs', 'remotion.mjs', 'render.js']);
@@ -64,9 +81,9 @@ const styleDirectory = join(filmDirectory, 'src', 'style');
 const glassDefaults = {'glass-edit':glassEditDemo,'glass-edit-workflow':glassEditWorkflow}[style];
 const pixelDefaults = {'pixel-explain':pixelExplainDemo,'pixel-explain-layout':pixelExplainLayout}[style];
 const voxDefaults = {vox:voxFiles,'vox-greenwich':voxGreenwich,'vox-people':voxPeople}[style];
-const motionStarter = style === 'explainer-pro' ? {id:'explainer-pro',entry:'createExplainerProScene',settings:explainerProDemo,mix:explainerProMix} : glassDefaults ? {id:'glass-edit', entry:'createGlassEditScene', settings:glassDefaults, mix:glassEditMix} :
+const motionStarter = diagramStarter ?? (style === 'explainer-pro' ? {id:'explainer-pro',entry:'createExplainerProScene',settings:explainerProDemo,mix:explainerProMix} : glassDefaults ? {id:'glass-edit', entry:'createGlassEditScene', settings:glassDefaults, mix:glassEditMix} :
   pixelDefaults ? {id:'pixel-explain', entry:'createPixelExplainScene', settings:pixelDefaults, mix:pixelExplainMix} :
-  voxDefaults ? {id:'vox', entry:'createVoxScene', settings:voxDefaults, mix:voxMix} : null;
+  voxDefaults ? {id:'vox', entry:'createVoxScene', settings:voxDefaults, mix:voxMix} : null);
 const entry = motionStarter?.entry ??
   {basic: 'createBasicScene', 'vice-city': 'createViceScene', '3d-film': 'createFilmScene', '3d-film-pro': 'createFilmProScene', wojak: 'createWojakScene', 'wojak-pro': 'createWojakProScene', 'vice-city-pro':'createViceProScene'}[style];
 if (customDirectory) {
@@ -113,7 +130,7 @@ if (customDirectory) {
     cpSync(new URL('../templates/styles/vice-city/' + asset, import.meta.url), join(styleDirectory, asset));
   }
 }
-if (!custom) writeFileSync(join(filmDirectory, 'src', 'scene.js'), `export {${entry} as createScene} from './${['wojak-pro','vice-city-pro'].includes(style)?style:'style'}/scene.mjs';\n`);
+if (!custom) writeFileSync(join(filmDirectory, 'src', 'scene.js'), `export {${entry} as createScene} from './${['wojak-pro','vice-city-pro'].includes(style)?style:'style'}/${motionStarter?.module ?? 'scene.mjs'}';\n`);
 const configPath = join(filmDirectory, 'film.json');
 const film = JSON.parse(readFileSync(configPath, 'utf8'));
 const styleDefaults = motionStarter?.settings ?? (style==='3d-film-pro'?{shots:filmProShots,durationInFrames:filmProSettings.durationInFrames}:{});

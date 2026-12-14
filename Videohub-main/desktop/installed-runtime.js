@@ -27,7 +27,28 @@ function linuxRuntime(resources,state,inherited) {
 
 
 // All mutable state is outside the versioned installation, so replacing it never changes films or settings.
+function macRuntime(resources, state, inherited, isFile) {
+  const root = path.resolve(resources, 'studio');
+  const runtime = path.join(resources, 'runtime');
+  const node = path.join(runtime, 'node', 'node');
+  const whisper = path.join(runtime, 'whisper', 'whisper-cli');
+  const data = inherited.VIDEOHUB_DATA_DIR || path.join(state, 'hub');
+  const oldPath = Object.entries(inherited).find(([key]) => key.toUpperCase() === 'PATH')?.[1] || '';
+  const candidates = ['/opt/homebrew/bin', '/usr/local/bin', '/usr/bin', '/bin'];
+  const env = Object.fromEntries(Object.entries(inherited).filter(([key]) => !['PATH', 'VIDEOHUB_MEDIA_SETUP', 'VIDEOHUB_LEGACY_WORKSPACE'].includes(key.toUpperCase())));
+  Object.assign(env, {
+    PATH: [...new Set([path.dirname(node), ...oldPath.split(path.delimiter).filter(Boolean), ...candidates])].join(path.delimiter),
+    VIDEOHUB_DATA_DIR: data,
+    VIDEOHUB_PORT: inherited.VIDEOHUB_PORT || '7790',
+    VIDEOHUB_WHISPER_CACHE: path.join(data, 'models'),
+    VIDEOHUB_SHARED_RELEASE: '1',
+  });
+  if (!env.WHISPER_CLI && isFile(whisper)) env.WHISPER_CLI = whisper;
+  return {hubDir:path.join(root,'Videohub-main'), node, env, profile:state, member:false, shared:true, required:[node]};
+}
+
 export function installedRuntime(resources, state, inherited = process.env, isFile = existsFile, platform = process.platform) {
+  if (platform === 'darwin') return macRuntime(resources,state,inherited,isFile);
   if (platform === 'linux') return linuxRuntime(resources,state,inherited);
   const root = path.resolve(resources, 'studio');
   const runtime = path.join(resources, 'runtime');

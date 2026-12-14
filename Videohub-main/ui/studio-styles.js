@@ -8,8 +8,82 @@ const mainStyles=[
   ['explainer-pro','Explainer Pro'],
   ['3d-film-pro','3D Film Pro'],
   ['ps2','PS2'],
+  ['diagram-motion','Diagram Motion'],
+  ['gym-explainer','Gym Explainer'],
 ];
+const gymFilmSlugs={
+  'cable-pushdown':'gym-explainer-cable-ratios',
+  'bench-split':'gym-explainer-bench-comparison',
+  'curl-nordic':'gym-explainer-curl-vs-nordic',
+  'pull-up':'gym-explainer-pull-up-compare',
+  'dumbbell-press':'gym-explainer-dumbbell-press',
+};
+function silentClock(seconds){
+  const rate=8000,n=Math.ceil(seconds*rate)*2,b=new Uint8Array(n+44),d=new DataView(b.buffer);
+  for(const [off,word] of [[0,'RIFF'],[8,'WAVE'],[12,'fmt '],[36,'data']])for(let i=0;i<word.length;i++)b[off+i]=word.charCodeAt(i);
+  for(const [off,value] of [[4,n+36],[16,16],[24,rate],[28,rate*2],[40,n]])d.setUint32(off,value,true);
+  for(const [off,value] of [[20,1],[22,1],[32,2],[34,16]])d.setUint16(off,value,true);
+  return b;
+}
+async function gymProjectMotion(study, hair){
+
+  const slug=gymFilmSlugs[study];
+  if(!slug)return null;
+  let project,live;
+  try{
+    project=await request('/api/find?q='+encodeURIComponent(slug));
+    if(/^[a-f0-9]{12}$/i.test(project?.id||''))live=await request('/api/project/'+project.id+'/live');
+  }catch{/* The app includes these films for new installs. */}
+  if(!live?.ok||live.page!=='gym-3d/index.html'||!(live.dur>0&&live.fps>0))live=null;
+  const bundled={'bench-split':['bench.html',87.87],'cable-pushdown':['cable.html',69],'curl-nordic':['nordic.html',74],'pull-up':['pull-up.html',55],'dumbbell-press':['dumbbell-study.html',51]};
+  const [name,full]=bundled[study];
+  const duration=live?.dur||full, fps=live?.fps||30;
+
+  const suffix=hair==='on'?'?hair=on':'';
+  const source=(live?'/live/'+project.id+'/gym-3d/index.html':'/api/studio/gym-explainer/webgl/'+name)+suffix, settings={study,fps:fps,duration,durationInFrames:Math.round(fps*duration)};
+  return {settings,width:720,height:1280,mix:()=>silentClock(duration),create(canvas){
+    const frame=element('iframe'),ctx=canvas.getContext('2d');
+    frame.hidden=true;frame.title='Local Gym Explainer scene';frame.src=source;
+    let child;
+    const ready=new Promise((resolve,reject)=>{
+      const deadline=Date.now()+20000;
+      const timer=setInterval(()=>{
+        const win=frame.contentWindow;
+        if(win?.READY===true&&typeof win.renderOut==='function'){
+          const c=frame.contentDocument?.querySelector('canvas');
+          if(c){child={win,c};clearInterval(timer);resolve();}
+        }else if(Date.now()>deadline){clearInterval(timer);reject(Error('The 3D Gym Explainer scene did not load.'));}
+      },75);
+    });
+    document.body.append(frame);
+    return {ready,dispose(){frame.remove();},drawFrame(i){
+      child.win.renderOut(Math.min(duration-1/settings.fps,i/settings.fps));
+      ctx.clearRect(0,0,720,1280);
+      ctx.drawImage(child.c,0,0,720,1280);
+    }};
+  }};
+}
+
 const motionStudies = {
+  'gym-explainer': {
+    detail:'Five full exercise films with their original scene timing',defaultStudy:'bench-split',
+    async load(study,{hair}={}){
+      const film=await gymProjectMotion(study,hair);
+      if(!film)throw Error('This film is unavailable. Check its Live code button in Films.');
+      return film;
+    },
+  },
+  'diagram-motion': {
+    detail:'Six original scene builds',
+    defaultStudy:'bedding',
+    async load(study) {
+      const [scene,sound] = await Promise.all([
+        import('/api/studio/diagram-motion/built.mjs'),import('/api/studio/diagram-motion/built-sound.mjs'),
+      ]);
+      return {settings:scene.builtStudies[study],width:720,height:1280,
+        create:scene.createDiagramMotionBuild,mix:sound.builtStudyMix};
+    },
+  },
   '3d-film-pro': {
     detail:'3D Film cinematography with Microsoft Rocketbox cast and performance',defaultStudy:'cast',
     async load(){
@@ -105,7 +179,7 @@ function motionPreview(id, name, studyPreview){
   const get=part=>byId(id+'-'+part);
   const dialog=get('preview'),canvas=get('canvas'),play=get('play'),seek=get('seek');
   const guide=get('guide'),doc=get('document'),feedback=get('feedback');
-  const choose=get('study'),mute=get('mute'),audio=new Audio();
+  const choose=get('study'),hairSelect=id==='gym-explainer'?get('hair'):null,mute=get('mute'),audio=new Audio();
   let scene,config,animation,soundUrl;
   function pause(){
     cancelAnimationFrame(animation);
@@ -114,8 +188,11 @@ function motionPreview(id, name, studyPreview){
     play.textContent='Play';
   }
   function tick(){
-    seek.value=Math.min(seek.max,Math.floor(audio.currentTime*config.fps));
-    scene.drawFrame(seek.valueAsNumber);
+    const frame=Math.min(seek.max,Math.floor(audio.currentTime*config.fps));
+    if(frame!==seek.valueAsNumber){
+      seek.value=frame;
+      scene.drawFrame(frame);
+    }
     if(audio.ended) pause();
     else animation=requestAnimationFrame(tick);
   }
@@ -126,7 +203,7 @@ function motionPreview(id, name, studyPreview){
   };
   play.onclick=async()=>{
     if(animation!==undefined){pause();return;}
-    if(audio.ended)audio.currentTime=0;
+    if(audio.ended||seek.valueAsNumber===Number(seek.max)){audio.currentTime=0;seek.value=0;scene.drawFrame(0);}
     try{
       await audio.play();
       if(!dialog.open){pause();return;}
@@ -156,11 +233,13 @@ function motionPreview(id, name, studyPreview){
     pause();
     feedback.textContent='';
     const study=choose?.value ?? studyPreview.defaultStudy;
-    if(config?.study===study && scene)return;
+    const hair=hairSelect?.value??'off';
+    if(config?.study===study && config.hair===hair && scene)return;
+    const frameToRestore=config?.study===study?seek.valueAsNumber:0;
     play.disabled=seek.disabled=mute.disabled=true;
-    if(choose) choose.disabled=true;
+    if(choose) choose.disabled=true; if(hairSelect) hairSelect.disabled=true;
     try{
-      const {settings, width, height, create, mix}=await studyPreview.load(study);
+      const {settings, width, height, create, mix}=await studyPreview.load(study,{hair});
       canvas.width=width;
       canvas.height=height;
       scene?.dispose?.();
@@ -171,19 +250,21 @@ function motionPreview(id, name, studyPreview){
       soundUrl=nextUrl;
       audio.src=soundUrl;
       scene=nextScene;
-      config=settings;
+      config={...settings,hair};
       seek.max=config.durationInFrames-1;
-      seek.value=0;
-      scene.drawFrame(0);
+      seek.value=Math.min(frameToRestore,+seek.max);
+      scene.drawFrame(seek.valueAsNumber);
+      if(seek.valueAsNumber>0){const pos=seek.valueAsNumber/config.fps; audio.addEventListener('loadedmetadata',()=>{if(audio.src===nextUrl) audio.currentTime=pos;},{once:true});}
       play.disabled=seek.disabled=mute.disabled=false;
     }catch(error){
       scene=null;
       feedback.textContent='Could not open the '+name+' preview. '+error.message;
-    }finally{if(choose) choose.disabled=false;}
+    }finally{if(choose) choose.disabled=false;if(hairSelect) hairSelect.disabled=false;}
   }
-  if(choose) choose.onchange=load;
+  if(choose) choose.onchange=load; if(hairSelect) hairSelect.onchange=load;
   return async()=>{
     dialog.showModal();
+    if(id==='ps2')await addLocalPS2Versions().catch(()=>{});
     await load();
   };
 }

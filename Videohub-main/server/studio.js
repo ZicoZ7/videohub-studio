@@ -95,6 +95,8 @@ export function setupStudio(route, {repo, workspace, projects, readBody}) {
   setupAlternativeStyles(route,{workspace,eligible,readBody,community:studioEdition.edition==='community'});
   setupStudioDemos(route,repo);
   const motionStyles = {
+    'diagram-motion': ['DIAGRAM_MOTION.md', ["bedding.mjs","boards.mjs","built-sound.mjs","built.mjs","draw.mjs","highway.mjs","kitchen.mjs","potatoes.mjs","references.mjs","stage.mjs"]],
+    'gym-explainer': ['GYM_EXPLAINER.md', []],
     'glass-edit': ['GLASS_EDIT.md', ['scene.mjs','timing.mjs','optics.mjs','materials.mjs','sound.mjs']],
     'pixel-explain': ['PIXEL_EXPLAIN.md', ['scene.mjs','timing.mjs','sound.mjs']],
     'explainer-pro': ['EXPLAINER_PRO.md', ['scene.mjs','timing.mjs','sound.mjs']],
@@ -111,6 +113,20 @@ export function setupStudio(route, {repo, workspace, projects, readBody}) {
       try { await access(file); } catch { throw fail(404,'Motion study preview is unavailable.'); }
       streamFile(res,file,'text/javascript; charset=utf-8');
     });
+  }
+
+  if (studioEdition.edition !== 'community' || studioEdition.styles.includes('gym-explainer')) {
+    const directory = path.join(repo,'templates','styles','gym-explainer','webgl');
+    const types = {'.html':'text/html; charset=utf-8','.mjs':'text/javascript; charset=utf-8','.js':'text/javascript; charset=utf-8','.json':'application/json','.css':'text/css; charset=utf-8','.svg':'image/svg+xml','.jpg':'image/jpeg','.png':'image/png','.webp':'image/webp'};
+    const bundled = async (res,dir,name) => {
+      const type=types[path.extname(name)];
+      if(!type||!/^[a-zA-Z0-9][a-zA-Z0-9_.-]{0,100}$/.test(name))throw fail(404,'Unknown Gym resource.');
+      const file=await realpath(path.join(directory,dir,name)).catch(()=>null);
+      if(!file||!isInside(file,directory)||!(await stat(file)).isFile())throw fail(404,'Gym resource is unavailable.');
+      streamFile(res,file,type);
+    };
+    route('GET','/api/studio/gym-explainer/webgl/:name',(_req,_url,{name},res)=>bundled(res,'',name));
+    route('GET','/api/studio/gym-explainer/webgl/vendor/:name',(_req,_url,{name},res)=>bundled(res,'vendor',name));
   }
 
   async function soundFiles() {
@@ -380,4 +396,3 @@ export function setupStudio(route, {repo, workspace, projects, readBody}) {
 
   return {busy:() => active};
 }
-

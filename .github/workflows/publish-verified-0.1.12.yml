@@ -1,0 +1,71 @@
+name: Publish verified VideoHub 0.1.12
+on:
+  push:
+    tags: [v0.1.12]
+permissions:
+  contents: write
+  actions: read
+concurrency: videohub-v0.1.12-publish
+jobs:
+  release:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - name: Collect successful build artifacts at the exact tagged source
+        shell: bash
+        run: |
+          set -euo pipefail
+          [[ "$GH_REPO" = ZicoZ7/videohub-studio && "$GITHUB_REF_NAME" = v0.1.12 ]]
+          main="$(gh api "repos/$GH_REPO/branches/main" --jq .commit.sha)"
+          [[ "$main" = "$GITHUB_SHA" ]]
+          function get_run() {
+            local id
+            id="$(gh run list --workflow "$1" --branch release/v0.1.12 --commit "$GITHUB_SHA" --status success --limit 10 --json databaseId --jq '.[0].databaseId')"
+            [[ "$id" =~ ^[0-9]+$ ]]
+            printf '%s\n' "$id"
+          }
+          win="$(get_run windows-exact-installer.yml)"
+          linux="$(get_run linux-native-deb.yml)"
+          mac="$(get_run macos-native-dmg.yml)"
+          get_run source-checks.yml >/dev/null
+          mkdir -p verified/{windows,linux,arm64,x64}
+          gh run download "$win" --name windows-tested-candidate --dir verified/windows
+          gh run download "$linux" --name ubuntu-tested-candidate --dir verified/linux
+          gh run download "$mac" --name videohub-0.1.12-macos-preview-ARM64 --dir verified/arm64
+          gh run download "$mac" --name videohub-0.1.12-macos-preview-X64 --dir verified/x64
+          for d in windows linux arm64 x64; do
+            ( cd verified/"$d"; if [[ "$d" = windows || "$d" = linux ]]; then sha256sum -c *.sha256; else sha256sum -c SHA256SUMS-*.txt; fi )
+          done
+      - name: Stage and verify the published bytes before going live
+        shell: bash
+        run: |
+          set -euo pipefail
+          root="$PWD/verified"
+          mkdir -p publish redownload
+          cp "$root"/windows/*.exe "$root"/linux/*.deb "$root"/arm64/*.dmg "$root"/x64/*.dmg publish/
+          cp "$root"/arm64/gatekeeper-*.txt "$root"/x64/gatekeeper-*.txt publish/
+          (cd publish && sha256sum *.exe *.deb *.dmg > SHA256SUMS.txt)
+          test "$(wc -l < publish/SHA256SUMS.txt)" -eq 4
+          cat > notes.md <<'NOTES'
+          ## What's new
+
+          - **Diagram Motion:** six animated studies, reusable layout and motion code, original synthesized Foley, and production guides.
+          - **Gym Explainer:** five complete 3D exercise films, reusable athlete rigs, equipment, posing, camera and timing code, and optional hair.
+          - Both styles and their complete guides are included in the installers and public source. Private film projects and reference footage are not included.
+
+          ## Choose your build
+
+          - **Windows x64:** the per-user setup EXE. The installer is unsigned and Windows may warn about an unknown publisher. Finish active renders and close VideoHub before upgrading. Existing projects are kept.
+          - **Ubuntu 24.04 x64:** the tested DEB. Install with apt so its runtime dependencies are resolved. Other distributions are not covered by this package.
+          - **macOS 15:** preview DMGs for Apple silicon (arm64) and Intel (x64). These builds are not publisher-signed or notarized; macOS may block them. Keep Gatekeeper enabled. The macOS preview expects FFmpeg, FFprobe, and a supported native Chromium browser for media work.
+
+          The exact downloads passed hosted installation smoke checks. See the included SHA-256 file before installing.
+          NOTES
+          gh release create "$GITHUB_REF_NAME" publish/* --verify-tag --draft --title 'VideoHub Studio 0.1.12' --notes-file notes.md
+          gh release download "$GITHUB_REF_NAME" --dir redownload
+          cmp publish/SHA256SUMS.txt redownload/SHA256SUMS.txt
+          (cd redownload && sha256sum -c SHA256SUMS.txt)
+          gh release edit "$GITHUB_REF_NAME" --draft=false --latest

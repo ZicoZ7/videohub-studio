@@ -4,7 +4,7 @@ export const profiles = {
   shorts: {width: 1080, height: 1920},
 };
 
-export const styles = Object.freeze({basic: 'Basic', 'vice-city': 'Vice City', '3d-film': '3D Film', '3d-film-pro': '3D Film Pro', wojak: 'Wojak Basic', 'wojak-pro': 'Wojak Pro', 'vice-city-pro': 'Vice City Pro', 'glass-edit': 'Glass Edit', 'glass-edit-workflow': 'Glass Edit Workflow', 'pixel-explain': 'Pixel Explain', 'pixel-explain-layout': 'Pixel Explain · Props & Diagrams', 'explainer-pro': 'Explainer Pro', vox: 'Vox', 'vox-greenwich': 'Vox · Geography', 'vox-people': 'Vox · Pixel People'});
+export const styles = Object.freeze({basic: 'Basic', 'vice-city': 'Vice City', '3d-film': '3D Film', '3d-film-pro': '3D Film Pro', wojak: 'Wojak Basic', 'wojak-pro': 'Wojak Pro', 'vice-city-pro': 'Vice City Pro', 'glass-edit': 'Glass Edit', 'glass-edit-workflow': 'Glass Edit Workflow', 'pixel-explain': 'Pixel Explain', 'pixel-explain-layout': 'Pixel Explain · Props & Diagrams', 'explainer-pro': 'Explainer Pro', 'diagram-motion': 'Diagram Motion · Bedding', 'diagram-motion-thawing': 'Diagram Motion · Thawing', 'diagram-motion-overhead': 'Diagram Motion · Cutting Boards', 'diagram-motion-microwave': 'Diagram Motion · Microwave', 'diagram-motion-tracking': 'Diagram Motion · Highway', 'diagram-motion-potatoes': 'Diagram Motion · Potatoes',vox: 'Vox', 'vox-greenwich': 'Vox · Geography', 'vox-people': 'Vox · Pixel People'});
 
 export const customStyleId = style => typeof style === 'string' ? /^custom:([a-z0-9]+(?:-[a-z0-9]+)*)$/i.exec(style)?.[1]?.toLowerCase() ?? null : null;
 

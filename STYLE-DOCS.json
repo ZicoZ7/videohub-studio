@@ -55,6 +55,15 @@
     "3d-film-pro": [
       "references/3D_FILM_PRO.md",
       "references/3D_FILM.md"
+    ],
+    "diagram-motion": [
+      "references/DIAGRAM_MOTION.md",
+      "references/DIAGRAM_MOTION_CAMERA_EDIT.md"
+    ],
+    "gym-explainer": [
+      "references/GYM_EXPLAINER.md",
+      "templates/styles/gym-explainer/webgl/README.md",
+      "templates/styles/gym-explainer/webgl/ASSET-PROVENANCE.md"
     ]
   },
   "files": [
@@ -76,7 +85,7 @@
     },
     {
       "path": "SKILL.md",
-      "sha256": "8b5da511a6d32442329c266402042e32b28707682db44446a54895fe37519cd6"
+      "sha256": "297b675174a20ce1141ffd66a2b5630c99184fc6b2d962199c16e6018c337fd7"
     },
     {
       "path": "Videohub-main/LICENSE",
@@ -127,12 +136,24 @@
       "sha256": "9749d03d96d22ae5ddd667753aab7dc66547d3e3fbdcca005d4f0b5944f707d6"
     },
     {
+      "path": "references/DIAGRAM_MOTION.md",
+      "sha256": "e5e6276c6e765cb153c2ddcd84d63aed5fb238645ac47fd7339cf9197aaef81c"
+    },
+    {
+      "path": "references/DIAGRAM_MOTION_CAMERA_EDIT.md",
+      "sha256": "7ccb1a02974b6336c9551f69b2c055a4c50b508c5b73525ba2dca95a973fac44"
+    },
+    {
       "path": "references/EXPLAINER_PRO.md",
       "sha256": "ce22404855b25d7de064804d254db38f4cc46ee51c471e0c352c67aa34aa2c8c"
     },
     {
       "path": "references/GLASS_EDIT.md",
       "sha256": "504b556c225c3db48bcbe118de7d147d9f3489cc964458b1e4e076b8d227a7ba"
+    },
+    {
+      "path": "references/GYM_EXPLAINER.md",
+      "sha256": "e48aed7c7c7b7967d3671a1f650769ec5ba8d385916ead518ac06d184591ebde"
     },
     {
       "path": "references/HYBRID_EXPLAINER_PRO.md",
@@ -209,6 +230,14 @@
     {
       "path": "templates/styles/3d-film/assets/SOURCES.md",
       "sha256": "1c374018f10b975452fdf88112917e7b5296c202122a1c19661f4eadddc91b65"
+    },
+    {
+      "path": "templates/styles/gym-explainer/webgl/ASSET-PROVENANCE.md",
+      "sha256": "d6751b20950fe1a55fc86cceb9bbd1b235ca04e9a1f661b1e4159f038f5d5a30"
+    },
+    {
+      "path": "templates/styles/gym-explainer/webgl/README.md",
+      "sha256": "d58641000f087bf421ba07609020020f83ee6b292ac68c98836101558843db38"
     }
   ],
   "omitted": [

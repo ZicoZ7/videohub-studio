@@ -45,7 +45,7 @@ try {
   }
   assert.ok(hubPid,'Installed Linux app did not start: '+logs);
   const studio=await (await call('/api/studio/status')).json();
-  assert.equal(studio.styles.length,12);
+  assert.equal(studio.styles.length,14);
   const {integrations}=await (await call('/api/config')).json();
   assert.equal(integrations.ffmpeg,true);
   if(runMode==='--without-browser'){

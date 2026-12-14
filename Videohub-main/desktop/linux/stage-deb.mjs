@@ -48,7 +48,7 @@ for (const row of git(['ls-tree','-rz','--full-tree',revision]).split('\0').filt
 }
 
 const docs = JSON.parse(fs.readFileSync(path.join(studio,'STYLE-DOCS.json'),'utf8'));
-assert.equal(Object.keys(docs.styles).length,12);
+assert.equal(Object.keys(docs.styles).length,14);
 const hashes = new Map(docs.files.map(row=>[row.path,row.sha256]));
 for (const name of new Set([...hashes.keys(),...docs.shared,...Object.values(docs.styles).flat()])) {
   assert.ok(typeof name==='string' && !path.isAbsolute(name) && !name.split('/').includes('..'));

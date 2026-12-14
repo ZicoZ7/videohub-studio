@@ -63,7 +63,16 @@ try {
   const audio = await call('/live/' + encodeURIComponent(example.id) + '/audio/mix.wav');
   assert.equal(audio.status, 200);
   assert.equal((await audio.arrayBuffer()).byteLength, 882044);
-  console.log('Verified isolated source startup, synthetic film, live preview response and audio.');
+  for(const name of ['diagram-motion','gym-explainer']){
+    const guides=await call('/api/studio/'+name+'/guide');
+    assert.equal(guides.status,200);
+    assert.match((await guides.json()).text,/Motion|Gym/);
+  }
+  for(const f of ['diagram-motion/built.mjs','diagram-motion/built-sound.mjs','gym-explainer/webgl/bench.html','gym-explainer/webgl/cable.html','gym-explainer/webgl/nordic.html','gym-explainer/webgl/pull-up.html','gym-explainer/webgl/dumbbell-study.html','gym-explainer/webgl/vendor/three.module.js']){
+    const r=await call('/api/studio/'+f);assert.equal(r.status,200,f);assert.ok((await r.text()).length>50,f);
+  }
+  assert.equal((await call('/api/studio/gym-explainer/webgl/absent.html')).status,404);
+  console.log('Verified isolated source startup, synthetic film, live preview response, audio, and both bundled styles.');
 } finally {
   // Stop only the child process created by this test, never a running Studio instance.
   if (child.exitCode === null) child.kill();

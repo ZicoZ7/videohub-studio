@@ -12,7 +12,9 @@
     "vox",
     "explainer-pro",
     "ps2",
-    "3d-film-pro"
+    "3d-film-pro",
+    "diagram-motion",
+    "gym-explainer"
   ],
   "lemo": "user-import"
 }

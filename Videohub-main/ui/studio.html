@@ -314,6 +314,46 @@
         <section id="3d-film-pro-document" class="style-document" aria-label="3D Film Pro style guide" tabindex="0" hidden></section>
         <p id="3d-film-pro-feedback" class="status" role="status"></p>
       </dialog>
+      <dialog id="diagram-motion-preview" class="panel style-dialog" aria-labelledby="diagram-motion-title">
+        <div class="film-heading"><h2 id="diagram-motion-title">Diagram Motion</h2><button id="diagram-motion-close" type="button" aria-label="Close preview">x</button></div>
+        <canvas id="diagram-motion-canvas" width="720" height="1280" aria-label="Diagram Motion study"></canvas>
+        <div class="actions">
+          <button id="diagram-motion-play" type="button" disabled>Play</button>
+          <button id="diagram-motion-mute" type="button" aria-pressed="false" disabled>Mute</button>
+          <select id="diagram-motion-study" aria-label="Diagram Motion study">
+            <option value="bedding">Bedding and Washing</option>
+            <option value="thawing">Thawing on the Kitchen Counter</option>
+            <option value="boards">Wood and Plastic Cutting Boards</option>
+            <option value="microwave">Microwave and Takeout Containers</option>
+            <option value="highway">Highway Crosswind</option>
+            <option value="potatoes">Potatoes in the Cupboard and Fridge</option>
+          </select>
+          <input id="diagram-motion-seek" type="range" min="0" max="0" value="0" aria-label="Preview position" disabled>
+          <button id="diagram-motion-guide" type="button" aria-controls="diagram-motion-document" aria-expanded="false">Style guide</button>
+        </div>
+        <section id="diagram-motion-document" class="style-document" aria-label="Diagram Motion style guide" tabindex="0" hidden></section>
+        <p id="diagram-motion-feedback" class="status" role="status"></p>
+      </dialog>
+      <dialog id="gym-explainer-preview" class="panel style-dialog" aria-labelledby="gym-explainer-title">
+        <div class="film-heading"><h2 id="gym-explainer-title">Gym Explainer</h2><button id="gym-explainer-close" type="button" aria-label="Close preview">x</button></div>
+        <canvas id="gym-explainer-canvas" width="720" height="1280" aria-label="Gym Explainer study"></canvas>
+        <div class="actions">
+          <button id="gym-explainer-play" type="button" disabled>Play</button>
+          <button id="gym-explainer-mute" type="button" aria-pressed="false" disabled>Mute</button>
+          <select id="gym-explainer-study" aria-label="Gym Explainer film">
+            <option value="bench-split">Bench Press Comparison</option>
+            <option value="cable-pushdown">Cable Ratios</option>
+            <option value="curl-nordic">Seated Curl vs. Nordic</option>
+            <option value="pull-up">Pull-up Range</option>
+            <option value="dumbbell-press">Dumbbell Press</option>
+          </select>
+          <select id="gym-explainer-hair" aria-label="Gym Explainer hair"><option value="off">Bald</option><option value="on">Hair</option></select>
+          <input id="gym-explainer-seek" type="range" min="0" max="0" value="0" aria-label="Preview position" disabled>
+          <button id="gym-explainer-guide" type="button" aria-controls="gym-explainer-document" aria-expanded="false">Style guide</button>
+        </div>
+        <section id="gym-explainer-document" class="style-document" aria-label="Gym Explainer style guide" tabindex="0" hidden></section>
+        <p id="gym-explainer-feedback" class="status" role="status"></p>
+      </dialog>
       <dialog id="ps2-preview" class="panel style-dialog" aria-labelledby="ps2-title">
         <div class="film-heading"><h2 id="ps2-title">PS2</h2><button id="ps2-close" type="button" aria-label="Close preview">x</button></div>
         <canvas id="ps2-canvas" width="540" height="960" aria-label="PS2 motion study"></canvas>
@@ -410,4 +450,3 @@
   </div>
 </body>
 </html>
-

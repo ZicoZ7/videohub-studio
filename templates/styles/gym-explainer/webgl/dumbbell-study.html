@@ -1,0 +1,18 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="data:,">
+<title>Gym Explainer | Dumbbell Press</title>
+<style>html,body{margin:0;background:#25252b;overflow:hidden}canvas{display:block;width:min(100vw,56.25vh);height:auto;margin:auto}</style>
+<script type="importmap">{"imports":{"three":"./vendor/three.module.js"}}</script>
+
+<script type="module">
+window.gymFullStudy=true;
+await import('./benchmark.mjs');
+window.VH_SCENES=window.gymStudy.scenes;
+window.renderOut=t=>window.gymStudy.draw(t);
+const params=new URLSearchParams(location.search);
+window.renderOut(Number(params.get('t')||0));window.READY=true;
+</script>
+</html>
