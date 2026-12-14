@@ -1,2 +1,12 @@
-# Style-guide SHA-256 is calculated over the canonical LF Markdown bytes.
+# Preserve canonical bytes of guide, license, and measured-shot documents.
 *.md text eol=lf
+LICENSES/ROCKETBOX/LICENSE text eol=lf
+LICENSES/THREE.txt text eol=lf
+Videohub-main/LICENSE text eol=lf
+Videohub-main/server/resources/lemo-opuscar/LICENSE.txt text eol=lf
+studio-demos/3d-film-library/shots.json text eol=lf
+studio-demos/basic-library/shots.json text eol=lf
+studio-demos/vice-city-library/shots.json text eol=lf
+studio-demos/vice-city-pro-library/shots.json text eol=lf
+studio-demos/wojak-library/shots.json text eol=lf
+studio-demos/wojak-pro-library/shots.json text eol=lf
