@@ -8,7 +8,7 @@ Open **Releases** and download the VideoHub Studio installer listed under **Asse
 
 - **Windows x64:** [Download the stable release](https://github.com/ZicoZ7/videohub-studio/releases/latest).
 - **Ubuntu 24.04 x64:** [Download the `.deb` preview or read the install steps](https://github.com/ZicoZ7/videohub-studio/releases/tag/v0.1.11-ubuntu-preview). Other Linux distributions aren’t verified.
-- **macOS:** [Source setup](#set-up-from-source-with-an-ai-coding-agent) is experimental. Check [platform support](Videohub-main/docs/PLATFORMS.md) for limits.
+- **macOS:** [Download the Apple silicon or Intel preview](https://github.com/ZicoZ7/videohub-studio/releases/tag/v0.1.11-macos-preview.1). It is not notarized and macOS may block it. [Source setup](#set-up-from-source-with-an-ai-coding-agent) is a separate fallback.
 
 ## Set up from source with an AI coding agent
 
