@@ -16,7 +16,9 @@ manifest() { node -p "require(process.argv[1]).$1" "$src/toolchain.json"; }
   { echo 'Build on Ubuntu 24.04 x86-64' >&2; exit 2; }
 [[ "$(node -p 'process.versions.node')" == "$(manifest node)" ]] ||
   { echo "Install Node $(manifest node) before packaging." >&2; exit 2; }
-git -C "$base" diff --quiet HEAD -- || { echo 'Commit reviewed tracked source changes before building.' >&2; exit 2; }
+# The package reads the other source directly from HEAD; only these build inputs are read from disk.
+git -C "$base" diff --quiet HEAD -- Videohub-main/desktop/linux/ ||
+  { echo 'Commit the reviewed DEB recipe and its inputs before building.' >&2; exit 2; }
 stage="$(mktemp -d -t videohub-ubuntu.XXXXXXXX)"
 trap 'rm -rf -- "$stage"' EXIT
 export SOURCE_DATE_EPOCH="$(git -C "$base" show -s --format=%ct HEAD)"
