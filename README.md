@@ -7,8 +7,8 @@ VideoHub is a local-first studio for building, previewing and reviewing videos m
 Open **Releases** and download the VideoHub Studio installer listed under **Assets**. The automatic GitHub **Source code (zip)** is for developers, not the Windows installer. Close Studio before upgrading. Follow the checksums and platform status in the release notes.
 
 - **Windows x64:** [Download the stable release](https://github.com/ZicoZ7/videohub-studio/releases/latest).
-- **Ubuntu 24.04 x64:** [Download the `.deb` preview or read the install steps](https://github.com/ZicoZ7/videohub-studio/releases/tag/v0.1.11-ubuntu-preview). Other Linux distributions aren’t verified.
-- **macOS:** [Download the Apple silicon or Intel preview](https://github.com/ZicoZ7/videohub-studio/releases/tag/v0.1.11-macos-preview.1). It is not notarized and macOS may block it. [Source setup](#set-up-from-source-with-an-ai-coding-agent) is a separate fallback.
+- **Ubuntu 24.04 x64:** [Download the `.deb` preview or read the install steps](https://github.com/ZicoZ7/videohub-studio/releases/tag/v0.1.12). Other Linux distributions aren’t verified.
+- **macOS:** [Download the Apple silicon or Intel preview](https://github.com/ZicoZ7/videohub-studio/releases/tag/v0.1.12). It is not notarized and macOS may block it. [Source setup](#set-up-from-source-with-an-ai-coding-agent) is a separate fallback.
 
 ## Set up from source with an AI coding agent
 
