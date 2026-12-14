@@ -59,13 +59,7 @@ jobs:
           launcher="$(command -v videohub-studio-qa)"
           test -x "$launcher"
           # Don't accept a desktop entry that launches without Chromium sandboxing.
-          desktop="$(dpkg -L videohub-native-qa | grep -E '^/usr/share/applications/[^/]+\.desktop
-          printf 'VIDEOHUB_QA_LAUNCHER=%s\n' "$launcher" >> "$GITHUB_ENV"
-      - name: Launch installed app and verify real transcription and queued MP4 export
-        timeout-minutes: 6
-        run: |
-          xvfb-run -a node Videohub-main/scripts/smoke-linux-installed-media.mjs "$VIDEOHUB_QA_LAUNCHER" "$RUNNER_TEMP/videohub-speech.wav"
-)"
+          desktop="$(dpkg -L videohub-native-qa | grep -E '^/usr/share/applications/[^/]+\.desktop$')"
           test -f "$desktop"
           ! grep -E -- '--no-sandbox|--disable-setuid-sandbox' "$desktop"
           printf 'VIDEOHUB_QA_LAUNCHER=%s\n' "$launcher" >> "$GITHUB_ENV"
