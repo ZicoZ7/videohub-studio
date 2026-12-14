@@ -52,7 +52,7 @@ try {
     assert.equal(integrations.browser,null);
     assert.match(await (await call('/studio.html')).text(),/id="linux-render-setup"/);
   } else {
-    assert.match(integrations.browser,/^\/usr\/bin\/google-chrome(?:-stable)?$/);
+    assert.match(integrations.browser,/^\/usr\/bin\/(?:google-chrome(?:-stable)?|microsoft-edge(?:-stable)?|chromium(?:-browser)?)$/);
   }
   const update=await (await call('/api/app-update')).json();
   assert.equal(update.current,'0.0.0-native-qa');
