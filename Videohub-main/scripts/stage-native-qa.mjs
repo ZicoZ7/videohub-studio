@@ -79,7 +79,7 @@ const config={
   directories:{output:path.join(stage,'out')},
   files:['main.js','installed-runtime.js','hub-link.js','package.json'],
   extraResources:[{from:studio,to:'studio'},{from:path.dirname(runtime),to:'runtime'}],
-  mac:{target:['dmg'],identity:null,hardenedRuntime:false,
+  mac:{target:['dmg'],identity:preview?'-':null,hardenedRuntime:false,
     ...(preview ? {artifactName:'VideoHub-Studio-${version}-${arch}.dmg'} : {})},
   linux:{target:['AppImage'],category:'AudioVideo',executableName:'videohub-studio-qa'},
 };
@@ -87,4 +87,4 @@ fs.writeFileSync(path.join(stage,'electron-builder.json'),JSON.stringify(config,
 const npm = spawnSync('npm',['ci','--omit=dev','--ignore-scripts','--no-audit','--no-fund'],{cwd:folder,stdio:'inherit'});
 assert.equal(npm.status,0,'Installed Studio dependency setup failed');
 fs.appendFileSync(process.env.GITHUB_ENV,'VIDEOHUB_NATIVE_STAGE='+stage+'\n');
-console.log('Staged reviewed public guides and runtime for '+platform+' '+process.arch+' ('+(preview?'unsigned macOS preview candidate':'QA only')+').');
+console.log('Staged reviewed public guides and runtime for '+platform+' '+process.arch+' ('+(preview?'unnotarized macOS preview candidate':'QA only')+').');

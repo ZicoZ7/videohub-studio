@@ -88,6 +88,9 @@ jobs:
         run: |
           set -euo pipefail
           app="$RUNNER_TEMP/Applications/VideoHub Studio.app"
+          codesign --verify --deep --strict --verbose=2 "$app"
+          info="$(codesign --display --verbose=4 "$app" 2>&1)"
+          grep -Fx 'Signature=adhoc' <<< "$info"
           (
             set +e
             spctl --assess --verbose=4 --type execute "$app" 2>&1
@@ -144,7 +147,7 @@ jobs:
           cat > mac-preview-notes.md <<'NOTES'
           ## Experimental macOS preview
 
-          Separate downloads are available for **Apple silicon (ARM64)** and **Intel (x64)** on macOS 15. This preview is **not notarized by Apple**. macOS may warn or prevent it from opening. Leave Gatekeeper enabled; if this preview is blocked, use a supported build or see the project documentation.
+          Separate downloads are available for **Apple silicon (ARM64)** and **Intel (x64)** on macOS 15. This preview has a local code-integrity seal only. It is **not publisher-signed or notarized by Apple**. macOS may warn or prevent it from opening. Leave Gatekeeper enabled; if this preview is blocked, use a supported build or see the project documentation.
 
           This preview expects FFmpeg and FFprobe on your Mac (for example, through Homebrew's ffmpeg formula) and a supported native Chromium browser such as Google Chrome for rendering. The app includes Whisper and downloads its size- and SHA-256-verified speech model the first time you transcribe. Video processing and project files stay local.
 
