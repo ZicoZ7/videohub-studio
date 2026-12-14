@@ -5,7 +5,30 @@ const existsFile = file => { try { return fs.statSync(file).isFile(); } catch { 
 const ffmpegFiles = dir => ['ffmpeg.exe', 'ffprobe.exe'].map(name => path.join(dir, name));
 
 // All mutable state is outside the versioned installation, so replacing it never changes films or settings.
-export function installedRuntime(resources, state, inherited = process.env, isFile = existsFile) {
+// macOS/Linux packages have no Windows media installer. Keep their mutable files outside the app
+// bundle and use platform-native media tools only when needed; missing tools never prevent startup.
+function unixRuntime(resources, state, inherited, isFile, platform) {
+  const root = path.resolve(resources, 'studio');
+  const runtime = path.join(resources, 'runtime');
+  const node = path.join(runtime, 'node', 'node');
+  const whisper = path.join(runtime, 'whisper', 'whisper-cli');
+  const data = inherited.VIDEOHUB_DATA_DIR || path.join(state, 'hub');
+  const oldPath = Object.entries(inherited).find(([key]) => key.toUpperCase() === 'PATH')?.[1] || '';
+  const candidates = platform === 'darwin' ? ['/opt/homebrew/bin', '/usr/local/bin', '/usr/bin', '/bin'] : ['/usr/local/bin', '/usr/bin', '/bin'];
+  const env = Object.fromEntries(Object.entries(inherited).filter(([key]) => !['PATH', 'VIDEOHUB_MEDIA_SETUP', 'VIDEOHUB_LEGACY_WORKSPACE'].includes(key.toUpperCase())));
+  Object.assign(env, {
+    PATH: [...new Set([path.dirname(node), ...oldPath.split(path.delimiter).filter(Boolean), ...candidates])].join(path.delimiter),
+    VIDEOHUB_DATA_DIR: data,
+    VIDEOHUB_PORT: inherited.VIDEOHUB_PORT || '7790',
+    VIDEOHUB_WHISPER_CACHE: path.join(data, 'models'),
+    VIDEOHUB_SHARED_RELEASE: '1',
+  });
+  if (!env.WHISPER_CLI && isFile(whisper)) env.WHISPER_CLI = whisper;
+  return {hubDir:path.join(root,'Videohub-main'), node, env, profile:state, member:false, shared:true, required:[node]};
+}
+
+export function installedRuntime(resources, state, inherited = process.env, isFile = existsFile, platform = process.platform) {
+  if (platform === 'linux' || platform === 'darwin') return unixRuntime(resources, state, inherited, isFile, platform);
   const root = path.resolve(resources, 'studio');
   const runtime = path.join(resources, 'runtime');
   const nodeDir = path.join(runtime, 'node');
@@ -43,8 +66,8 @@ export function installedRuntime(resources, state, inherited = process.env, isFi
     required:[node, whisper, ...(member ? [] : ffmpegFiles(mediaDir))]};
 }
 
-export function assertInstalledRuntime(plan) {
+export function assertInstalledRuntime(plan, isFile = existsFile) {
   for (const file of plan.required) {
-    if (!existsFile(file)) throw new Error('VideoHub is missing ' + path.basename(file) + '. Reinstall VideoHub.');
+    if (!isFile(file)) throw new Error('VideoHub is missing ' + path.basename(file) + '. Reinstall VideoHub.');
   }
 }

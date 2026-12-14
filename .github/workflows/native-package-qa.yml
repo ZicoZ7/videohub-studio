@@ -1,0 +1,55 @@
+name: Native installer QA (not a release)
+on:
+  workflow_dispatch:
+  push:
+    branches: [qa/native-packaging]
+
+permissions:
+  contents: read
+
+jobs:
+  package-and-smoke:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, macos-15, macos-15-intel]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+          package-manager-cache: false
+      - run: node --test Videohub-main/desktop/installed-runtime.test.js
+      - run: node Videohub-main/scripts/stage-native-qa.mjs
+      - run: npm install --prefix "$RUNNER_TEMP/videohub-packager" --no-audit --no-fund electron-builder@26.18.0
+      - name: Build native package without publishing
+        env:
+          CSC_IDENTITY_AUTO_DISCOVERY: 'false'
+        run: |
+          cd "$VIDEOHUB_NATIVE_STAGE/app"
+          node "$RUNNER_TEMP/videohub-packager/node_modules/electron-builder/cli.js" --config ../electron-builder.json --publish never
+      - name: Mount macOS DMG and launch its packaged app
+        if: runner.os == 'macOS'
+        run: |
+          set -euo pipefail
+          cd "$VIDEOHUB_NATIVE_STAGE/out"
+          files=(*.dmg)
+          test "${#files[@]}" -eq 1 && test -f "${files[0]}"
+          mountpoint="$VIDEOHUB_NATIVE_STAGE/mounted"
+          mkdir "$mountpoint"
+          hdiutil attach "${files[0]}" -nobrowse -readonly -mountpoint "$mountpoint"
+          trap 'hdiutil detach "$mountpoint"' EXIT
+          node "$GITHUB_WORKSPACE/Videohub-main/scripts/smoke-native-qa.mjs" "$mountpoint/VideoHub Studio QA.app/Contents/MacOS/VideoHub Studio QA"
+      - name: Extract Linux AppImage and launch its packaged app
+        if: runner.os == 'Linux'
+        run: |
+          set -euo pipefail
+          cd "$VIDEOHUB_NATIVE_STAGE/out"
+          files=(*.AppImage)
+          test "${#files[@]}" -eq 1 && test -f "${files[0]}"
+          "./${files[0]}" --appimage-extract >/dev/null
+          xvfb-run -a node "$GITHUB_WORKSPACE/Videohub-main/scripts/smoke-native-qa.mjs" "$PWD/squashfs-root/videohub-studio-qa"
