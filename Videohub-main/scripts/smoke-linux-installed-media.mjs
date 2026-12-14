@@ -61,10 +61,10 @@ try {
   const {projects}=await (await call('/api/projects?refresh=1')).json();
   assert.equal(projects.length,1);
   const queued=await (await call('/api/jobs',{method:'POST',headers:{'content-type':'application/json',origin},
-    body:JSON.stringify({project:projects[0].id,mode:'full',workers:1,env:{DUR:'2',FPS:'30',VIDEOHUB_ENCODER:'x264'}})})).json();
+    body:JSON.stringify({project:projects[0].id,mode:'full',workers:1,env:{VIDEOHUB_ENCODER:'x264'}})})).json();
   assert.ok(queued.id);
   let job;
-  for(let i=0;i<18;i++){
+  for(let i=0;i<28;i++){
     job=await (await call('/api/jobs/'+encodeURIComponent(queued.id)+'?wait=5',{},8000)).json();
     if(['done','failed','cancelled'].includes(job.state))break;
   }
@@ -77,7 +77,7 @@ try {
   const meta=JSON.parse(probe.stdout);
   assert.ok(meta.streams.some(x=>x.codec_type==='video'&&x.codec_name==='h264'&&x.width>0&&x.height>0));
   assert.ok(meta.streams.some(x=>x.codec_type==='audio'));
-  assert.ok(+meta.format.duration>=1 && +meta.format.duration<=11);
+  assert.ok(+meta.format.duration>=9.5 && +meta.format.duration<=10.5);
   const decode=spawnSync('ffmpeg',['-v','error','-xerror','-i',output,'-f','null','-'],{encoding:'utf8',timeout:20000});
   assert.equal(decode.status,0,decode.stderr);
   const refreshed=await (await call('/api/projects?refresh=1')).json();
