@@ -16,15 +16,12 @@ jobs:
         with:
           node-version: 22
           package-manager-cache: false
-      - name: Set up documented Linux media tools on the disposable runner
+      - name: Build the redistributable Whisper executable and test fixture
         run: |
           set -euo pipefail
           sudo apt-get update
-          sudo apt-get install -y --no-install-recommends ffmpeg espeak-ng apparmor-utils
-          command -v google-chrome
+          sudo apt-get install -y --no-install-recommends espeak-ng
           command -v xvfb-run
-          ffmpeg -version | sed -n '1p'
-          ffprobe -version | sed -n '1p'
           pin=2eeeba56e9edd762b4b38467bab96c2517163158 # whisper.cpp v1.8.3 (MIT)
           source="$RUNNER_TEMP/whisper-cpp"
           git init "$source"
@@ -35,26 +32,42 @@ jobs:
           cmake -S "$source" -B "$source/build" -DCMAKE_BUILD_TYPE=Release -DGGML_NATIVE=OFF -DBUILD_SHARED_LIBS=OFF -DWHISPER_BUILD_TESTS=OFF -DWHISPER_BUILD_EXAMPLES=ON
           cmake --build "$source/build" --target whisper-cli --parallel 3
           test -x "$source/build/bin/whisper-cli"
-          printf 'WHISPER_CLI=%s\n' "$source/build/bin/whisper-cli" >> "$GITHUB_ENV"
-          printf 'VIDEOHUB_BROWSER=%s\n' "$(command -v google-chrome)" >> "$GITHUB_ENV"
+          ldd "$source/build/bin/whisper-cli"
           # Original synthetic speech, made inside this runner. No external recording or output is published.
           espeak-ng -v en-us -s 140 -w "$RUNNER_TEMP/videohub-speech.wav" "The camera is ready. The video studio is open. The camera is ready."
       - run: node Videohub-main/scripts/stage-native-qa.mjs
+      - name: Stage bundled Whisper with its upstream license
+        run: |
+          set -euo pipefail
+          dest="$VIDEOHUB_NATIVE_STAGE/runtime/whisper"
+          install -D -m 0755 "$RUNNER_TEMP/whisper-cpp/build/bin/whisper-cli" "$dest/whisper-cli"
+          install -m 0644 "$RUNNER_TEMP/whisper-cpp/LICENSE" "$dest/LICENSE"
       - run: npm install --prefix "$RUNNER_TEMP/videohub-packager" --no-audit --no-fund electron-builder@26.18.0
+      - name: Remove preinstalled media tools from this disposable runner
+        run: |
+          set -euo pipefail
+          sudo apt-get purge -y ffmpeg google-chrome-stable
+          for tool in ffmpeg ffprobe google-chrome google-chrome-stable chromium chromium-browser microsoft-edge microsoft-edge-stable whisper-cli; do
+            if command -v "$tool"; then echo "::error::Unexpected preinstalled tool: $tool"; exit 1; fi
+          done
       - name: Package and install the test DEB using the normal package manager
         env:
           CSC_IDENTITY_AUTO_DISCOVERY: 'false'
         run: |
           set -euo pipefail
           cd "$VIDEOHUB_NATIVE_STAGE"
-          node -e 'const fs=require("node:fs");const c=require("./electron-builder.json");c.linux.target=["deb"];c.linux.maintainer="VideoHub Studio <184011584+ZicoZ7@users.noreply.github.com>";c.deb={packageName:"videohub-native-qa"};fs.writeFileSync("./electron-builder.json",JSON.stringify(c));const p=require("./app/package.json");p.homepage="https://github.com/ZicoZ7/videohub-studio";fs.writeFileSync("./app/package.json",JSON.stringify(p));'
+          node -e 'const fs=require("node:fs");const c=require("./electron-builder.json");c.linux.target=["deb"];c.linux.maintainer="VideoHub Studio <184011584+ZicoZ7@users.noreply.github.com>";c.deb={packageName:"videohub-native-qa",depends:["default","ffmpeg","libgomp1"]};fs.writeFileSync("./electron-builder.json",JSON.stringify(c));const p=require("./app/package.json");p.homepage="https://github.com/ZicoZ7/videohub-studio";fs.writeFileSync("./app/package.json",JSON.stringify(p));'
           cd app
           node "$RUNNER_TEMP/videohub-packager/node_modules/electron-builder/cli.js" --config ../electron-builder.json --publish never
           cd ../out
           files=(*.deb)
           test "${#files[@]}" -eq 1 && test -f "${files[0]}"
           test "$(dpkg-deb --field "./${files[0]}" Package)" = 'videohub-native-qa'
+          dpkg-deb --field "./${files[0]}" Depends | grep -w ffmpeg
           sudo apt-get install -y "./${files[0]}"
+          dpkg-query -W -f='${db:Status-Status}\n' ffmpeg | grep -x installed
+          command -v ffmpeg
+          command -v ffprobe
           test "$(dpkg-query -W -f='${db:Status-Status}' videohub-native-qa)" = 'installed'
           launcher="$(command -v videohub-studio-qa)"
           test -x "$launcher"
@@ -63,7 +76,19 @@ jobs:
           test -f "$desktop"
           ! grep -E -- '--no-sandbox|--disable-setuid-sandbox' "$desktop"
           printf 'VIDEOHUB_QA_LAUNCHER=%s\n' "$launcher" >> "$GITHUB_ENV"
-      - name: Launch installed app and verify real transcription and queued MP4 export
+      - name: Verify first launch and real transcription before any browser is installed
+        timeout-minutes: 5
+        run: |
+          env -u WHISPER_CLI -u VIDEOHUB_BROWSER xvfb-run -a node Videohub-main/scripts/smoke-linux-installed-media.mjs "$VIDEOHUB_QA_LAUNCHER" "$RUNNER_TEMP/videohub-speech.wav" --without-browser
+      - name: Install the same native Chrome DEB offered by the in-app instructions
+        run: |
+          set -euo pipefail
+          package="$RUNNER_TEMP/google-chrome-stable_current_amd64.deb"
+          curl -fLSs --proto '=https' --retry 2 https://dl.google.com/linux/direct/google-chrome-stable_current_amd64.deb -o "$package"
+          test "$(dpkg-deb --field "$package" Package)" = google-chrome-stable
+          sudo apt-get install -y "$package"
+          command -v google-chrome
+      - name: Reopen after browser setup and verify real transcription and queued MP4 export
         timeout-minutes: 6
         run: |
-          xvfb-run -a node Videohub-main/scripts/smoke-linux-installed-media.mjs "$VIDEOHUB_QA_LAUNCHER" "$RUNNER_TEMP/videohub-speech.wav"
+          env -u WHISPER_CLI -u VIDEOHUB_BROWSER xvfb-run -a node Videohub-main/scripts/smoke-linux-installed-media.mjs "$VIDEOHUB_QA_LAUNCHER" "$RUNNER_TEMP/videohub-speech.wav"

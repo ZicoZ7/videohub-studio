@@ -38,6 +38,14 @@ Windows lifecycle and runtime paths do not add execution-policy overrides. Setup
 
 This reduces unnecessary launch/compiler machinery. It does not certify the source or a downloaded archive as malware-free, establish a false-positive verdict, provide a trusted publisher signature or guarantee SmartScreen, Smart App Control or antivirus acceptance. Execution-policy errors, reputation warnings and malware detections need their exact messages to be assessed. No security-tool exclusions, policy downgrades or automatic file submissions are part of VideoHub. Older distributed copies need an explicit update; local source changes do not alter them. See [Windows security guidance](WINDOWS-SECURITY.md).
 
+## Ubuntu native desktop preview (x86-64)
+
+For the native DEB, run `sudo apt install ./<downloaded-VideoHub-package>.deb` from the download folder, then launch VideoHub from the applications menu. Apt installs FFmpeg and FFprobe from Ubuntu’s repositories. Whisper is bundled; the speech model downloads on first transcription and is stored in the app data folder. Files and transcripts stay local.
+
+For MP4 export, install a native Chrome, Chromium or Edge browser. On Ubuntu, use [Google’s Debian/Ubuntu 64-bit Chrome package](https://support.google.com/chrome/answer/95346), not a Snap or Flatpak wrapper, then reopen VideoHub. A browser is not needed for transcription. The app never elevates privileges or installs a browser for you.
+
+These instructions are for the native DEB candidate, not the browser-mode source install below.
+
 ## Optional Linux tools
 
 Native Chrome, Chromium or Edge and ffmpeg are needed for renders. Setup prints package-manager hints and does not silently install system packages. Install `zenity` or `kdialog` for a graphical folder picker, `taskset` for CPU affinity, and `notify-send` for desktop notifications. Their absence does not disable the hub. The Renders page explains when CPU limits are unavailable.

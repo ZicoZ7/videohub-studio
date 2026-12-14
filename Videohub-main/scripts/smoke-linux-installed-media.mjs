@@ -10,7 +10,8 @@ import {setTimeout as delay} from 'node:timers/promises';
 assert.equal(process.env.GITHUB_ACTIONS,'true');
 assert.equal(process.platform,'linux');
 assert.notEqual(process.getuid(),0,'Launch as the regular runner user, not root');
-const [executable, fixture]=process.argv.slice(2);
+const [executable, fixture, runMode]=process.argv.slice(2);
+assert.ok(!process.env.WHISPER_CLI && !process.env.VIDEOHUB_BROWSER,'Use package or native PATH, not test-only tool overrides');
 assert.match(executable,/^\/usr\/bin\/videohub-studio-qa$/);
 assert.ok(fs.realpathSync(executable).startsWith('/opt/'));
 assert.ok(fs.statSync(fixture).size>32000);
@@ -45,6 +46,14 @@ try {
   assert.ok(hubPid,'Installed Linux app did not start: '+logs);
   const studio=await (await call('/api/studio/status')).json();
   assert.equal(studio.styles.length,12);
+  const {integrations}=await (await call('/api/config')).json();
+  assert.equal(integrations.ffmpeg,true);
+  if(runMode==='--without-browser'){
+    assert.equal(integrations.browser,null);
+    assert.match(await (await call('/studio.html')).text(),/id="linux-render-setup"/);
+  } else {
+    assert.match(integrations.browser,/^\/usr\/bin\/google-chrome(?:-stable)?$/);
+  }
   const update=await (await call('/api/app-update')).json();
   assert.equal(update.current,'0.0.0-native-qa');
   console.log('PASS: normal DEB installation and unprivileged packaged desktop launch; no Chromium sandbox bypass.');
@@ -57,6 +66,7 @@ try {
   assert.ok(t.words.every(([a],i,all)=>i===0||a>=all[i-1][0]));
   assert.ok(t.words.some(row=>/camera/i.test(row[2])));
   console.log('PASS: actual Whisper transcription and ordered word timings through the installed Studio.');
+  if(runMode!=='--without-browser'){
   await call('/api/example/install',{method:'POST',headers:{origin}});
   const {projects}=await (await call('/api/projects?refresh=1')).json();
   assert.equal(projects.length,1);
@@ -83,6 +93,9 @@ try {
   const refreshed=await (await call('/api/projects?refresh=1')).json();
   assert.equal(refreshed.projects[0].id,projects[0].id);
   console.log('PASS: real queued render with sandboxed Chrome, H.264 plus audio, complete decode and project reopened.');
+  } else {
+    console.log('PASS: clean Ubuntu first launch, apt-provided FFmpeg and bundled Whisper; native browser not installed or required for transcription.');
+  }
 } finally {
   if (hubPid) {try{process.kill(hubPid);}catch{}}
   if (app.exitCode===null&&app.signalCode===null){
