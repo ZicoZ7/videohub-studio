@@ -12,7 +12,7 @@ assert.equal(process.platform,'linux');
 assert.notEqual(process.getuid(),0,'Launch as the regular runner user, not root');
 const [executable, fixture, runMode]=process.argv.slice(2);
 assert.ok(!process.env.WHISPER_CLI && !process.env.VIDEOHUB_BROWSER,'Use package or native PATH, not test-only tool overrides');
-assert.match(executable,/^\/usr\/bin\/videohub-studio-qa$/);
+assert.match(executable,/^\/usr\/bin\/videohub-studio(?:-qa)?$/);
 assert.ok(fs.realpathSync(executable).startsWith('/opt/'));
 assert.ok(fs.statSync(fixture).size>32000);
 const stage=fs.realpathSync(process.env.RUNNER_TEMP);
@@ -55,7 +55,7 @@ try {
     assert.match(integrations.browser,/^\/usr\/bin\/(?:google-chrome(?:-stable)?|microsoft-edge(?:-stable)?|chromium(?:-browser)?)$/);
   }
   const update=await (await call('/api/app-update')).json();
-  assert.equal(update.current,'0.0.0-native-qa');
+  assert.match(update.current, executable.endsWith('-qa') ? /^0[.]0[.]0-native-qa$/ : /^[0-9]+[.][0-9]+[.][0-9]+$/);
   console.log('PASS: normal DEB installation and unprivileged packaged desktop launch; no Chromium sandbox bypass.');
   const t=await (await call('/api/studio/transcribe?name=videohub-speech.wav&lang=en',
     {method:'POST',headers:{'content-type':'application/octet-stream',origin},body:fs.readFileSync(fixture)},150000)).json();
