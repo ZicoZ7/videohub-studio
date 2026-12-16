@@ -1,3 +1,4 @@
+import {paperCue,paperCard,paperEnter,paperLeader,paperPane,paperTicks} from './paper-motion.mjs';
 import {drawGym} from './gym-edges.mjs';
 
 import * as T from 'three';
@@ -110,9 +111,10 @@ function frame(span,x,y,z,aimX,aimY){eye.left=-span*9/32;eye.right=-eye.left;eye
 function xy(p){const q=p.clone().project(eye);return [(q.x+1)*W/2,(1-q.y)*H/2];}
 function shape(points,color,width){ctx.beginPath();for(let i=0;i<points.length;i++){const p=xy(points[i]);i?ctx.lineTo(...p):ctx.moveTo(...p);}ctx.strokeStyle=color;ctx.lineWidth=width;ctx.lineCap='round';ctx.lineJoin='round';ctx.stroke();}
 function ring(point,rad,color){const p=xy(point);ctx.beginPath();ctx.arc(...p,rad,0,Math.PI*2);ctx.lineWidth=6.1;ctx.strokeStyle=color;ctx.stroke();}
+let paperAge=0;
 function draw(t){
  t=T.MathUtils.clamp(t,0,54.999);
- const shot=shots.find(s=>t>=s.t0&&t<s.t1),d=t-shot.t0,pair=shot.kind==='pair',long=shot.kind==='long'||shot.kind==='detail';
+ const shot=shots.find(s=>t>=s.t0&&t<s.t1),d=t-shot.t0,pair=shot.kind==='pair',long=shot.kind==='long'||shot.kind==='detail';paperAge=d;
  const selected=long?1:0;
  subjects.forEach((s,i)=>{s.g.visible=pair||i===selected;s.g.position.x=pair?(i-.5)*1.43:0;s.marker.visible=shot.mode==='travel'&&d>.65;});
  const measures=['rep','distance'].includes(shot.mode);
@@ -120,7 +122,7 @@ function draw(t){
  const cycles=subjects.map((s,i)=>measures?elapsed*.97+i*.25:shot.mode==='travel'?d-.24:pair?t+i*1.18:d+.85);
  const points=subjects.map((s,i)=>pose(s,rep(cycles[i])));
  if(pair) frame(measures?5.25:5.43,0,2.60,8,0,1.24);
- else if(shot.kind==='detail') frame(2.02,-2.40,2.59,7,.02,2.04);
+ else if(shot.kind==='detail'){const f=paperCue(d,0,.55);frame(2.48-.46*f,-1.83-.57*f,2.59,7,.02,1.89+.15*f);}
  else frame(3.08,(long?1.36:1.10),2.23,7,0,1.28);
  drawGym(gl,S,eye);ctx.clearRect(0,0,W,H);ctx.drawImage(gl.domElement,0,0);
  for(let i=0;i<2;i++){
@@ -130,7 +132,7 @@ function draw(t){
      for(const [j,w] of points[i].entries()){
        const p=s.r.grips[j].clone().add(s.g.position);
        if(shot.mode==='lever'){
-         shape([w.shoulder,w.elbow,w.wrist],'#fff2d8',13);shape([w.shoulder,w.elbow,w.wrist],color,7.5);
+         paperLeader(ctx,[w.wrist,w.elbow,w.shoulder].map(xy),paperCue(d,.08,.29),color,{width:5.5,dash:[7,4]});
          ring(w.elbow,11,color);
        }
        ring(p,shot.mode==='grip'?11:14,color);
@@ -142,11 +144,14 @@ function draw(t){
      const s=subjects[i],anchor=xy(v(s.g.position.x,2.47,0)),n=Math.max(0,Math.floor((cycles[i]+1.93)/3.85)),travel=n*s.travel;
      const fill=i?'#ad711b':'#b74d2f';
      overlay(anchor[0],Math.max(74,anchor[1]-62),shot.mode==='rep'?('REP '+n):(travel.toFixed(2)+' m'),fill,32);
+     if(shot.mode==='rep'){
+       const age=n===0?0:(cycles[i]+1.93)-(n-1)*3.85, yy=Math.max(112,anchor[1]-26);
+       paperTicks(ctx,anchor[0]-Math.min(52,Math.max(1,n)*14/2),yy,n,age,{ink:fill});
+     }
      if(shot.mode==='distance'){
        const y=Math.max(125,anchor[1]+3),x=anchor[0]-75;
-       ctx.fillStyle='#c9bda4';ctx.fillRect(x,y,150,14);
-       ctx.fillStyle=fill;ctx.fillRect(x,y,150*clamp(travel/1.82),14);
-       ctx.lineWidth=3;ctx.strokeStyle='#26323b';ctx.strokeRect(x,y,150,14);
+       paperCard(ctx,x-5,y-3,160,20,{fill:'#e3d4b8',edge:'#26323b',unit:.85,r:4});
+       const f=paperCue(d,.08,.26);ctx.fillStyle=fill;ctx.fillRect(x,y+2,150*clamp(travel/1.82)*f,10);
      }
    }
  }
@@ -154,8 +159,11 @@ function draw(t){
 }
 function overlay(x,y,value,bg,size){
  ctx.font='800 '+size+'px Arial';ctx.textAlign='center';ctx.textBaseline='middle';
- const w=ctx.measureText(value).width+55;
- ctx.beginPath();ctx.roundRect(x-w/2,y-26,w,52,9);ctx.fillStyle='#fff2d8';ctx.fill();ctx.lineWidth=4.2;ctx.strokeStyle='#26323b';ctx.stroke();
- ctx.fillStyle=bg;ctx.beginPath();ctx.arc(x-w/2+16,y,5,0,Math.PI*2);ctx.fill();ctx.fillStyle='#26323b';ctx.fillText(value,x+7,y+1);
+ const w=Math.min(W-36,ctx.measureText(value).width+55);
+ paperEnter(ctx,paperCue(paperAge,.06),()=>{
+   paperCard(ctx,x-w/2,y-26,w,52,{fill:'#fff2d8',edge:'#26323b',unit:1.4});
+   ctx.fillStyle=bg;ctx.beginPath();ctx.arc(x-w/2+16,y,5,0,Math.PI*2);ctx.fill();
+   ctx.fillStyle='#26323b';ctx.fillText(value,x+7,y+1,w-35);
+ },{x:8,y:10});
 }
 window.renderOut=draw;window.VH_SCENES=shots.map(({name,t0,t1})=>({name,t0,t1}));window.READY=true;draw(0);

@@ -1,3 +1,4 @@
+import {paperCue,paperCard,paperEnter,paperLeader,paperPane,paperTicks} from './paper-motion.mjs';
 import {drawGym} from './press-edges.mjs';
 import * as T from 'three';
 import {makeBodyGeometry,bodyMaterial,dressBody} from './press-athlete.mjs';
@@ -166,7 +167,9 @@ for(const s of [-1,1]){
  b('shin'+s,V(s*.120,.513,.016),V(s*.134,.104,.003));
  b('shoe'+s,V(s*.134,.104,.003),V(s*.138,.068,.145));
 }
-const geom=makeBodyGeometry('male',true),skin=bodyMaterial;
+const pressView=new URLSearchParams(location.search).get('view');
+const femalePress=['female-front','female-side','female-back'].includes(pressView);
+const geom=makeBodyGeometry(femalePress?'female':'male',true),skin=bodyMaterial;
 function highlightSkin(){
  const material=bodyMaterial.clone(), zone={value:V()};
  material.onBeforeCompile=s=>{
@@ -180,13 +183,12 @@ function highlightSkin(){
       float shoulder=smoothstep(.13,.19,x)*(1.-smoothstep(.245,.32,x))*smoothstep(1.38,1.45,r.y)*(1.-smoothstep(1.52,1.64,r.y));
       diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.57,.075,.024),min(.66,max(max(mid*gymZone.x,legs*gymZone.y),shoulder*gymZone.z)));`);
  };
- material.userData.gymLinear=true;
  material.customProgramCacheKey=()=>'gym-local-exercise-zones-1';
  return {material,zone};
 }
 function person(offset,seated){
  const {material,zone}=highlightSkin();const mesh=new T.SkinnedMesh(geom,material);mesh.castShadow=true;mesh.receiveShadow=false;mesh.frustumCulled=false;
- const bb=bones.map(bo=>{const x=new T.Bone();x.position.copy(bo.a);mesh.add(x);return x;});mesh.updateMatrixWorld(true);mesh.bind(new T.Skeleton(bb));dressBody(mesh,{gender:'male',outfit:seated?'black':'orange'});mesh.position.x=offset;scene.add(mesh);
+ const bb=bones.map(bo=>{const x=new T.Bone();x.position.copy(bo.a);mesh.add(x);return x;});mesh.updateMatrixWorld(true);mesh.bind(new T.Skeleton(bb));dressBody(mesh,{gender:femalePress?'female':'male',outfit:femalePress||seated?'black':'orange'});mesh.position.x=offset;scene.add(mesh);
  const dbs=[dumbbell(),dumbbell()];for(const h of dbs)h.scale.x=.91;const shoes=[shoe(),shoe()]; shoes.forEach(m=>scene.remove(m)); addGrip(dbs[0],1);addGrip(dbs[1],-1);const tag=label(seated?"SEATED":"STANDING",seated?P.ochre:P.rust);tag.position.set(offset+.090,seated?.088:.075,seated?1.18:.75);
  return {mesh,bb,dbs,offset,seated,shoes,tag,zone};
 }
@@ -203,6 +205,7 @@ function timed(keys,t){
  const [t0,a]=keys[i-1],[t1,b]=keys[i],p=T.MathUtils.smoothstep(t,t0,t1);return T.MathUtils.lerp(a,b,p);
 }
 function phaseFor(p,t){
+ if(femalePress){const phase=t%3.35;return timed([[0,0],[.44,0],[1.36,1],[1.77,1],[2.90,0],[3.35,0]],phase);}
  if(p.seated)return timed(seatedKeys,t);
  if(t>=34){return timed([[34,.04],[34.72,.24],[35.34,.36],[35.92,.08],[36.56,.04],[37.22,.34],[37.89,.51],[38.52,.12],[39,.05],[39.64,.33],[40.22,.55],[40.9,.07],[41.52,.04],[42.09,.3],[42.75,.47],[43.42,.07],[44.07,.035],[44.7,.42],[45.22,.52],[46,.04],[51,.04]],t);}
  const tension=t<4.2?.025:t<11.45?.052:.031;
@@ -302,7 +305,7 @@ function rounded(c,x,y,w,h,r,bg,stroke=null,width=7){
  c.beginPath();c.roundRect(x,y,w,h,r);c.fillStyle=bg;c.fill();
  if(stroke){c.strokeStyle=stroke;c.lineWidth=width;c.lineJoin='round';c.stroke();}
 }
-function cardFill(c,w,h,bg=P.paper,r=32,line=9){rounded(c,20,23,w-38,h-37,r,P.depth);rounded(c,11,9,w-30,h-36,r,bg,P.ink,line);}
+function cardFill(c,w,h,bg=P.paper,r=32,line=9){paperCard(c,11,9,w-30,h-36,{fill:bg,edge:P.ink,r,unit:line*.65});}
 function text(c,t,x,y,size,color=P.ink,heavy=850){
  c.font=heavy+' '+size+'px Arial';c.fillStyle=color;c.fillText(t,x,y);
 }
@@ -332,7 +335,7 @@ const logCards=[
  c.fillStyle=P.ink;c.fillRect(51,411,w-106,15);
  multi(c,['Compare with your','next '+setup,'session'],54,510,80,73,P.muted,w-108);
 }));
-function fieldCard(m,x,y,z){m.visible=true;m.position.set(x,y,z);m.quaternion.copy(camera.quaternion);}
+function fieldCard(m,x,y,z,age=1){const f=paperCue(age);m.visible=f>0;m.position.set(x-.052*(1-f),y-.055*(1-f),z);m.material.opacity=f;m.quaternion.copy(camera.quaternion);}
 const phone=new T.Group();scene.add(phone);
 paddedBox(phone,.62,1.11,.051,0,0,0,matBlack,.018);
 paddedBox(phone,.010,.080,.016,-.313,.20,-.009,matRack,.003);
@@ -373,6 +376,16 @@ function placeTrace(out,p){
  out.arrow.position.copy(b).lerp(a,.14);out.arrow.quaternion.setFromUnitVectors(V(0,1,0),b.clone().sub(a).normalize());
  out.marker.position.copy(arm.position).add(offset.clone().multiplyScalar(.78));out.marker.quaternion.copy(camera.quaternion);
 }
+function drawFemale(t){
+ t=clamp(t||0,0,8.999);
+ for(const o of [comparisonCard,...logCards,...traces.map(x=>x.mv),phone])o.visible=false;
+ const [seated,standing]=persons;expose(seated,false);expose(standing,true);standing.tag.visible=false;bench.visible=false;accentFloor.visible=false;
+ for(const item of callouts)for(const obj of [item.tag,item.line,item.dot])obj.visible=false;
+ const yaw=pressView==='female-side'?Math.PI*.49:pressView==='female-back'?Math.PI:0;
+ view(standing.offset,1.11,.02,yaw,2.81,.72,7);
+ pose(standing,t);
+ drawGym(gl,scene,camera);
+}
 function drawStudy(t){
  t=clamp(t||0,0,DURATION-.001);
  for(const p of persons)p.zone.value.set(0,0,0);
@@ -380,16 +393,16 @@ function drawStudy(t){
  for(const item of callouts)for(const obj of [item.tag,item.line,item.dot])obj.visible=false;
  for(const p of persons)expose(p,true);bench.visible=true;bench.userData.pad.position.z=-.135;bench.userData.frame.position.z=-.19;
  const [seated,standing]=persons;accentFloor.visible=t<11.47&&((t<4.15)||(t>=4.23&&t<8.28));accentFloor.position.x=t<4.15?-.36:.722;
- 
+
  if(t>=45.7){
    for(const p of persons)expose(p,false);bench.visible=false;
    view(0,.94,0,-.19,1.78,.29,6.3);
    phone.visible=true;phone.position.set(0,.98,.04);phone.rotation.set(.025,lerp(-.25,.005,T.MathUtils.smoothstep(t,45.7,48.3)),.018);
  }else if(t<11.47 || t>=23.2){
-   view(.047,.997,.06,-.031,4.00,1.22,7);
+   const f=paperCue(t,27.05,.52)*(1-paperCue(t,33.5,.5));view(.047,.997+.07*f,.06,-.031,4.00,1.22,7-.28*f);
    pose(seated,t);pose(standing,t);
-   if(t>=27.5&&t<34){fieldCard(comparisonCard,.045,2.57,.20);placeTrace(paths[0],seated,t);placeTrace(paths[1],standing,t);standing.zone.value.set(.63,.46,.14);}
-   if(t>=34){fieldCard(logCards[0],-.435,2.57,.24);fieldCard(logCards[1],.544,2.57,.24);if(t<38.3)placeTrace(paths[0],seated,t);else if(t<42.5)placeTrace(paths[1],standing,t);}
+   if(t>=27.5&&t<34){fieldCard(comparisonCard,.045,2.57,.20,t-27.5);if(t>=27.63)placeTrace(paths[0],seated,t);if(t>=27.82)placeTrace(paths[1],standing,t);const f=paperCue(t,27.82,.34);standing.zone.value.set(.63*f,.46*f,.14*f);}
+   if(t>=34){fieldCard(logCards[0],-.435,2.57,.24,t-34);fieldCard(logCards[1],.544,2.57,.24,t-34.15);if(t<38.3)placeTrace(paths[0],seated,t);else if(t<42.5)placeTrace(paths[1],standing,t);}
  }else if(t<15.82){
    expose(standing,false);bench.userData.pad.position.z=.097;bench.userData.frame.position.z=.02;
    view(-.36,.952,.22,-.86,3.23,1.16,6.7);
@@ -412,6 +425,6 @@ function drawStudy(t){
  for(const p of persons)p.tag.quaternion.copy(camera.quaternion);
  drawGym(gl,scene,camera);
 }
-window.gymStudy={draw:drawStudy,scenes:studyShots,duration:DURATION};window.gymDraw=draw;window.gymBenchmark={vertices:geom.attributes.position.count,triangles:geom.index.count/3,renderer:gl.getContext().constructor.name};
+window.gymStudy=femalePress?{draw:drawFemale,scenes:[{t0:0,t1:9,name:'Female upright press · '+pressView.slice(7)}],duration:9}:{draw:drawStudy,scenes:studyShots,duration:DURATION};window.gymDraw=draw;window.gymBenchmark={vertices:geom.attributes.position.count,triangles:geom.index.count/3,renderer:gl.getContext().constructor.name};
 const fixed=new URLSearchParams(location.search).get('t');
 if(window.gymFullStudy){/* wrapper owns the clock */}else if(fixed!==null)draw(Number(fixed));else{const start=performance.now();function loop(now){draw((now-start)/1000);requestAnimationFrame(loop);}requestAnimationFrame(loop);}

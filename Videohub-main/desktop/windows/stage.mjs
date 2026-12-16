@@ -12,7 +12,7 @@ const [requestedStage,requestedVersion]=process.argv.slice(2);
 const stage=fs.realpathSync(requestedStage);
 assert.deepEqual(fs.readdirSync(stage),[],'Staging directory must be empty');
 const version=requestedVersion;
-assert.equal(version,'0.1.12');
+assert.equal(version,'0.1.13');
 const studio=path.join(stage,'studio');
 const git = args => {
   const r = spawnSync('git', args, { cwd: root, encoding:'utf8', maxBuffer:2*1024*1024 });
@@ -42,7 +42,7 @@ for (const row of git(['ls-tree','-rz','--full-tree',revision]).split('\0').filt
 }
 
 const docs = JSON.parse(fs.readFileSync(path.join(studio,'STYLE-DOCS.json'),'utf8'));
-assert.equal(Object.keys(docs.styles).length,14);
+assert.equal(Object.keys(docs.styles).length,15);
 const hashes = new Map(docs.files.map(row=>[row.path,row.sha256]));
 for (const name of new Set([...hashes.keys(),...docs.shared,...Object.values(docs.styles).flat()])) {
   assert.ok(typeof name==='string' && !path.isAbsolute(name) && !name.split('/').includes('..'));
@@ -72,7 +72,7 @@ const config={
  appId,productName,electronVersion:dev.devDependencies.electron,npmRebuild:false,
  directories:{output:builder},files:['main.js','installed-runtime.js','hub-link.js','package.json'],
  extraResources:[{from:studio,to:'studio'},{from:bundle,to:'runtime'}],
- win:{icon:path.join(studio,'Videohub-main','ui','icon-win.png'),artifactName:'VideoHub-Studio-Setup-0.1.12.exe'},
+ win:{icon:path.join(studio,'Videohub-main','ui','icon-win.png'),artifactName:'VideoHub-Studio-Setup-0.1.13.exe'},
  nsis:{oneClick:false,perMachine:false,allowElevation:false,allowToChangeInstallationDirectory:true,createDesktopShortcut:true,createStartMenuShortcut:true,deleteAppDataOnUninstall:false},
 };
 fs.writeFileSync(path.join(stage,'electron-builder.json'),JSON.stringify(config,null,2));

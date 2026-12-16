@@ -3,6 +3,7 @@
   "shared": [
     "SKILL.md",
     "references/VIDEOHUB_WORKFLOW.md",
+    "references/CAMERA_AND_EDIT_DIRECTION.md",
     "references/PRODUCTION_DETAIL.md",
     "Videohub-main/skill/videohub/SKILL.md"
   ],
@@ -64,6 +65,9 @@
       "references/GYM_EXPLAINER.md",
       "templates/styles/gym-explainer/webgl/README.md",
       "templates/styles/gym-explainer/webgl/ASSET-PROVENANCE.md"
+    ],
+    "paper-systems": [
+      "references/PAPER_SYSTEMS.md"
     ]
   },
   "files": [
@@ -101,7 +105,7 @@
     },
     {
       "path": "Videohub-main/templates/new-film/README.md",
-      "sha256": "c0d010b2f643fa15da2913580f89859047918aaeafef793dbb6b095378d6c780"
+      "sha256": "a82009b211e5f53ad87aad55c720ba2f1bf2d411f134672ff52b4cc39c4d7c8a"
     },
     {
       "path": "Videohub-main/templates/thumbnail/SCHEMA.md",
@@ -136,6 +140,10 @@
       "sha256": "9749d03d96d22ae5ddd667753aab7dc66547d3e3fbdcca005d4f0b5944f707d6"
     },
     {
+      "path": "references/CAMERA_AND_EDIT_DIRECTION.md",
+      "sha256": "1b901d9ec6dc6916955a7033bfa215c39a8ac43ad14aace1d7c50278ee206875"
+    },
+    {
       "path": "references/DIAGRAM_MOTION.md",
       "sha256": "e5e6276c6e765cb153c2ddcd84d63aed5fb238645ac47fd7339cf9197aaef81c"
     },
@@ -153,11 +161,15 @@
     },
     {
       "path": "references/GYM_EXPLAINER.md",
-      "sha256": "e48aed7c7c7b7967d3671a1f650769ec5ba8d385916ead518ac06d184591ebde"
+      "sha256": "f6207e8bb69264b0036cb5c428bb6ccf6ad034ff205d73c820b22da6af56250e"
     },
     {
       "path": "references/HYBRID_EXPLAINER_PRO.md",
       "sha256": "861e35c417882631a4ca52eb1c7f92b509f28349b4e77ba5eb53cf3308d485fe"
+    },
+    {
+      "path": "references/PAPER_SYSTEMS.md",
+      "sha256": "c6e7305a2e44194e0e943c2aa9f2198232a0b0bf1853271e0c9452e1b1e7347a"
     },
     {
       "path": "references/PIXEL_EXPLAIN.md",
@@ -165,7 +177,7 @@
     },
     {
       "path": "references/PRODUCTION_DETAIL.md",
-      "sha256": "4e8459ac10ccd1fcb0c6d2205192ceb23789a2427550f028c4070b79c01fd5b7"
+      "sha256": "4bcb5dae0b55ff7526dd1b51a12ed89b8fd6ff0ea5d1ef0b6082ced7e3f0b93f"
     },
     {
       "path": "references/PS2.md",
@@ -237,7 +249,7 @@
     },
     {
       "path": "templates/styles/gym-explainer/webgl/README.md",
-      "sha256": "d58641000f087bf421ba07609020020f83ee6b292ac68c98836101558843db38"
+      "sha256": "131305e5021da05a9bb7c3c2570b1725e7d6f3a0851c4ba412cc4d6c134112f0"
     }
   ],
   "omitted": [

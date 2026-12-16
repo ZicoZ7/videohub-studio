@@ -122,7 +122,7 @@ export function createTransport(ctx) {
   const zPin = bt(icon('pin'), 'Follow: when zoomed in, advance the view as the playhead reaches the edge', () => V.setFollow(!V.followOn()), null, 'tbtn ghost tp-pin');
   const zoomGroup = el('span', { class: 'tp-zoom', 'data-pri': 4 }, zOut, zSlider, zIn, zFit, zPin);
   const noteBtn = bt(ic('plus', 'Add note'), 'Add a note at this frame (N)', () => ctx.newNote(), 8, 'tbtn tp-note');
-  const ccBtn = bt('CC', 'Toggle captions (C)', () => ctx.toggleCaptions(), 6);
+  const ccBtn = bt('CC', 'Toggle captions (C)', () => ctx.toggleCaptions(), 10);
   ccBtn.hidden = true;
   const muteBtn = bt(icon('volume'), 'Sound (U)', () => { ctx.setMuted(!ctx.muted()); update(); }, 8, 'tbtn ghost');
   const vol = el('input', { type: 'range', min: 0, max: 1, step: 0.05, value: 1, class: 'vol', title: 'Volume', 'data-pri': 2, oninput: () => { ctx.setVolume(+vol.value); update(); } });
@@ -216,6 +216,7 @@ export function createTransport(ctx) {
     if (document.activeElement !== vol && Math.abs(+vol.value - ctx.volume()) > 0.001) vol.value = ctx.volume();
     setHidden(ccBtn, !ctx.captionsAvailable());
     ccBtn.classList.toggle('on', !!ctx.captionsOn?.());
+    ccBtn.title = ctx.captionsLocked?.() ? 'Captions are burned into this export. Switch to Live preview to toggle CC.' : 'Toggle captions (C)';
     ccBtn.setAttribute('aria-pressed',String(!!ctx.captionsOn?.()));
   }
   function setShuttle(s) {

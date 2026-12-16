@@ -1,7 +1,7 @@
 name: Ubuntu native installer QA
 on:
   push:
-    branches: [release/v0.1.12]
+    branches: [release/v0.1.13]
   workflow_dispatch:
     inputs:
       version:
@@ -38,7 +38,7 @@ jobs:
           package-manager-cache: false
       - name: Build the Ubuntu DEB without publishing
         env:
-          VERSION: ${{ inputs.version || (github.ref_name == 'release/v0.1.12' && '0.1.12') || '' }}
+          VERSION: ${{ inputs.version || (github.ref_name == 'release/v0.1.13' && '0.1.13') || '' }}
         run: bash Videohub-main/desktop/linux/build-deb.sh "${VERSION:---qa}" "$RUNNER_TEMP/videohub-ubuntu"
       - name: Install on the runner from the normal apt entry point
         run: |
@@ -65,7 +65,7 @@ jobs:
           env -u WHISPER_CLI -u VIDEOHUB_BROWSER xvfb-run -a node Videohub-main/scripts/smoke-linux-installed-media.mjs "$(command -v videohub-studio-qa || command -v videohub-studio)" "$RUNNER_TEMP/videohub-speech.wav"
 
       - name: Preserve the exact tested release package and checksum
-        if: inputs.version != '' || github.ref_name == 'release/v0.1.12'
+        if: inputs.version != '' || github.ref_name == 'release/v0.1.13'
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
           name: ubuntu-tested-candidate

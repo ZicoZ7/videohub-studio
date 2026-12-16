@@ -1,3 +1,4 @@
+import {paperCue,paperCard,paperEnter,paperLeader,paperPane,paperTicks} from './paper-motion.mjs';
 import {drawGym} from './gym-edges.mjs';
 import * as T from 'three';
 import {makeAthlete,setAthletePose,bindBones,applyGymSideProfile} from './nordic-rig.mjs';
@@ -156,13 +157,9 @@ function shot({seat,t,span,target,view,rect,diagram,posterior,assist,pose,female
  cam.position.copy(target).add(view);cam.lookAt(target);cam.updateProjectionMatrix();cam.updateMatrixWorld(true);
  web.setViewport(0,0,w,h);web.setScissor(0,0,w,h);web.setScissorTest(true);drawGym(web,S,cam);
  const pad=10;
- ctx.save();
- round(x+pad,y+7,w-pad*2,h-14,19);
- ctx.clip();
- ctx.drawImage(web.domElement,0,H-h,w,h,x,y,w,h);
- ctx.restore();
- round(x+pad,y+7,w-pad*2,h-14,19);
- ctx.strokeStyle=ink;ctx.lineWidth=5;ctx.stroke();
+ paperPane(ctx,x+pad,y+7,w-pad*2,h-14,()=>ctx.drawImage(web.domElement,0,H-h,w,h,x,y,w,h),{
+   fill:bg,edge:posterior?rust:'#b69b77',inset:6,r:17
+ });
  if(tag)badge(tag,x+pad+15,y+20);
  if(callout&&feature){
    const q=feature.project(cam), ax=x+(q.x+1)*w*.5,ay=y+(1-q.y)*h*.5;
@@ -174,23 +171,20 @@ function shot({seat,t,span,target,view,rect,diagram,posterior,assist,pose,female
 function round(x,y,w,h,r){
  ctx.beginPath();ctx.roundRect(x,y,w,h,r);
 }
-function badge(text,x,y,{color=ink,active=false}={}){
- ctx.font='750 23px "Segoe UI",Arial,sans-serif';
- const w=Math.ceil(ctx.measureText(text).width)+32;
- round(x,y,w,39,10);ctx.fillStyle=active?ink:paper;ctx.fill();ctx.lineWidth=5;ctx.strokeStyle=color;ctx.stroke();
- ctx.fillStyle=active?paper:ink;ctx.textAlign='left';ctx.textBaseline='middle';ctx.fillText(text,x+16,y+19);
- return w;
+let paperAge=0;
+function badge(text,x,y,{color=ink,active=false,delay=0}={}){
+ ctx.font='750 23px "Segoe UI",Arial,sans-serif';const w=Math.ceil(ctx.measureText(text).width)+32;
+ paperEnter(ctx,paperCue(paperAge,delay),()=>{
+  paperCard(ctx,x,y,w,39,{fill:active?ink:paper,edge:color,stitch:active?'#e4cba2':'#9e8462',unit:1.28});
+  ctx.fillStyle=active?paper:ink;ctx.textAlign='left';ctx.textBaseline='middle';ctx.fillText(text,x+16,y+19,w-27);
+ },{x:8,y:10});return w;
 }
 function leader(text,ax,ay,x,y,color){
- ctx.font='750 23px "Segoe UI",Arial,sans-serif';
- const ex=x+(ctx.measureText(text).width+32)*.5;
- ctx.save();ctx.lineJoin='round';ctx.lineCap='round';
- ctx.beginPath();ctx.moveTo(ax,ay);ctx.lineTo(ex,ay);ctx.lineTo(ex,y+20);
- ctx.strokeStyle=paper;ctx.lineWidth=12;ctx.stroke();
- ctx.strokeStyle=color;ctx.lineWidth=6;ctx.stroke();
- ctx.beginPath();ctx.arc(ax,ay,9,0,Math.PI*2);ctx.fillStyle=paper;ctx.fill();ctx.stroke();
- ctx.restore();
- badge(text,x,y,{color});
+ ctx.font='750 23px "Segoe UI",Arial,sans-serif';const ex=x+(ctx.measureText(text).width+32)*.5;
+ const f=paperCue(paperAge,0,.29);
+ paperLeader(ctx,[[ax,ay],[ex,ay],[ex,y+20]],f,color,{backing:paper});
+ ctx.save();ctx.globalAlpha=f;ctx.beginPath();ctx.arc(ax,ay,6,0,Math.PI*2);ctx.fillStyle=color;ctx.fill();ctx.restore();
+ badge(text,x,y,{color,delay:.08});
 }
 function split(t,second){
  const work=t-31.30, pose=second?interp(work%5.35,[[0,.06],[1,.12],[3.6,.75],[4.15,.75],[5.35,.06]]):undefined;
@@ -198,6 +192,7 @@ function split(t,second){
  shot({seat:false,t,pose,span:2.64,target:V(0,.78,.22),view:V(5,.38,0),rect:[28,562,664,495],diagram:second&&t>=40.47,tag:'Nordic curl',callout:second?'Knee pivot':undefined});
 }
 function frame(t){
+ const beat=window.VH_SCENES.find(q=>t<q.t1);paperAge=t-(beat?.t0??0);
  ctx.fillStyle=bg;ctx.fillRect(0,0,W,H);
  if(t<9.23){split(t,false);}
  else if(t<18){
@@ -209,8 +204,10 @@ function frame(t){
    const poses=[.03,.24,.52,.92], names=['Start','Lean','Lower','Finish'];
    const active=Math.min(3,Math.floor((t-27.73)*1.34));
    for(let i=0;i<4;i++){
-     shot({seat:false,t,pose:poses[i],span:2.35,target:V(0,.66,.27),view:V(5,.95,-1.4),rect:[24+i*168,450,168,236]});
-     badge(names[i],42+i*168,649,{color:active===i?ink:muted,active:active===i});
+     paperEnter(ctx,paperCue(t,27.73+i*.075,.24),()=>{
+      shot({seat:false,t,pose:poses[i],span:2.35,target:V(0,.66,.27),view:V(5,.95,-1.4),rect:[24+i*168,450,168,236]});
+      badge(names[i],42+i*168,649,{color:active===i?ink:muted,active:active===i,delay:i*.075});
+     },{x:13,y:22});
    }
  } else if(t<46.77){split(t,true);}
  else if(t<56){

@@ -2,7 +2,7 @@ $ErrorActionPreference='Stop'
 $PSNativeCommandUseErrorActionPreference=$true
 if(-not $IsWindows -or $env:RUNNER_OS -ne 'Windows' -or $env:GITHUB_ACTIONS -ne 'true'){throw 'Run installer smoke only on the hosted Windows runner.'}
 $build=Join-Path $env:RUNNER_TEMP 'videohub-windows'
-$installer=Join-Path $build 'out/VideoHub-Studio-Setup-0.1.12.exe'
+$installer=Join-Path $build 'out/VideoHub-Studio-Setup-0.1.13.exe'
 $expected=(Get-Content "$installer.sha256" -Raw).Trim().Split(' ')[0]
 if((Get-FileHash $installer -Algorithm SHA256).Hash -ine $expected){throw 'Candidate checksum mismatch.'}
 if((Get-AuthenticodeSignature $installer).Status -ne 'NotSigned'){throw 'Expected unsigned candidate.'}
@@ -29,7 +29,7 @@ $keep=(Get-FileHash $sentinel -Algorithm SHA256).Hash
 Install-Exact $installer
 if((Get-FileHash $sentinel -Algorithm SHA256).Hash -ne $keep){throw 'Existing project fixture changed during upgrade.'}
 $studio=Join-Path $install 'resources/studio'
-if((Get-Content (Join-Path $studio 'VIDEOHUB-RELEASE-VERSION.txt') -Raw).Trim() -ne '0.1.12'){throw 'Wrong installed version.'}
+if((Get-Content (Join-Path $studio 'VIDEOHUB-RELEASE-VERSION.txt') -Raw).Trim() -ne '0.1.13'){throw 'Wrong installed version.'}
 $docs=Get-Content (Join-Path $studio 'STYLE-DOCS.json') -Raw | ConvertFrom-Json
 foreach($f in $docs.files){
  if((Get-FileHash (Join-Path $studio $f.path) -Algorithm SHA256).Hash -ine $f.sha256){throw "Installed guide hash mismatch: $($f.path)"}
@@ -46,10 +46,11 @@ try {
     if($app.HasExited){throw "App exited early: $($app.ExitCode)"}
     try{$info=Invoke-RestMethod 'http://127.0.0.1:7796/api/app-update' -TimeoutSec 2;break}catch{Start-Sleep -Seconds 1}
   }
-  if($info.current -ne '0.1.12'){throw 'Installed updater did not report version 0.1.12.'}
+  if($info.current -ne '0.1.13'){throw 'Installed updater did not report version 0.1.13.'}
   if((Invoke-WebRequest 'http://127.0.0.1:7796/studio.html').StatusCode -ne 200){throw 'Installed Studio did not answer.'}
   if((Get-FileHash $installer -Algorithm SHA256).Hash -ine $expected){throw 'Candidate changed after testing.'}
-  Write-Output "Exact unsigned 0.1.12 installer upgraded 0.1.10 and the installed Studio started: $expected"
+  node Videohub-main/scripts/smoke-caption-exports.mjs http://127.0.0.1:7796
+  Write-Output "Exact unsigned 0.1.13 installer upgraded 0.1.10 and the installed Studio started: $expected"
 } finally {
   if(-not $app.HasExited){Stop-Process -Id $app.Id}
 }

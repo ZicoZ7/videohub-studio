@@ -27,3 +27,9 @@ Individual HTML pages expose `window.READY`, `window.renderOut(timeInSeconds)`, 
 The derived JSON files and pinned core MakeHuman inputs are described in [ASSET-PROVENANCE.md](ASSET-PROVENANCE.md). To regenerate the JSON files, run `node templates/styles/gym-explainer/webgl/build-athlete-assets.mjs` from the repo root. Add `--verify` to compare the generated data without changing either file. This uses vendored Three.js and local inputs only. The figures' clothes, hair, shoes, hands, equipment, and scenes use procedural VideoHub code. No MakeHuman application code is bundled.
 
 These are animation studies, not clinical instruction, medical advice, or a workout prescription.
+
+## Paper Systems motion graphics
+
+The exercise videos retain their warm cream sets, existing camera paths and unbranded equipment. Shared helpers in `paper-motion.mjs` animate sewn-inset paper cards, meaningful readouts and tracked mechanical leaders. Leave subtitle space clean; comparison labels stay attached to the object or rep they explain. The reader and phone sequences are illustrations, not claims about a product.
+
+The five durations are approximately 88 seconds (bench), 69 (cable), 74 (Nordic), 55 (pull-up), and 51 (dumbbell). Use the actual gallery timeline; open the study and scrub to check grip/contact, comparison labels, and the settled and final frames.

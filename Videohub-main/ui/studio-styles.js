@@ -9,6 +9,7 @@ const mainStyles=[
   ['3d-film-pro','3D Film Pro'],
   ['ps2','PS2'],
   ['diagram-motion','Diagram Motion'],
+  ['paper-systems','Paper Systems'],
   ['gym-explainer','Gym Explainer'],
 ];
 const gymFilmSlugs={
@@ -64,7 +65,37 @@ async function gymProjectMotion(study, hair){
   }};
 }
 
+async function paperSystemsMotion(study) {
+  const base='/style-previews/paper-systems/';
+  const {paperSystemsMix}=await import('/style-previews/paper-systems/sound.mjs');
+  const palette=study==='sky-blue'?study:'orange';
+  const settings={study:palette,fps:30,duration:60,durationInFrames:1800};
+  return {settings,width:720,height:1280,mix:paperSystemsMix,create(canvas){
+    const iframe=element('iframe'), ctx=canvas.getContext('2d');
+    iframe.hidden=true;iframe.title='Market Loop';iframe.src=base+'index.html?palette='+palette;
+    let child,timer;
+    const ready=new Promise((resolve,reject)=>{
+      const deadline=Date.now()+15000;
+      timer=setInterval(()=>{
+        const win=iframe.contentWindow;
+        const source=iframe.contentDocument?.querySelector('canvas');
+        if(win?.READY===true&&typeof win.renderOut==='function'&&source){
+          clearInterval(timer);child={win,source};resolve();
+        }else if(Date.now()>deadline){
+          clearInterval(timer);reject(Error('Market Loop did not load.'));
+        }
+      },50);
+    });
+    document.body.append(iframe);
+    return {ready,dispose(){clearInterval(timer);iframe.remove();},drawFrame(i){
+      child.win.renderOut(Math.max(0,Math.min(settings.durationInFrames-1,i))/settings.fps);
+      ctx.drawImage(child.source,0,0,720,1280);
+    }};
+  }};
+}
+
 const motionStudies = {
+  'paper-systems': {detail:'Market Loop · 60-second showcase',defaultStudy:'orange',load:paperSystemsMotion},
   'gym-explainer': {
     detail:'Five full exercise films with their original scene timing',defaultStudy:'bench-split',
     async load(study,{hair}={}){
@@ -224,7 +255,7 @@ function motionPreview(id, name, studyPreview){
     if(doc.hidden||doc.childElementCount)return;
     doc.textContent='Loading style guide…';
     try{
-      const {text}=await request(['ps2','3d-film-pro'].includes(id)?'/style-previews/'+id+'-guide.json':'/api/studio/'+id+'/guide');
+      const {text}=await request(['ps2','3d-film-pro','paper-systems'].includes(id)?'/style-previews/'+id+'-guide.json':'/api/studio/'+id+'/guide');
       doc.replaceChildren(renderMarkdown(text));
     }catch(error){doc.textContent=error.message;}
   };
@@ -235,7 +266,7 @@ function motionPreview(id, name, studyPreview){
     const study=choose?.value ?? studyPreview.defaultStudy;
     const hair=hairSelect?.value??'off';
     if(config?.study===study && config.hair===hair && scene)return;
-    const frameToRestore=config?.study===study?seek.valueAsNumber:0;
+    const frameToRestore=config&&(config.study===study||id==='paper-systems')?seek.valueAsNumber:0;
     play.disabled=seek.disabled=mute.disabled=true;
     if(choose) choose.disabled=true; if(hairSelect) hairSelect.disabled=true;
     try{

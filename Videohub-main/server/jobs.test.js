@@ -41,7 +41,7 @@ function harness(platform = {}) {
     readJson: (file, fallback) => file.endsWith('project.json') ? { render: { workers } }
       : file.endsWith('manifest.json') ? { dur: 2, fps: 60, chunkFrames: 120, chunkSec: 2 } : fallback,
     writeJson() {}, config: () => ({ maxParallelRenders: maxParallel, render: { encoder } }), ENCODERS, LABELS, PROBE_ORDER, encoderEnv, project: id => projects.get(id),
-    PLAYBACK_SPEEDS, playbackSpeed, versionSpeed, readHookText: () => null,
+    PLAYBACK_SPEEDS, playbackSpeed, versionSpeed, readHookText: () => null, usesLegacyRemotionCaptions: () => false,
     guardState: () => guard, guardTrack: () => { }, guardUntrack: () => { }, ramHogsNow: async () => [], ramNote: () => null,
     vhDir: p => path.join(p.path, '.videohub'), listNotes: () => [], updateNote() {},
     linkOutput: () => null, rescanProject: async () => {}, now: () => new Date().toISOString(),
@@ -345,4 +345,43 @@ test('folder picker reports an unsupported dialog at the top level for the UI te
   h.routes((method, url, fn) => handlers.set(method + ' ' + url, fn), async req => req);
   const result = await handlers.get('POST /api/pick-folder')({ start: '/home/me' });
   assert.equal(result.unsupported, true); assert.equal(result.path, undefined);
+});
+
+test('CC is captured when the user starts a normal render and burned only when enabled', async () => {
+  let burnIn = true;
+  const h = harness({
+    readJson: (file, fallback) => file.endsWith('project.json') ? { render: { workers: 1 }, transcript: { burnIn } } : fallback,
+    exportCaptionCues: () => [[.1, .6, 'Synced words']],
+    captionAss: cues => JSON.stringify(cues),
+  });
+  h.files.add(path.join(h.projects.get('p1').path, 'audio', 'mix.wav'));
+  const { job } = await renderUpToSound(h);
+  burnIn = false;
+  assert.equal(job.captionCues[0][2], 'Synced words');
+  await h.close(h.children.at(-1));
+  await h.close(h.children.at(-1), '{"streams":[{"width":720,"height":1280,"r_frame_rate":"30/1"}]}');
+  const encode = h.children.at(-1);
+  assert.match(encode.args[encode.args.indexOf('-filter_complex') + 1], /ass=captions\.ass/);
+  assert.ok(encode.args.includes('copy'), 'copy the audio unchanged');
+  await h.close(encode);
+  assert.equal(h.get(job.id).burnedCaptions, true);
+  h.children.length = 0;
+  const next = await renderUpToSound(h);
+  assert.equal(next.job.captionCues, undefined);
+  const clean = h.children.at(-1);
+  assert.ok(!clean.args.includes('-filter_complex'));
+  await h.close(clean);
+  assert.equal(h.get(next.job.id).state, 'done');
+});
+
+test('the Edit CC choice works on a new project and overrides a saved choice', async () => {
+  const h = harness({ exportCaptionCues: () => [[0, .5, 'New film']],
+    readJson: (file, fallback) => file.endsWith('project.json') ? {render:{workers:1}} : fallback,
+  });
+  const on = await h.create({project:'p1',mode:'full',burnCaptions:true});
+  assert.equal(on.captionCues[0][2], 'New film');
+  assert.equal(on.env.VIDEOHUB_MANAGED_CC, '1');
+  const off = await h.create({project:'p2',mode:'full',burnCaptions:false});
+  assert.equal(off.captionCues, undefined);
+  assert.equal(off.env.VIDEOHUB_MANAGED_CC, '1');
 });

@@ -1,7 +1,7 @@
 {
   "name": "videohub-desktop",
   "productName": "arc LockIn Crew VideoHub",
-  "version": "0.1.12",
+  "version": "0.1.13",
   "private": true,
   "description": "Optional desktop window for VideoHub: starts or reuses the local hub and shows it in its own window.",
   "license": "MIT",

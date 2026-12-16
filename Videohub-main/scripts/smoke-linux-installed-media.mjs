@@ -1,3 +1,4 @@
+import {verifyCaptionExports} from './smoke-caption-exports.mjs';
 // Test the ordinary apt-installed launcher, including the actual app's media HTTP and job APIs.
 import assert from 'node:assert/strict';
 import {spawn,spawnSync} from 'node:child_process';
@@ -45,7 +46,7 @@ try {
   }
   assert.ok(hubPid,'Installed Linux app did not start: '+logs);
   const studio=await (await call('/api/studio/status')).json();
-  assert.equal(studio.styles.length,14);
+  assert.equal(studio.styles.length,15);
   const {integrations}=await (await call('/api/config')).json();
   assert.equal(integrations.ffmpeg,true);
   if(runMode==='--without-browser'){
@@ -93,6 +94,7 @@ try {
   const refreshed=await (await call('/api/projects?refresh=1')).json();
   assert.equal(refreshed.projects[0].id,projects[0].id);
   console.log('PASS: real queued render with sandboxed Chrome, H.264 plus audio, complete decode and project reopened.');
+  await verifyCaptionExports(origin,workspace);
   } else {
     console.log('PASS: clean Ubuntu first launch, apt-provided FFmpeg and bundled Whisper; native browser not installed or required for transcription.');
   }

@@ -40,7 +40,7 @@ let captionInputs;
 if (mode !== 'studio') {
   const settingsFile = join(root,'.videohub','project.json');
   const transcript = existsSync(settingsFile) ? JSON.parse(readFileSync(settingsFile,'utf8'))?.transcript : null;
-  if (transcript?.burnIn === true) {
+  if (process.env.VIDEOHUB_MANAGED_CC !== '1' && transcript?.burnIn === true) {
     const content = JSON.parse(readFileSync(join(root,'voice','words.json'),'utf8').replace(/^\uFEFF/,''));
     const offset = Number(transcript.offset) || 0;
     const words = (Array.isArray(content) ? content : content.words).map(word => {

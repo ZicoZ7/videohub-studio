@@ -563,7 +563,8 @@ route('GET', '/api/project/:id/transcript', (req, url, { id }) => {
   const p = project(id); if (!p) throw Object.assign(new Error('Project not found'), { code: 404 });
   const data = transcript(p);
   const { burnIn } = readJson(path.join(p.path,'.videohub','project.json'), {})?.transcript ?? {};
-  return typeof burnIn === 'boolean' ? {...data,exportCaptions:true,burnIn} : data;
+  return !p.group && data.ok && (data.words.length || data.phrases.length)
+    ? { ...data, exportCaptions: true, burnIn: typeof burnIn === 'boolean' ? burnIn : null } : data;
 });
 route('POST', '/api/project/:id/transcript', async (req, url, {id}) => {
   const p = project(id);
@@ -572,7 +573,10 @@ route('POST', '/api/project/:id/transcript', async (req, url, {id}) => {
   if (typeof body?.burnIn !== 'boolean') throw Object.assign(new Error('Expected a caption setting'), {code:400});
   const file = path.join(p.path,'.videohub','project.json');
   const meta = readJson(file, {});
-  if (typeof meta?.transcript?.burnIn !== 'boolean' || !isInside(fs.realpathSync(file),fs.realpathSync(p.path))) {
+  const tr = transcript(p);
+  const parent = path.dirname(file);
+  const resolved = fs.existsSync(file) ? fs.realpathSync(file) : fs.existsSync(parent) ? fs.realpathSync(parent) : file;
+  if (p.group || !tr.ok || (!tr.words.length && !tr.phrases.length) || !isInside(resolved,fs.realpathSync(p.path))) {
     throw Object.assign(new Error('This film does not support captioned exports'), {code:409});
   }
   writeJson(file,{...meta,transcript:{...meta.transcript,burnIn:body.burnIn}});

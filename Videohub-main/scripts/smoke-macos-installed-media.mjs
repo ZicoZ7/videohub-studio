@@ -1,3 +1,4 @@
+import {verifyCaptionExports} from './smoke-caption-exports.mjs';
 // Test the app copied from the macOS DMG, including its actual media and job APIs.
 import assert from 'node:assert/strict';
 import {spawn,spawnSync} from 'node:child_process';
@@ -48,7 +49,7 @@ try {
   const index=JSON.parse(fs.readFileSync(path.resolve(path.dirname(executable),'../Resources/studio/STYLE-DOCS.json'),'utf8'));
   assert.equal(studio.styles.length,Object.keys(index.styles).length);
   const update=await (await call('/api/app-update')).json();
-  assert.equal(update.current,'0.1.12');
+  assert.equal(update.current,'0.1.13');
   console.log('PASS: DMG app copied to the disposable runner and unprivileged packaged desktop launch; no Chromium sandbox bypass.');
   const t=await (await call('/api/studio/transcribe?name=videohub-speech.wav&lang=en',
     {method:'POST',headers:{'content-type':'application/octet-stream',origin},body:fs.readFileSync(fixture)},150000)).json();
@@ -89,6 +90,7 @@ try {
   const refreshed=await (await call('/api/projects?refresh=1')).json();
   assert.equal(refreshed.projects[0].id,projects[0].id);
   console.log('PASS: real queued render with sandboxed Chrome, H.264 plus audio, complete decode and project reopened.');
+  await verifyCaptionExports(origin,workspace);
 } finally {
   if (hubPid) {try{process.kill(hubPid);}catch{}}
   if (app.exitCode===null&&app.signalCode===null){

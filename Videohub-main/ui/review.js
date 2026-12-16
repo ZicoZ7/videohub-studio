@@ -166,7 +166,12 @@ export async function reviewPage(page, id, relArg = '') {
   const fileBtn = liveMode ? null : h('button', { class: 'ghost', title: 'Open the current video folder with the file selected', onclick: () => openFolder(id, cur.rel) }, ic('reveal', 'Show file'));
   // live preview: the user starts the render when they are happy with it (full film, or only the parts of fixed notes)
   // also on a video (a film opened on its video used to have no button); projects with no render script get told why on click
-  const renderBtn = createRenderButton(p, { notes: () => notes, getSpeed: () => transport.rate(), beforeRender: () => hookText?.save() });
+  const renderBtn = createRenderButton(p, { notes: () => notes, getSpeed: () => transport.rate(), beforeRender: async () => {
+    await hookText?.save();
+    await initialTranscript;
+    await savingCaptions;
+    return liveMode && trData?.exportCaptions ? { burnCaptions: ccOn } : {};
+  } });
   const moreBtn = h('button', { class: 'ghost rv2-more', title: 'More buttons', hidden: true }, icon('more'));
   // one row: when it does not fit, the lowest data-pri goes into ⋯ first (9 = always stays)
   const pri = (n, el) => { if (el) el.dataset.pri = n; return el; };
@@ -299,7 +304,7 @@ export async function reviewPage(page, id, relArg = '') {
     applyRange: (a, b) => applyRangeEdit(a, b), noteForRange: () => noteForRange(), loopOn: () => S.loopOn, toggleLoop: () => toggleLoop(),
     // while the mixer's channels play, the player stays muted: 🔊 / volume / U drive the mixer's master instead
     muted: () => master().muted, setMuted: m => setMaster({ muted: m }), volume: () => master().volume, setVolume: v => setMaster({ volume: v, muted: false }),
-    captionsAvailable: () => !!trData, captionsOn: () => ccOn, toggleCaptions: () => toggleCaptions(),
+    captionsAvailable: () => !!trData || captionsLocked(), captionsOn: () => ccOn || captionsLocked(), captionsLocked, toggleCaptions: () => toggleCaptions(),
     newNote: () => { ensureDraft(); notesPanel.focusText(); }, saveFrame: () => saveFrame(), fullscreen: () => fullscreen(),
     view: timeline.view, toast, host: () => rv2,
   });
@@ -902,7 +907,7 @@ export async function reviewPage(page, id, relArg = '') {
   // ---------- narration text: timeline row + captions inside the picture
   const transcriptUrl = `/api/project/${id}/transcript`;
   let cues = [];
-  let savingCaptions = false;
+  let savingCaptions = null;
   let transcriptRequest = 0;
   async function refreshTranscript() {
     const request = ++transcriptRequest;
@@ -913,24 +918,25 @@ export async function reviewPage(page, id, relArg = '') {
     timeline.setTranscript(tr);
     if (!tr.exportCaptions || liveMode) {
       trData = tr;
-      if (tr.exportCaptions && !savingCaptions) ccOn = tr.burnIn;
+      if (tr.exportCaptions && typeof tr.burnIn === 'boolean' && !savingCaptions) ccOn = tr.burnIn;
     }
     transport.update(shownT());
     updCaptions();
   }
-  refreshTranscript().catch(() => { });
+  const initialTranscript = refreshTranscript().catch(() => { });
+  function captionsLocked() { return !liveMode && versionInfo()?.burnedCaptions === true; }
   async function toggleCaptions() {
+    if (captionsLocked()) return toast('Captions are part of this MP4. Switch to Live preview to toggle CC.');
     if (!trData || savingCaptions) return;
     const enabled = !ccOn;
     if (trData.exportCaptions) {
-      savingCaptions = true;
+      savingCaptions = api(transcriptUrl,{method:'POST',body:{burnIn:enabled}}).then(() => { ccOn = enabled; });
       try {
-        await api(transcriptUrl,{method:'POST',body:{burnIn:enabled}});
-        ccOn = enabled;
+        await savingCaptions;
         toast(enabled ? 'CC on · included in future exports' : 'CC off · future exports have a clean picture');
       } catch (error) {
         toast(error.message,true);
-      } finally { savingCaptions = false; }
+      } finally { savingCaptions = null; }
     } else {
       ccOn = enabled;
       try { localStorage.setItem('vh-cc', ccOn ? '1' : '0'); } catch { }
@@ -939,7 +945,7 @@ export async function reviewPage(page, id, relArg = '') {
     transport.update(shownT());
   }
   function updCaptions() {
-    if (!trData || !ccOn) { capBar.hidden = true; return; }
+    if (captionsLocked() || !trData || !ccOn) { capBar.hidden = true; return; }
     frameA.classList.toggle('landscape',frameA.clientWidth>frameA.clientHeight);
     const text = captionAt(cues,noteTime());
     capBar.hidden = !text;

@@ -1,7 +1,7 @@
-name: macOS 0.1.12 preview build and install tests
+name: macOS 0.1.13 preview build and install tests
 on:
   push:
-    branches: [release/v0.1.12]
+    branches: [release/v0.1.13]
 permissions:
   contents: read
 jobs:
@@ -80,7 +80,7 @@ jobs:
           mkdir "$RUNNER_TEMP/Applications"
           ditto "$mountpoint/VideoHub Studio.app" "$RUNNER_TEMP/Applications/VideoHub Studio.app"
       - name: Test the packaged app's real media and guide availability
-        timeout-minutes: 7
+        timeout-minutes: 11
         run: |
           node Videohub-main/scripts/smoke-macos-desktop.mjs "$RUNNER_TEMP/Applications/VideoHub Studio.app/Contents/MacOS/VideoHub Studio"
           node Videohub-main/scripts/smoke-macos-installed-media.mjs "$RUNNER_TEMP/Applications/VideoHub Studio.app/Contents/MacOS/VideoHub Studio" "$RUNNER_TEMP/videohub-speech.wav"
@@ -103,7 +103,7 @@ jobs:
           wc -c *.dmg
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: videohub-0.1.12-macos-preview-${{ runner.arch }}
+          name: videohub-0.1.13-macos-preview-${{ runner.arch }}
           path: |
             ${{ env.VIDEOHUB_NATIVE_STAGE }}/out/*.dmg
             ${{ env.VIDEOHUB_NATIVE_STAGE }}/out/SHA256SUMS-*.txt

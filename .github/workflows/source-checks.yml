@@ -3,7 +3,7 @@ name: Source checks
 on:
   pull_request:
   push:
-    branches: [main, release/v0.1.12]
+    branches: [main, release/v0.1.13]
   workflow_dispatch:
 
 permissions:

@@ -18,6 +18,7 @@ import { ENCODERS, LABELS, PROBE_ORDER, encoderEnv } from './encoders.js';
 import { killTree, shellCommand, renderSpawnOptions, findBrowser } from './platform.js';
 import { PLAYBACK_SPEEDS, playbackSpeed, versionSpeed } from '../ui/playback-speed.js';
 import { readHookText } from './hook-text.js';
+import { exportCaptionCues, captionAss, usesLegacyRemotionCaptions } from './export-captions.js';
 
 const FILE = path.join(DATA_DIR, 'jobs.json');
 let jobs = readJson(FILE, []);
@@ -87,6 +88,19 @@ export async function create(body) {
   const workers = +(body.workers ?? rc.workers ?? 1);
   if (!Number.isInteger(workers) || workers < 1 || workers > (p.studio ? 4 : 8)) throw Object.assign(new Error('Invalid number of render workers.'), { code: 400 });
   const job = { id: 'j' + Date.now().toString(36) + '-' + randomUUID().slice(0, 8), project: p.id, projectName: p.title || p.name, path: p.path, mode, state: 'queued', createdAt: now(), session: body.session || null, notes: body.notes || [], env: { ...rc.env, ...(body.env || {}) }, workers, playbackSpeed: speed, progress: 0 };
+  if (mode !== 'command') {
+    if (body.burnCaptions !== undefined && typeof body.burnCaptions !== 'boolean') throw Object.assign(new Error('Invalid CC setting.'), { code: 400 });
+    job.env.VIDEOHUB_MANAGED_CC = '1';
+    const savedCC = readJson(path.join(vhDir(p), 'project.json'), {})?.transcript?.burnIn;
+    const enableCC = body.burnCaptions ?? savedCC ?? false;
+    if (savedCC === true && usesLegacyRemotionCaptions(p, rc.script)) {
+      if (!enableCC) throw Object.assign(new Error('Save CC off in Edit before rendering this older film.'), { code: 409 });
+      job.legacyBurnedCaptions = true;
+    } else if (enableCC) {
+      job.captionCues = exportCaptionCues(p, rc.env.DUR);
+      if (!job.captionCues.length) throw Object.assign(new Error('CC is on, but no timed captions are available for this film.'), { code: 400 });
+    }
+  }
   if (mode === 'partial') {
     if (p.studio && !rc.chunkSec) throw Object.assign(new Error(`This 3D scene has no chunked render yet (out\\${p.name}\\render\\manifest.json). Render it in full once first: hub_render({mode:"full"}) or node make.mjs ${p.name}.`), { code: 400 });
     if (!p.studio && (p.family !== 'A' || !rc.chunkSec)) throw Object.assign(new Error(`Partial renders need a chunked render script (family A, see docs/PROJECT-CONTRACT.md) or a 3D studio scene; this project is "${p.family}". Use mode:"full", or mode:"command" with your own command.`), { code: 400 });
@@ -343,10 +357,11 @@ function tempoFilters(rate) {
 async function assembleOutput(p, video, out, rc, job) {
   const rate = playbackSpeed(job.playbackSpeed);
   const hook = job.hookText;
-  if (rate === 1 && !hook) return withAudio(p, video, out, rc, job);
+  const captions = job.captionCues;
+  if (rate === 1 && !hook && !captions?.length) return withAudio(p, video, out, rc, job);
   const work = fs.mkdtempSync(path.join(rdir(p), 'render', 'finish-'));
   const mixed = path.join(work, 'mix.mp4'), finished = path.join(work, 'finished.mp4');
-  const image = path.join(work, 'hook.png'), settings = path.join(work, 'hook.json');
+  const image = path.join(work, 'hook.png'), settings = path.join(work, 'hook.json'), captionFile = path.join(work, 'captions.ass');
   try {
     await withAudio(p, video, mixed, rc, job);
     const probe = await spawnLogged(job, TOOLS.ffprobe, ['-v', 'error', '-select_streams', 'v:0', '-show_entries',
@@ -371,6 +386,11 @@ async function assembleOutput(p, video, out, rc, job) {
       filters.push(`${picture}setpts=PTS-STARTPTS[base];[base][1:v:0]overlay=enable='gte(t,${hook.start})*lt(t,${hook.end})'[hook]`);
       picture = '[hook]';
     }
+    if (captions?.length) {
+      fs.writeFileSync(captionFile, captionAss(captions, stream.width, stream.height), { flag: 'wx' });
+      filters.push(picture + 'ass=captions.ass[captioned]');
+      picture = '[captioned]';
+    }
     if (rate !== 1) {
       filters.push(`${picture}settb=AVTB,setpts=(PTS-STARTPTS)/${rate},fps=${fps}:round=up[retimed]`);
       picture = '[retimed]';
@@ -379,13 +399,14 @@ async function assembleOutput(p, video, out, rc, job) {
     const result = await spawnLogged(job, TOOLS.ffmpeg, ['-v', 'error', '-nostdin', '-y', ...inputs,
       '-filter_complex', filters.join(';'), '-map', picture, '-map', '0:a:0?',
       '-c:v', 'libx264', '-preset', 'veryfast', '-crf', '16', '-threads', '4',
-      ...audio, '-movflags', '+faststart', finished]);
+      ...audio, '-movflags', '+faststart', finished], { cwd: work });
     assertActive(job);
-    if (result.code !== 0) throw new Error(`Finishing the video (${hook ? 'Hook Text' : 'playback speed'}) failed: ` + result.stderr.slice(-400));
+    if (result.code !== 0) throw new Error(`Finishing the video (${captions?.length ? 'captions' : hook ? 'Hook Text' : 'playback speed'}) failed: ` + result.stderr.slice(-400));
     fs.renameSync(finished, out);
+    if (captions?.length) job.burnedCaptions = true;
     return out;
   } finally {
-    for (const file of [mixed, finished, image, settings]) try { fs.unlinkSync(file); } catch { }
+    for (const file of [mixed, finished, image, settings, captionFile]) try { fs.unlinkSync(file); } catch { }
     try { fs.rmdirSync(work); } catch { }
   }
 }
@@ -468,6 +489,7 @@ async function register(p, job, file, vN, changedRanges, kind = 'final') {
   }
   const entry = { v: vN, file: relOf(p, file), kind, created: now(), job: job.id, mode: job.mode, session: job.session, parent: prevFinal?.rel || null, changedRanges, chunks: job.chunks || null, notes: job.notes || [], note: job.note || null };
   if (job.hookText) entry.hookText = job.hookText;
+  if (job.burnedCaptions || job.legacyBurnedCaptions) entry.burnedCaptions = true;
   if (job.playbackSpeed && job.playbackSpeed !== 1) entry.playbackSpeed = job.playbackSpeed;
   versions.push(entry); writeJson(vf, versions);
   job.linkedTo = linkOutput(file, { title: p.title || p.name, v: vN, kind });   // the global outputs folder: a hard link, no extra space

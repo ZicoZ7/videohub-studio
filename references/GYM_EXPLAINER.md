@@ -1,17 +1,21 @@
 # Gym Explainer
 
-Gym Explainer is a 720 × 1280, 30 fps WebGL production style for exercise comparisons. Use a warm cream field (#eee1c6), paper (#fff2d8), matte grayscale athletes, graphite primary equipment, and gray support structures. Ink (#26323b) and slate (#56636c) carry instructional labels. Trace the primary movement in rust (#b74d2f), then use ochre (#d29a3b) only for a distinct second comparison.
+Use Studio → Styles → Gym Explainer, or open the [standalone WebGL gallery instructions](../templates/styles/gym-explainer/webgl/README.md). The five original studies cover cable ratios and attachments, bench comparison, seated curl versus Nordic, pull-up range, and seated versus standing dumbbell press.
 
-## Motion, framing, and contact
+## Look and movement
 
-Start with a wide shot that explains the setup. Then cut to the grip, support surface, or moving load that explains why the motion changes. Lock the camera during an individual rep. Observe both endpoints and the movement between them. The hands and the bar must stay attached; the pull-up bar, bench, feet, and machine frames must not drift. Keep labels anchored to their mechanism and clear of the face or moving weights. At 720 pixels wide, target 26-pixel or larger text and 5-8-pixel guides. Do not add a second subtitle layer to explain the same action.
+Use a 720 × 1280 portrait canvas at 30 fps: warm cream stage, matte grayscale athletic figures, near-black weights, graphite and gray supports. Black wardrobe is the default; blue, orange, red and dark green are available, with pink also available for women. Keep the exercise anatomy, approved clothing shape, moving equipment and contact points readable. Use the optional Bald / Hair selector for a short crop or bun. No logos, wordmarks, promotional CTA, decorative chapter overlays, or baked-in subtitle strips.
 
-## Bodies, clothing, and hair
+Use a stable view through the rep. A closer angle should explain the contact point or the mechanical path, not just vary the shot. Keep grip, soles, bench and pad contact coherent while the load moves. Check the bottom, middle and top of the rep; compare both ends before approving a live preview. Don't infer equipment or performance facts from an illustrative animation.
 
-Keep the neck, shoulders, wrists, hips, and knees continuous through the exercise. Distinguish the broad pectoral plane, abdominal wall, waist taper, and silhouettes without separating muscle masses into floating forms. Preserve the narrower female waist and fitted waistband together rather than thinning just the body; verify seated, rear, and side views. Dark elastic is the default. Male shorts may use black, blue, orange, red, or dark green. The female athletic top and shorts share those colors and also support pink. The cast is bald by default. Pass `hair: true` when dressing the actor or use the gallery selector for a short male crop or a swept female bun.
+## Paper Systems graphics
 
-Use [OpenStax anatomy](https://openstax.org/books/anatomy-and-physiology-2e/pages/11-5-muscles-of-the-pectoral-girdle-and-upper-limbs) and [CT measurements of cylindrical grips](https://pubmed.ncbi.nlm.nih.gov/30723529/) for general structure. Keep model poses and timeline readouts faithful to the scene, not borrowed claims.
+Use the shared `paper-motion.mjs` where practical. Cards settle in about seven frames at 30 fps; reveal rows, meaningful tokens and readouts in the order the motion explains them. Let the completed state hold. Use paper stock, a fine inset stitch, subtle offset shade, painted tabs and distinct measured rows. A dark or rust-filled tag keeps its light text. Avoid generic wipes and decorative movement.
 
-## Build and review
+Track a leader to the actual bar, grip, joint or hardware point in scene space. Draw outward over roughly 0.29 seconds and let the label land. Compare like rep phases; any tracked muscle highlight belongs on its visible skinned surface and must respect occlusion. Preserve contrast and phone readability. Keep route labels away from the hand, face and machine contact; leave frame edges clear of any added subtitle UI. Machine views and workout-log inserts are illustrative, not product claims.
 
-Start with the [reusable WebGL study gallery](../templates/styles/gym-explainer/webgl/README.md). It ships with five independent, locally playable exercise studies, model data, rigs, and equipment code. Review the preview live; only start a full render when the user asks. Keep third-party examples, narration, footage, wordmarks, and watermarks out of generated projects unless you have authorization to use them. This visual style is not a fitness instruction or safety guide.
+## Source and acceptance
+
+The bundled character inputs are described in the [asset provenance](../templates/styles/gym-explainer/webgl/ASSET-PROVENANCE.md). Keep those licenses and attribution intact. The figures, wardrobes, equipment and previews use local files; no Blender installation or network asset download is required. Reference clips, reference voice/music and private proof sheets are not part of this release.
+
+Check the exact gallery or VideoHub live preview before rendering. Spot-check the start, the final timestamp, a contact pose mid-rep, and the fade and settled state of the main comparison graphics. A playable study is not proof of a reference match.

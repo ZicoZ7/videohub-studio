@@ -97,6 +97,7 @@ export function setupStudio(route, {repo, workspace, projects, readBody}) {
   const motionStyles = {
     'diagram-motion': ['DIAGRAM_MOTION.md', ["bedding.mjs","boards.mjs","built-sound.mjs","built.mjs","draw.mjs","highway.mjs","kitchen.mjs","potatoes.mjs","references.mjs","stage.mjs"]],
     'gym-explainer': ['GYM_EXPLAINER.md', []],
+    'paper-systems': ['PAPER_SYSTEMS.md', []],
     'glass-edit': ['GLASS_EDIT.md', ['scene.mjs','timing.mjs','optics.mjs','materials.mjs','sound.mjs']],
     'pixel-explain': ['PIXEL_EXPLAIN.md', ['scene.mjs','timing.mjs','sound.mjs']],
     'explainer-pro': ['EXPLAINER_PRO.md', ['scene.mjs','timing.mjs','sound.mjs']],

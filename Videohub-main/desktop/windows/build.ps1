@@ -26,7 +26,7 @@ cmake --build $whisperBuild --config Release --target whisper-cli --parallel 3
 $whisperCli=Get-ChildItem $whisperBuild -Filter whisper-cli.exe -Recurse -File | Select-Object -First 1 -ExpandProperty FullName
 if(-not $whisperCli){throw 'No Whisper CLI built.'}
 & $whisperCli --help
-node (Join-Path $PSScriptRoot 'stage.mjs') $stage '0.1.12' (Join-Path $build $nodeName) $whisperCli (Join-Path $whisper 'LICENSE')
+node (Join-Path $PSScriptRoot 'stage.mjs') $stage '0.1.13' (Join-Path $build $nodeName) $whisperCli (Join-Path $whisper 'LICENSE')
 $packager=Join-Path $root 'Videohub-main/desktop/linux'
 npm ci --prefix $packager --no-audit --no-fund
 $builder=Join-Path $packager 'node_modules/electron-builder/cli.js'
@@ -35,6 +35,6 @@ try {
   $env:CSC_IDENTITY_AUTO_DISCOVERY='false'
   node $builder --win nsis --x64 --publish never --config (Join-Path $stage 'electron-builder.json')
 } finally {Pop-Location}
-$installer=Join-Path $build 'out/VideoHub-Studio-Setup-0.1.12.exe'
+$installer=Join-Path $build 'out/VideoHub-Studio-Setup-0.1.13.exe'
 $hash=(Get-FileHash $installer -Algorithm SHA256).Hash.ToLowerInvariant()
-"$hash  VideoHub-Studio-Setup-0.1.12.exe" | Set-Content "$installer.sha256" -Encoding ascii
+"$hash  VideoHub-Studio-Setup-0.1.13.exe" | Set-Content "$installer.sha256" -Encoding ascii

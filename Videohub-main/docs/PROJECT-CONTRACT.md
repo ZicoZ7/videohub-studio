@@ -82,6 +82,10 @@ The page is served at `/live/<id>/…` from the project folder (absolute `src`/`
 the project). Folders `render, out, snaps, chunks*, node_modules, .videohub, tmp, profiles, vh2d, vhaudio` and
 `tweaks.json` do not trigger a reload.
 
+### Caption-safe graphics
+
+All styles reserve the bottom 31% of the film image for CC and breathing room. Put motion graphics above it and verify every shot with the real CC overlay enabled. See the starter helper `caption-safe.mjs`.
+
 ## 3. Outputs: how videos are classified
 
 Every video in the project is probed with ffprobe and gets a role:

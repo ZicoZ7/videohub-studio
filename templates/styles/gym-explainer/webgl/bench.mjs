@@ -1,3 +1,4 @@
+import {paperCue,paperCard,paperEnter,paperLeader,paperPane,paperTicks} from './paper-motion.mjs';
 import {drawGym} from './gym-edges.mjs';
 import * as T from 'three';
 import {makeAthlete,setAthletePose} from './rig.mjs';
@@ -48,11 +49,8 @@ const ink='#26323b',secondary='#56636c',hot='#b74d2f',ochre='#d29a3b',ivory='#ff
 function round(g,x,y,w,h,r){g.beginPath();g.roundRect(x,y,w,h,r);}
 function project3(p,slot){p=p.clone().project(camera);return [(p.x+1)*W/2,(1-p.y)*card/2+slot*card];}
 function textBox(g,s,x,y,w,channel,highlight){
- g.font='800 27px Arial';
- round(g,x+4,y+5,w,52,6);g.fillStyle='#a38a6b';g.fill();
- round(g,x,y,w,52,6);g.fillStyle=ivory;g.fill();g.strokeStyle=ink;g.lineWidth=4;g.stroke();
- g.fillStyle=channel;g.fillRect(x+8,y+8,8,36);
- g.fillStyle=ink;g.textAlign='left';g.textBaseline='middle';g.fillText(s,x+26,y+27,w-36);
+ paperCard(g,x,y,w,52,{fill:ivory,edge:channel,unit:1.35});
+ g.font='800 27px Arial';g.fillStyle=ink;g.textAlign='left';g.textBaseline='middle';g.fillText(s,x+18,y+27,w-36);
 }
 function callout(s,i,t,q){
  const side=i===0?-1:1,bar=s.kit.bar.position, target=project3(v(-.745,bar.y,bar.z),i);
@@ -62,26 +60,23 @@ function callout(s,i,t,q){
  const intro=late?48.8:19.3,show=smooth(intro,intro+.36,t),channel=highlight?hot:i?ochre:ink;
  const w=late?214:224,y=i*card+Math.round(100+(1-q)*36),label=late?(t<55?'EARLIER SET':'THIS SET'):(highlight?'LOAD CHANGE':'BAR PATH');
  const x=side<0?30:W-30-w,from=x+(side<0?w:0),elbowX=target[0]+(side<0?-44:44);
- ctx.save();ctx.globalAlpha=show;ctx.lineJoin='round';ctx.lineCap='round';
- function lead(){ctx.beginPath();ctx.moveTo(from,y+26);ctx.lineTo(elbowX,y+26);ctx.lineTo(target[0],target[1]);ctx.stroke();}
- ctx.strokeStyle=ivory;ctx.lineWidth=12;lead();ctx.strokeStyle=channel;ctx.lineWidth=6;lead();
- ctx.beginPath();ctx.arc(target[0],target[1],12,0,Math.PI*2);ctx.fillStyle=ivory;ctx.fill();ctx.strokeStyle=channel;ctx.lineWidth=6;ctx.stroke();
- if(highlight){const wave=((t-intro)%1.2)/1.2;ctx.globalAlpha*=.64*(1-wave);ctx.beginPath();ctx.arc(target[0],target[1],16+wave*17,0,Math.PI*2);ctx.stroke();ctx.globalAlpha=show;}
- textBox(ctx,label,x,y,w,channel,highlight);ctx.restore();
+ const reveal=paperCue(t,intro,.29),land=paperCue(t,intro+.09,.24);
+ paperLeader(ctx,[target,[elbowX,y+26],[from,y+26]],reveal,channel,{backing:ivory});
+ ctx.save();ctx.globalAlpha=reveal;ctx.beginPath();ctx.arc(target[0],target[1],7,0,Math.PI*2);ctx.fillStyle=channel;ctx.fill();ctx.restore();
+ paperEnter(ctx,land,()=>textBox(ctx,label,x,y,w,channel,highlight),{x:side*14,y:4});
 }
 function analysisCard(t,mode){
  const start=mode===0?14.73:37.8,stop=mode===0?19.3:48.8;
  const fade=smooth(start,start+.34,t)*(1-smooth(stop-.4,stop,t));
  const y=card-143+(1-fade)*21;
  ctx.save();ctx.globalAlpha=fade;
- round(ctx,38,y+8,W-72,286,7);ctx.fillStyle='#ad9775';ctx.fill();
- round(ctx,34,y,W-68,286,7);ctx.fillStyle=ivory;ctx.fill();ctx.strokeStyle=ink;ctx.lineWidth=5;ctx.stroke();
+ paperCard(ctx,34,y,W-68,286,{fill:ivory,edge:ink,unit:1.5});
  ctx.fillStyle=hot;ctx.fillRect(58,y+24,10,39);
  ctx.fillStyle=ink;ctx.font='900 34px Arial';ctx.textAlign='left';ctx.textBaseline='middle';ctx.fillText(mode===0?'LOAD VS. REPS':'COMPARE YOUR OWN SETS',80,y+44);
  ctx.strokeStyle='#bda983';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(61,y+80);ctx.lineTo(659,y+80);ctx.stroke();
  const entries=mode===0?[['Bar load',.77],['Completed reps',.52]]:[['Previous set',.57],['Current set',.74]];
  for(const [n,[label,len]] of entries.entries()){
- const Y=y+117+n*59,stage=smooth(start+.32+n*.25,start+1.8+n*.25,t);
+ const Y=y+117+n*59,stage=paperCue(t,start+.32+n*.19,.33); if(stage<=0)continue;
  ctx.fillStyle=ink;ctx.font='800 27px Arial';ctx.fillText(label,62,Y);
  ctx.fillStyle='#e1d0ad';round(ctx,303,Y-14,336,28,3);ctx.fill();
  ctx.fillStyle=n?ochre:hot;
@@ -163,15 +158,19 @@ function doRender(t){
  const reveal=i===1&&t>=2.25&&t<2.58?.18+.82*smooth(2.25,2.58,t):fade;
  const timing=t<5?(t-.80-i*.44):t-5.31-i*.41,q=rep(timing);
  pose(s,q);s.kit.setLoadMark((i===0&&t>=20.15&&t<23.35)||(i===1&&t>=26&&t<30.5));
- const width=2.85;
+ // Keep both cases the same size unless a load cue needs an isolated look.
+ const start=i===0?19.3:26,stop=i===0?26:37.8;
+ const focus=t>=start&&t<stop?paperCue(t,start-.29,1.10)*(1-paperCue(t,stop-.68,.68)):0;
+ const width=2.85-.35*focus;
  camera.left=-width/2;camera.right=width/2;camera.top=width*card/(2*W);camera.bottom=-camera.top;camera.updateProjectionMatrix();
- camera.position.set(-4.7,2.02,1.92);camera.lookAt(0,.74,.10);
+ camera.position.set(-4.7,2.02+.10*focus,1.92);camera.lookAt(-.13*focus,.74+.12*focus,.10-.06*focus);
  drawGym(gl,s.scene,camera);
- ctx.fillStyle=colors[i];ctx.fillRect(0,i*card,W,card);
- ctx.globalAlpha=clamp(reveal,.11,1);ctx.drawImage(gl.domElement,0,i*card);ctx.globalAlpha=1;
+ paperPane(ctx,11,i*card+10,W-22,card-20,()=>{
+   ctx.globalAlpha=clamp(reveal,.11,1);ctx.drawImage(gl.domElement,0,i*card);ctx.globalAlpha=1;
+ },{fill:colors[i],edge:focus>.42?hot:'#b69b77',inset:8});
  if(mode<0)callout(s,i,t,q);
  });
- ctx.fillStyle='#747775';ctx.fillRect(0,card-2,W,4);
+ ctx.save();ctx.setLineDash([6,5]);ctx.strokeStyle='#aa936f';ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(24,card);ctx.lineTo(W-24,card);ctx.stroke();ctx.restore();
  if(mode!==-1)analysisCard(t,mode);
 }
 window.renderOut=doRender;

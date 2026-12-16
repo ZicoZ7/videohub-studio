@@ -314,6 +314,19 @@
         <section id="3d-film-pro-document" class="style-document" aria-label="3D Film Pro style guide" tabindex="0" hidden></section>
         <p id="3d-film-pro-feedback" class="status" role="status"></p>
       </dialog>
+      <dialog id="paper-systems-preview" class="panel style-dialog" aria-labelledby="paper-systems-title">
+        <div class="film-heading"><h2 id="paper-systems-title">Paper Systems</h2><button id="paper-systems-close" type="button" aria-label="Close preview">x</button></div>
+        <canvas id="paper-systems-canvas" width="720" height="1280" aria-label="Market Loop, 60-second Paper Systems showcase"></canvas>
+        <div class="actions">
+          <button id="paper-systems-play" type="button" disabled>Play</button>
+          <button id="paper-systems-mute" type="button" aria-pressed="false" disabled>Mute</button>
+          <select id="paper-systems-study" aria-label="Paper Systems palette"><option value="orange">Orange</option><option value="sky-blue">Sky Blue</option></select>
+          <input id="paper-systems-seek" type="range" min="0" max="0" value="0" aria-label="Preview position" disabled>
+          <button id="paper-systems-guide" type="button" aria-controls="paper-systems-document" aria-expanded="false">Style guide</button>
+        </div>
+        <section id="paper-systems-document" class="style-document" aria-label="Paper Systems style guide" tabindex="0" hidden></section>
+        <p id="paper-systems-feedback" class="status" role="status"></p>
+      </dialog>
       <dialog id="diagram-motion-preview" class="panel style-dialog" aria-labelledby="diagram-motion-title">
         <div class="film-heading"><h2 id="diagram-motion-title">Diagram Motion</h2><button id="diagram-motion-close" type="button" aria-label="Close preview">x</button></div>
         <canvas id="diagram-motion-canvas" width="720" height="1280" aria-label="Diagram Motion study"></canvas>

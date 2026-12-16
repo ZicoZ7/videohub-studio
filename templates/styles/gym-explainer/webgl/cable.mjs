@@ -1,3 +1,4 @@
+import {paperCue,paperCard,paperEnter,paperLeader} from './paper-motion.mjs';
 import {drawGym} from './cable-edges.mjs';
 import * as T from 'three';
 import * as CableRig from './cable-rig.mjs';
@@ -78,20 +79,25 @@ function project(s,wide,x,y,z,tx,ty,tz,showAthlete=true){
 function rounded(x,y,w,h,r,fill){
  ctx.beginPath();ctx.roundRect(x,y,w,h,r);ctx.fillStyle=fill;ctx.fill();
 }
+let paperAge=0;
 function pill(x,y,label,bg=C.ink,size=28){
  size=Math.max(26,size);ctx.font='850 '+size+'px Arial';ctx.textAlign='center';ctx.textBaseline='alphabetic';
- const w=Math.min(W-52,ctx.measureText(label).width+50),h=size+28;
- rounded(x-w/2,y-h/2+5,w,h,11,'#ccb990');
- rounded(x-w/2,y-h/2,w,h,11,C.card);
- rounded(x-w/2,y-h/2,9,h,4,bg===C.rust?C.rust:C.ochre);
- ctx.fillStyle=C.ink;ctx.fillText(label,x+2,y+size*.35,w-32);
+ const w=Math.min(W-52,ctx.measureText(label).width+50),h=size+28,onRust=bg===C.rust;
+ x=T.MathUtils.clamp(x,w/2+18,W-w/2-18);
+ paperEnter(ctx,paperCue(paperAge,.07),()=>{
+  paperCard(ctx,x-w/2,y-h/2,w,h,{fill:onRust?C.rust:C.card,edge:onRust?C.rust:C.ink,stitch:onRust?C.card:'#9e8462',r:11,unit:1.35});
+  rounded(x-w/2+12,y-h/2+10,7,h-20,3,onRust?C.card:C.ochre);
+  ctx.fillStyle=onRust?C.card:C.ink;ctx.fillText(label,x+4,y+size*.35,w-37);
+ });
 }
 function comparisonDivider(y){rounded(356,y,8,490,4,'#cfbd97');}
 function anchored(point,label,color=C.rust,dx=122,dy=-63){
  const p=point.clone().project(cam),px=(p.x+1)*W/2,py=(1-p.y)*H/2;
- const x=T.MathUtils.clamp(px+dx,150,570),y=T.MathUtils.clamp(py+dy,85,1100);
- ctx.strokeStyle=color;ctx.lineWidth=6;ctx.lineCap='round';ctx.lineJoin='round';ctx.beginPath();ctx.moveTo(px,py);ctx.lineTo(x,py);ctx.lineTo(x,y);ctx.stroke();
- ctx.fillStyle=color;ctx.beginPath();ctx.arc(px,py,8,0,Math.PI*2);ctx.fill();pill(x,y,label,color,26);
+ const x=T.MathUtils.clamp(px+dx,150,570),y=T.MathUtils.clamp(py+dy,85,1060);
+ const f=paperCue(paperAge,0,.29);
+ paperLeader(ctx,[[px,py],[x,py],[x,y]],f,color,{width:5,backing:C.card});
+ ctx.save();ctx.globalAlpha=f;ctx.fillStyle=color;ctx.beginPath();ctx.arc(px,py,8,0,Math.PI*2);ctx.fill();ctx.restore();
+ pill(x,y,label,color,26);
 }
 const mechanics=new T.Group();S.add(mechanics);
 const accentMat=new T.MeshStandardMaterial({color:C.rust,roughness:.7});
@@ -205,7 +211,7 @@ function attachmentBeat(mode,u){
 
 function draw(t){
  t=T.MathUtils.clamp(t,0,68.999);
- const shot=beats.find(b=>t<b.t1)||beats.at(-1),u=t-shot.t0;
+ const shot=beats.find(b=>t<b.t1)||beats.at(-1),u=t-shot.t0;paperAge=u;
  ctx.clearRect(0,0,W,H);ctx.fillStyle=C.scene;ctx.fillRect(0,0,W,H);
  if(t>=42){variants[0].m.setTrace?.(false);attachmentBeat(shot.mode,u);return;}
  const q1=cycle(u,2.70),q2=cycle(u+.1,2.03);

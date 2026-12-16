@@ -111,7 +111,7 @@ test('the source index locates the shared rules and complete approved built-in g
   const index=JSON.parse(fs.readFileSync(indexPath,'utf8'));
   const files=new Map(index.files.map(x=>[x.path,x.sha256]));
   assert.deepEqual(Object.keys(index.styles).sort(),[
-    '3d-film','3d-film-pro','basic','diagram-motion','explainer-pro','glass-edit','gym-explainer','pixel-explain','ps2','vice-city','vice-city-pro','vox','wojak','wojak-pro',
+    '3d-film','3d-film-pro','basic','diagram-motion','explainer-pro','glass-edit','gym-explainer','paper-systems','pixel-explain','ps2','vice-city','vice-city-pro','vox','wojak','wojak-pro',
   ]);
   for(const required of ['SKILL.md','references/VIDEOHUB_WORKFLOW.md','references/PRODUCTION_DETAIL.md','Videohub-main/skill/videohub/SKILL.md']){
     assert.ok(index.shared.includes(required),required);

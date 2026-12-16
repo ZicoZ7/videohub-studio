@@ -1,7 +1,7 @@
 name: Windows exact installer smoke
 on:
   push:
-    branches: [release/v0.1.12]
+    branches: [release/v0.1.13]
   workflow_dispatch:
 
 permissions:
@@ -22,6 +22,13 @@ jobs:
       - name: Build and checksum the public candidate
         shell: pwsh
         run: ./Videohub-main/desktop/windows/build.ps1
+      - name: Ensure FFmpeg tools for installed render QA
+        shell: pwsh
+        run: |
+          if (-not (Get-Command ffmpeg -ErrorAction SilentlyContinue)) {
+            choco install ffmpeg --yes --no-progress
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          }
       - name: Install verified previous build and upgrade to exact candidate
         shell: pwsh
         run: ./Videohub-main/desktop/windows/smoke.ps1
@@ -30,7 +37,7 @@ jobs:
         with:
           name: windows-tested-candidate
           path: |
-            ${{ runner.temp }}/videohub-windows/out/VideoHub-Studio-Setup-0.1.12.exe
-            ${{ runner.temp }}/videohub-windows/out/VideoHub-Studio-Setup-0.1.12.exe.sha256
+            ${{ runner.temp }}/videohub-windows/out/VideoHub-Studio-Setup-0.1.13.exe
+            ${{ runner.temp }}/videohub-windows/out/VideoHub-Studio-Setup-0.1.13.exe.sha256
           if-no-files-found: error
           retention-days: 3

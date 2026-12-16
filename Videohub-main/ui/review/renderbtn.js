@@ -93,11 +93,11 @@ export function createRenderButton(p, { notes, getSpeed = () => 1, beforeRender 
       h('p', { class: 'dim', style: { fontSize: '12.5px' } }, 'Added to the VideoHub queue (one render at a time, with RAM protection). Progress appears on this button.')), 'Render');
     if (!ok) return;
     try {
-      await beforeRender?.();
+      const editSettings = await beforeRender?.();
       const env = {};
       if (set.fps && mode === 'full' && set.fps !== ro.fps?.default) env.FPS = String(set.fps);
       if (ro.codecs && set.codec !== (ro.codecDefault || 'auto')) env[ro.codecEnv || 'CODEC'] = set.codec;
-      job = await api('/api/jobs', { method: 'POST', body: { project: id, mode, notes: mode === 'partial' ? fixed : [], workers: set.workers, playbackSpeed, env, copyTo: copyTo || undefined } });
+      job = await api('/api/jobs', { method: 'POST', body: { project: id, mode, notes: mode === 'partial' ? fixed : [], workers: set.workers, playbackSpeed, env, copyTo: copyTo || undefined, ...editSettings } });
       try { if (copyTo) { localStorage.setItem('vh-copyto-' + id, copyTo); localStorage.setItem('vh-copyto-last', copyTo); } else localStorage.removeItem('vh-copyto-' + id); } catch { }
       show(); toast(mode === 'partial' ? `Partial render queued: ${job.chunks?.length || ''} chunks` : mode === 'preview' ? 'Preview render queued' : 'Full render queued');
       if (job.ramNote) toast(job.ramNote);
