@@ -388,7 +388,7 @@ async function assembleOutput(p, video, out, rc, job) {
     }
     if (captions?.length) {
       fs.writeFileSync(captionFile, captionAss(captions, stream.width, stream.height), { flag: 'wx' });
-      filters.push(picture + 'ass=captions.ass[captioned]');
+      filters.push(picture + 'ass=filename=captions.ass[captioned]');
       picture = '[captioned]';
     }
     if (rate !== 1) {

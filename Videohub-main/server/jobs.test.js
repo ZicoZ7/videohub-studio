@@ -361,7 +361,7 @@ test('CC is captured when the user starts a normal render and burned only when e
   await h.close(h.children.at(-1));
   await h.close(h.children.at(-1), '{"streams":[{"width":720,"height":1280,"r_frame_rate":"30/1"}]}');
   const encode = h.children.at(-1);
-  assert.match(encode.args[encode.args.indexOf('-filter_complex') + 1], /ass=captions\.ass/);
+  assert.match(encode.args[encode.args.indexOf('-filter_complex') + 1], /ass=filename=captions\.ass/);
   assert.ok(encode.args.includes('copy'), 'copy the audio unchanged');
   await h.close(encode);
   assert.equal(h.get(job.id).burnedCaptions, true);

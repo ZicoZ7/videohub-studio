@@ -145,3 +145,10 @@ test('macOS failed startup registration stays observable and missing login owner
   await assert.rejects(h.setAutostart(true), /Could not enable login startup/); assert.equal(await h.getAutostart(), false);
   const unknown = harness({ uid: null }); await assert.rejects(unknown.setAutostart(true), /login user is unavailable/); assert.equal(unknown.files.has('/Users/me/Library/LaunchAgents/com.videohub.hub.plist'), false);
 });
+
+test('macOS locates the full subtitle-capable FFmpeg keg without shell setup', () => {
+  const full = '/opt/homebrew/opt/ffmpeg-full/bin/';
+  const h = harness({ env: { PATH: '/usr/bin:/bin' }, files: { [full+'ffmpeg']: 'binary', [full+'ffprobe']: 'binary', '/opt/homebrew/bin/ffmpeg': 'binary' } });
+  assert.equal(h.TOOLS.ffmpeg, full+'ffmpeg');
+  assert.equal(h.TOOLS.ffprobe, full+'ffprobe');
+});

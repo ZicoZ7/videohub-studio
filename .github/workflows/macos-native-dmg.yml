@@ -23,20 +23,22 @@ jobs:
       - name: Prepare real media tools and an original synthetic voice fixture
         run: |
           set -euo pipefail
-          if ! command -v ffmpeg >/dev/null || ! command -v ffprobe >/dev/null; then
-            if [[ "$(uname -m)" = arm64 ]]; then
-              HOMEBREW_NO_AUTO_UPDATE=1 brew install ffmpeg
-            else
-              # Test-only fallback on Intel; avoid a Homebrew source build exceeding the runner deadline.
-              npm install --ignore-scripts --no-audit --no-fund --prefix "$RUNNER_TEMP/media-tooling" @ffmpeg-installer/darwin-x64@4.1.0 @ffprobe-installer/darwin-x64@5.1.0
-              mkdir -p "$RUNNER_TEMP/media-bin"
-            install -m 0755 "$RUNNER_TEMP/media-tooling/node_modules/@ffmpeg-installer/darwin-x64/ffmpeg" "$RUNNER_TEMP/media-bin/ffmpeg"
-            install -m 0755 "$RUNNER_TEMP/media-tooling/node_modules/@ffprobe-installer/darwin-x64/ffprobe" "$RUNNER_TEMP/media-bin/ffprobe"
-              export PATH="$RUNNER_TEMP/media-bin:$PATH"
-              printf '%s\n' "$RUNNER_TEMP/media-bin" >> "$GITHUB_PATH"
-            fi
+          if [[ "$(uname -m)" = arm64 ]]; then
+            HOMEBREW_NO_AUTO_UPDATE=1 brew install ffmpeg-full
+            media_bin="$(brew --prefix ffmpeg-full)/bin"
+          else
+            # Test-only fallback on Intel, where these Homebrew bottles are unavailable.
+            npm install --ignore-scripts --no-audit --no-fund --prefix "$RUNNER_TEMP/media-tooling" @ffmpeg-installer/darwin-x64@4.1.0 @ffprobe-installer/darwin-x64@5.1.0
+            media_bin="$RUNNER_TEMP/media-bin"
+            mkdir -p "$media_bin"
+            install -m 0755 "$RUNNER_TEMP/media-tooling/node_modules/@ffmpeg-installer/darwin-x64/ffmpeg" "$media_bin/ffmpeg"
+            install -m 0755 "$RUNNER_TEMP/media-tooling/node_modules/@ffprobe-installer/darwin-x64/ffprobe" "$media_bin/ffprobe"
           fi
+          export PATH="$media_bin:$PATH"
+          printf '%s\n' "$media_bin" >> "$GITHUB_PATH"
           command -v ffprobe
+          ffmpeg -hide_banner -filters > "$RUNNER_TEMP/ffmpeg-filters.txt"
+          grep -E '[[:space:]]ass[[:space:]]' "$RUNNER_TEMP/ffmpeg-filters.txt"
           test -x '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome'
           pin=2eeeba56e9edd762b4b38467bab96c2517163158
           source="$RUNNER_TEMP/whisper-cpp"

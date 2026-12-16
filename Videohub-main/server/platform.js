@@ -336,7 +336,11 @@ function createUnixPlatform({ osName: OS, env, home, temp, fs, os, path, spawn, 
   // Login services omit shell setup; include Homebrew's standard locations for the documented macOS install.
   const toolDirs = [...new Set((env.PATH || '').split(':').filter(Boolean).concat(IS_MAC ? ['/opt/homebrew/bin', '/usr/local/bin', '/usr/bin', '/bin', '/usr/sbin', '/sbin'] : []))];
   function findTool(name) {
-    for (const d of toolDirs) {
+    // Prefer the subtitle-capable Homebrew keg for media, including when launched from Finder.
+    const search = IS_MAC && /^(?:ffmpeg|ffprobe)$/.test(name)
+      ? ['/opt/homebrew/opt/ffmpeg-full/bin', '/usr/local/opt/ffmpeg-full/bin', ...toolDirs]
+      : toolDirs;
+    for (const d of search) {
       const f = path.resolve(d, name);
       try { if (!fs.statSync(f).isFile()) continue; fs.accessSync(f, fs.constants?.X_OK ?? 1); return f; } catch { }
     }
