@@ -13,7 +13,7 @@ jobs:
     env:
       GH_TOKEN: ${{ github.token }}
       GH_REPO: ${{ github.repository }}
-      steps:
+    steps:
       - name: Collect successful build artifacts at the exact tagged source
         shell: bash
         run: |
