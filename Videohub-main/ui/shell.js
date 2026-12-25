@@ -122,7 +122,7 @@ export function shellFilm(p, { tab = 'review', meta = [], live = false, review =
   drawTabs(); tbTabs.hidden = false;
   if (chanFor !== p.id) { chan = null; chanFor = p.id; }
   loadChannel();
-  const details = el('a', 'btn ghost sm tb-details' + (tab === 'details' ? ' on' : ''), { href: '#/p/' + p.id, title: 'Versions, notes list, status, disk and folder of this film' }, ...[].concat(ic('info', 'Film details')));
+  const details = el('a', 'btn ghost sm tb-details' + (tab === 'details' ? ' on' : ''), { href: '#/p/' + p.id, title: 'Title ideas, versions, notes, status, disk and folder of this film' }, ...[].concat(ic('info', 'Film details')));
   tbFilmLinks.replaceChildren(details); tbActions.replaceChildren(...actions.filter(Boolean));
   // remember it for the rail: the last film route you were on
   const entry = { id: p.id, title, hash: tab !== 'details' ? location.hash : (store.get('vh-film')?.id === p.id ? store.get('vh-film').hash : location.hash), notes: p.notesOpen || 0 };

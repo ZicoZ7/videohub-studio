@@ -31,3 +31,7 @@ Scale each character to its role in the shot. A small sprite inside a card can i
 Create a portrait starter with `node scripts/new-film.mjs <films-directory> <slug> shorts vox`. Use `vox-greenwich` for the geography study or `vox-people` for Pixel People. Replace the demo’s subjects, timing, UI, and cue sheet for the new film.
 
 The geography study uses [Natural Earth 1:110m land](https://www.naturalearthdata.com/downloads/110m-physical-vectors/110m-land/) and [1:50m land](https://www.naturalearthdata.com/downloads/50m-physical-vectors/50m-land/) for the Great Britain and Ireland coastlines. Both are [public domain](https://www.naturalearthdata.com/about/terms-of-use/). The storyboard draws from [Royal Museums Greenwich](https://www.rmg.co.uk/stories/time/what-prime-meridian-why-it-greenwich) and the [official conference report](https://www.govinfo.gov/content/pkg/SERIALSET-02263_00_00-025-0073-0000/pdf/SERIALSET-02263_00_00-025-0073-0000.pdf#page=1). City longitudes in the closing frame are rounded to whole degrees.
+
+## Additional native studies
+
+Studio includes six editable studies: Lighthouse Signals (collage), Paper That Remembers Light (cyanotype), Up the Hill (funicular), Two of Three (interface and data), Why Greenwich? (geography) and The Spare Key (pixel people).

@@ -12,3 +12,7 @@ Ask for the intended delivery format, intended style and any supplied voice or r
 ### Diagram Motion and Gym Explainer
 
 Use `STYLE-DOCS.json` to locate both complete guides. Diagram Motion includes Canvas drawing, reframe and Foley modules in `templates/styles/diagram-motion/`. Gym Explainer includes five portable full-length 3D films, anatomy and wardrobe settings, equipment, camera and scene timing in `templates/styles/gym-explainer/webgl/`. Preview from Studio before rendering. Keep the reference footage out of project distributions.
+
+## Optional reusable assets and project editing
+
+Use the catalog to find arc LockIn Assets (transparent chart/UI and mascot overlays), Gym Explainer 3D Pro male/female and Anatomy Assets only when appropriate for the story. Preserve third-party credits and brand rights. In the project Review Cut / Split panel, deleting time is a non-destructive ripple across picture, audio, captions and scenes. Store YouTube titles and two optional X post drafts as metadata; compose drafts around a title and meaningful hook, not a visual scene inventory. Never post automatically.

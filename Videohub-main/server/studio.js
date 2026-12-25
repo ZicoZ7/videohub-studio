@@ -95,6 +95,7 @@ export function setupStudio(route, {repo, workspace, projects, readBody}) {
   setupAlternativeStyles(route,{workspace,eligible,readBody,community:studioEdition.edition==='community'});
   setupStudioDemos(route,repo);
   const motionStyles = {
+    'arc-lockin-assets': ['ARC_LOCKIN_ASSETS.md', ['scene.mjs','assets.mjs','app-art.mjs','chart-catalog.mjs','VT323-Regular.ttf','gps-studies.mjs','home-focus-studies.mjs','arena-studies.mjs']],
     'diagram-motion': ['DIAGRAM_MOTION.md', ["bedding.mjs","boards.mjs","built-sound.mjs","built.mjs","draw.mjs","highway.mjs","kitchen.mjs","potatoes.mjs","references.mjs","stage.mjs"]],
     'gym-explainer': ['GYM_EXPLAINER.md', []],
     'paper-systems': ['PAPER_SYSTEMS.md', []],
@@ -109,10 +110,10 @@ export function setupStudio(route, {repo, workspace, projects, readBody}) {
     const guide = path.join(repo,'references',guideFile);
     route('GET','/api/studio/'+id+'/guide',async ()=>({text:await readFile(guide,'utf8')}));
     route('GET','/api/studio/'+id+'/:name',async (_req,_url,{name},res)=>{
-      if(!modules.includes(name)) throw fail(404,'Unknown motion study module.');
+      if(!modules.includes(name) && !(id==='arc-lockin-assets' && /^chart-[a-z0-9-]+[.]png$/.test(name))) throw fail(404,'Unknown motion study module.');
       const file=path.join(source,name);
       try { await access(file); } catch { throw fail(404,'Motion study preview is unavailable.'); }
-      streamFile(res,file,'text/javascript; charset=utf-8');
+      streamFile(res,file,name.endsWith('.ttf')?'font/ttf':name.endsWith('.png')?'image/png':'text/javascript; charset=utf-8');
     });
   }
 
@@ -128,6 +129,22 @@ export function setupStudio(route, {repo, workspace, projects, readBody}) {
     };
     route('GET','/api/studio/gym-explainer/webgl/:name',(_req,_url,{name},res)=>bundled(res,'',name));
     route('GET','/api/studio/gym-explainer/webgl/vendor/:name',(_req,_url,{name},res)=>bundled(res,'vendor',name));
+  }
+
+  // Approved reusable asset libraries; gate and contain files below bundled roots.
+  {
+    const anatomyTypes={'.mjs':'text/javascript; charset=utf-8','.js':'text/javascript; charset=utf-8','.glb':'model/gltf-binary','.json':'application/json','.png':'image/png','.webp':'image/webp','.jpg':'image/jpeg','.svg':'image/svg+xml','.txt':'text/plain; charset=utf-8','.md':'text/plain; charset=utf-8'};
+    const libraries={'gym-explainer-pro':path.join(repo,'templates','styles','gym-explainer','pro'),'anatomy-assets':path.join(repo,'templates','styles','anatomy-assets')};
+    for(const [id,dir] of Object.entries(libraries)){
+      if(studioEdition.edition==='community' && !(id==='gym-explainer-pro'?studioEdition.styles.includes('gym-explainer'):['gym-explainer','explainer-pro','diagram-motion','3d-film','3d-film-pro','ps2'].some(style=>studioEdition.styles.includes(style))))continue;
+      route('GET','/api/studio/'+id+'/(?<file>.+)',async (_req,_url,{file},res)=>{
+        let parts;try{parts=decodeURIComponent(file).split('/')}catch{throw fail(404,'Unknown anatomy asset.');}
+        if(parts.some(p=>!p||p==='.'||p==='..'||p.startsWith('.')||!/^[a-z0-9_.-]+$/i.test(p)))throw fail(404,'Unknown anatomy asset.');
+        const type=anatomyTypes[path.extname(parts.at(-1)).toLowerCase()];if(!type)throw fail(404,'Unknown anatomy asset.');
+        let source;try{const root=await realpath(dir);source=await realpath(path.join(root,...parts));if(!isInside(source,root)||!(await stat(source)).isFile())throw Error('Invalid asset');}catch{throw fail(404,'Anatomy asset is unavailable.');}
+        streamFile(res,source,type);
+      });
+    }
   }
 
   async function soundFiles() {

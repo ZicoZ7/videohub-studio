@@ -213,3 +213,13 @@ test('reload respects pausing during load and destroy cancels delayed play, seek
   assert.equal(h.draws.length, draws); assert.equal(h.audio.playCount, 1); assert.equal(h.src.paused, true);
   assert.equal(h.src.snap(20), null); assert.equal(h.iframes.at(-1).removed, true);
 });
+
+test('edited playback skips the middle, synchronizes audio and stops before deleted tail',async()=>{
+ const h=harness();h.src.setCutPreview([[0,4],[7,8]]);await h.src.play();
+ h.advance(3900);h.frame();assert.ok(h.src.displayedTime>=3.89&&h.src.displayedTime<4);
+ h.advance(200);h.frame();assert.ok(h.src.displayedTime>=7&&h.src.displayedTime<7.2);assert.ok(Math.abs(h.audio.currentTime-h.src.displayedTime)<.01);
+ h.advance(1000);h.frame();assert.equal(h.src.paused,true);assert.equal(h.src.ended,true);assert.ok(h.src.displayedTime<8);
+ await h.src.play();h.advance(100);h.frame();assert.ok(h.src.displayedTime>=.09&&h.src.displayedTime<.2);
+ h.src.setCutPreview(null);h.src.currentTime=5;h.advance(150,true);assert.ok(h.src.displayedTime>=5&&h.src.displayedTime<5.2);
+ h.src.destroy();
+});

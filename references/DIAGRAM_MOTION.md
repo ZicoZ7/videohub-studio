@@ -22,3 +22,7 @@ Choose a study for its technique, not its subject. Use the bundled stage, drawin
 Work at shot-local times so the live preview and export agree. Inspect contact and continuity before and after each cut, check the rest of the sequence at normal playback speed and phone size, and get approval before rendering. Use the user’s recorded voice and script timing when supplied. The optional study mix is generated Foley only; it is not narration.
 
 The portrait film starter accepts `diagram-motion` for bedding, `diagram-motion-thawing` for the kitchen, `diagram-motion-overhead` for cutting boards, `diagram-motion-microwave` for containers, `diagram-motion-tracking` for the highway, and `diagram-motion-potatoes` for the cupboard and refrigerator.
+
+## Optional anatomical inserts
+
+Use [Anatomy Assets](ANATOMY_ASSETS.md) only when the scene needs authentic body structures: the static Open Anatomy male/female models and Écorché model support named selection and color overlays; do not replace a character or animated workout rig. Preserve license and credit requirements.

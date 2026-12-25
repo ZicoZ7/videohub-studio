@@ -12,7 +12,7 @@ const [requestedStage,requestedVersion]=process.argv.slice(2);
 const stage=fs.realpathSync(requestedStage);
 assert.deepEqual(fs.readdirSync(stage),[],'Staging directory must be empty');
 const version=requestedVersion;
-assert.equal(version,'0.1.13');
+assert.match(version,/^\d+\.\d+\.\d+$/,'Invalid Windows release version.');
 const studio=path.join(stage,'studio');
 const git = args => {
   const r = spawnSync('git', args, { cwd: root, encoding:'utf8', maxBuffer:2*1024*1024 });
@@ -20,6 +20,7 @@ const git = args => {
   return r.stdout;
 };
 const revision = git(['rev-parse', 'HEAD']).trim();
+assert.equal(version,git(['show',revision+':VIDEOHUB-RELEASE-VERSION.txt']).trim(),'Requested release version must match committed release version.');
 const rootFile = /^(?:README\.md|SKILL\.md|STYLE-DOCS\.json|MEMBER-BUILD\.json|LICENSE|THIRD-PARTY-NOTICES\.md)$/;
 const rootDir = /^(?:references|templates|studio-demos|LICENSES|scripts)\//;
 const hubDir = /^Videohub-main\/(?:claude|docs|engine-hooks|examples|scripts|server|skill|templates|ui)\//;
@@ -42,7 +43,11 @@ for (const row of git(['ls-tree','-rz','--full-tree',revision]).split('\0').filt
 }
 
 const docs = JSON.parse(fs.readFileSync(path.join(studio,'STYLE-DOCS.json'),'utf8'));
-assert.equal(Object.keys(docs.styles).length,15);
+const member=JSON.parse(fs.readFileSync(path.join(studio,'MEMBER-BUILD.json'),'utf8'));
+assert.equal(member.edition,'community','Windows release must be the public community edition.');
+assert.ok(Array.isArray(member.styles) && member.styles.every(id=>typeof id==='string' && /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(id)), 'Invalid declared style list.');
+assert.equal(new Set(member.styles).size,member.styles.length,'Duplicate public style identifiers.');
+assert.deepEqual(Object.keys(docs.styles).sort(),Array.from(member.styles).sort(),'Public style guide index does not match the published community catalog.');
 const hashes = new Map(docs.files.map(row=>[row.path,row.sha256]));
 for (const name of new Set([...hashes.keys(),...docs.shared,...Object.values(docs.styles).flat()])) {
   assert.ok(typeof name==='string' && !path.isAbsolute(name) && !name.split('/').includes('..'));
@@ -64,6 +69,7 @@ fs.writeFileSync(path.join(bundle,'NOTICE.txt'),'Node.js and npm: see node/LICEN
 for(const name of ['main.js','installed-runtime.js','hub-link.js'])fs.writeFileSync(path.join(app,name),git(['show',revision+':Videohub-main/desktop/'+name]));
 fs.writeFileSync(path.join(studio,'VIDEOHUB-RELEASE-VERSION.txt'),version+'\n');
 const dev=JSON.parse(git(['show',revision+':Videohub-main/desktop/package.json']));
+assert.equal(dev.version,version,'Desktop package version must equal the committed release version.');
 assert.match(dev.devDependencies.electron,/^\d+\.\d+\.\d+$/);
 const productName='VideoHub Studio',appId='com.arclockin.videohub.studio.community';
 fs.writeFileSync(path.join(app,'package.json'),JSON.stringify({name:'videohub-studio-community',productName,version,description:'Local video production with editable source files.',author:'arc LockIn Crew',license:'MIT',type:'module',main:'main.js'}));
@@ -72,7 +78,7 @@ const config={
  appId,productName,electronVersion:dev.devDependencies.electron,npmRebuild:false,
  directories:{output:builder},files:['main.js','installed-runtime.js','hub-link.js','package.json'],
  extraResources:[{from:studio,to:'studio'},{from:bundle,to:'runtime'}],
- win:{icon:path.join(studio,'Videohub-main','ui','icon-win.png'),artifactName:'VideoHub-Studio-Setup-0.1.13.exe'},
+ win:{icon:path.join(studio,'Videohub-main','ui','icon-win.png'),artifactName:'VideoHub-Studio-Setup-'+version+'.exe'},
  nsis:{oneClick:false,perMachine:false,allowElevation:false,allowToChangeInstallationDirectory:true,createDesktopShortcut:true,createStartMenuShortcut:true,deleteAppDataOnUninstall:false},
 };
 fs.writeFileSync(path.join(stage,'electron-builder.json'),JSON.stringify(config,null,2));

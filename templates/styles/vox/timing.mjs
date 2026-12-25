@@ -61,3 +61,27 @@ export const greenwichCues = [
   [24.20, 'paper'], [25.07, 'mark'], [25.72, 'mark'], [26.29, 'mark'],
   [27.30, 'paper'], [27.42, 'press'], [27.54, 'press'], [27.66, 'press'], [27.78, 'press'],
 ];
+
+export const voxCollage = {
+  study: 'collage',
+  fps: 30,
+  durationInFrames: 432,
+  shots: [
+    {name: 'A light off the coast', frames: 108},
+    {name: 'The lens focuses the beam', frames: 102},
+    {name: 'Read the two flashes', frames: 111},
+    {name: 'The pilot book records the pattern', frames: 111},
+  ],
+};
+export const collageCues = [[.12,'paper'], [.96,'mark'], [3.60,'paper'], [4.65,'mark'], [7,'paper'], [7.24,'press'], [8,'press'], [10.7,'paper'], [11.32,'mark'], [11.62,'mark'], [12.15,'paper']];
+
+export const voxCyanotype = {
+  study:'cyanotype', fps:30, durationInFrames:420,
+  shots:[{name:'Light-sensitive paper and a fern',frames:99},{name:'The fern blocks the light',frames:96},{name:'The print develops in water',frames:123},{name:'The finished cyanotype',frames:102}],
+};
+export const voxFunicular = {
+  study:'funicular', fps:30, durationInFrames:432,
+  shots:[{name:'A car climbs the hillside',frames:108},{name:'A cable connects the two cars',frames:108},{name:'The cars pass in opposite directions',frames:108},{name:'The descending car counterbalances the climb',frames:108}],
+};
+export const cyanotypeCues=[[.12,'paper'],[3.3,'paper'],[4.4,'press'],[6.5,'paper'],[8.7,'mark'],[10.6,'paper'],[11.2,'press']];
+export const funicularCues=[[.1,'paper'],[.38,'press'],[1.11,'press'],[3.6,'paper'],[4.15,'mark'],[7.2,'press'],[8.2,'step'],[9.2,'step'],[10.8,'paper']];

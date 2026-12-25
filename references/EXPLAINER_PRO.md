@@ -76,6 +76,21 @@ The echo shot earns a matched comparison; it is not a reusable layout. For every
 **Using Explainer Pro inside another Main Style?** Follow the [hybrid rules](HYBRID_EXPLAINER_PRO.md). The story style owns the setting and performance; use short inserts for what it cannot show.
 
 
+## Cinematic lighting and motion design gate
+
+Apply to every new or revised Explainer Pro film, not only medical stories. The story owns the edit: use the selected reference's measured beats, the actual narration, and the physical action to choose the camera and animation speeds.
+
+- **Cinematic exposure:** use directional soft key light, shaped shadow, local contact shadows, believable highlights, darker surroundings and a restrained soft edge/top falloff (vignette). The subject stays legible in the light pool; shadow and depth should follow the actual light/geometry. Grade the world before compositing captions, labels or Arc overlays. Do not simply add a uniform black filter, over-darken the proof, create a separate background under transparent Arc cards or tint the entire film indiscriminately.
+- **Camera choreography:** establish scale, track laterally or make a motivated orbit / three-quarter reframe, push to the detail, then pull back or change viewpoint to show the consequence. Match each move to an actual point of attention, contact or mechanism. For illustrated layered scenes use coherent depth-aware parallax / reprojection, not distorted eyes or duplicated silhouettes; if a true side or reverse view is needed, build that geometry. Use short resolved camera moves and readable proof holds; never repeat a static frontal composition with an idle zoom as a substitute for new information.
+- **Animation speed and action:** measure important beats in the reference and check against the supplied narration. For a quick scale handoff, a 0.24–0.40 s motivated cutaway or optical transition is a useful starting range, not a fixed preset. Ease a micro reveal or physical contact over its own brief window (often 0.3–0.75 s), then let the answer register. Longer actions can keep moving while the narration explains them. Vary timing, not merely opacity; retain the existing five-second effective-hold gate. Inspect the exact transition midpoint and both adjacent scenes, not just selected stills.
+- **Mechanism animation:** show the material or object changing in place. Examples: track fluid or particles along the actual authored vessel/path without implying measured physiology; show real localized traction and deformation, fabric motion, eyelids/blink or a moving light with the corresponding soft shadow. Build an appropriate origin, contact and result for each beat. Avoid arbitrary floating particles, fake anatomical structures or looping effects disconnected from the explanation.
+- **Motion graphics / proof UI:** reveal compact labels at the moment their evidence becomes visible; connect callouts to the actual object, preserve readability and safe caption lanes. Use a restrained reveal, scale or optical match where appropriate, not repeated giant cards, a generic template or animation for its own sake. Keep motion graphics secondary to the subject and native Arc bubble/chart rules unchanged; ordinary captions must not duplicate Arc's spoken bubble.
+- **Acceptance:** compare the complete sequence against its reference and script. Verify lighting continuity, actual moving geometry, attachment/contact, animation and camera speeds, dark-to-light contrast, transition boundaries, readable mobile text and original sound timing in the live preview. A static or attractive single frame is not sufficient. Do not change other styles or previously approved films without request.
+
 ## Reel editing gate
 
 Apply the [five-second pacing and spoken CTA gate](VIDEOHUB_WORKFLOW.md#short-form-pacing-and-spoken-cta-gate). A repeated gut cross-section or title change is one hold: cut to the actual food, transporter macro, or result in context when the script moves.
+
+## Optional anatomical inserts
+
+Use [Anatomy Assets](ANATOMY_ASSETS.md) only when the scene needs authentic body structures: the static Open Anatomy male/female models and Écorché model support named selection and color overlays; do not replace a character or animated workout rig. Preserve license and credit requirements.

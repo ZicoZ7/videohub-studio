@@ -46,7 +46,8 @@ try {
   }
   assert.ok(hubPid,'Installed Linux app did not start: '+logs);
   const studio=await (await call('/api/studio/status')).json();
-  assert.equal(studio.styles.length,15);
+  const bundled = JSON.parse(fs.readFileSync(new URL('../../MEMBER-BUILD.json',import.meta.url),'utf8'));
+  assert.equal(studio.styles.length,bundled.styles.length);
   const {integrations}=await (await call('/api/config')).json();
   assert.equal(integrations.ffmpeg,true);
   if(runMode==='--without-browser'){
@@ -56,6 +57,7 @@ try {
     assert.match(integrations.browser,/^\/usr\/bin\/(?:google-chrome(?:-stable)?|microsoft-edge(?:-stable)?|chromium(?:-browser)?)$/);
   }
   const update=await (await call('/api/app-update')).json();
+  if (process.env.VIDEOHUB_SMOKE_VERSION) assert.equal(update.current,process.env.VIDEOHUB_SMOKE_VERSION);
   assert.match(update.current, executable.endsWith('-qa') ? /^0[.]0[.]0-native-qa$/ : /^[0-9]+[.][0-9]+[.][0-9]+$/);
   console.log('PASS: normal DEB installation and unprivileged packaged desktop launch; no Chromium sandbox bypass.');
   const t=await (await call('/api/studio/transcribe?name=videohub-speech.wav&lang=en',

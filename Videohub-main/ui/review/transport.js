@@ -112,7 +112,8 @@ export function createTransport(ctx) {
   const rNote = bt('+ Range note', 'Add a note for the selected range (N)', () => ctx.noteForRange(), 6, 'tbtn rnote');
   const rClear = bt(icon('x'), 'Clear the range', () => ctx.clearRange(), 7, 'tbtn ghost');
   // the range items are separate row children, so a narrow bar drops the least needed ones first (not the whole group)
-  const rangeEls = [rIn, rInfo, rEdit, rOut, rLoop, rNote, rClear];
+  const rDelete=ctx.deleteRange?bt('Delete range','Remove the selected frames from the edited video (source stays)',()=>ctx.deleteRange(),8,'tbtn vh-cut-danger'):null;
+  const rangeEls = [rIn, rInfo, rEdit, rOut, rLoop, rNote, rDelete, rClear].filter(Boolean);
   // timeline zoom: slider 0–100 → span = dur·(2/dur)^(v/100); − + Fit; 📌 = the view follows the playhead
   const zSlider = el('input', { type: 'range', min: 0, max: 100, step: 1, value: 0, class: 'tl2-zoom', title: 'whole film' });
   const anchor = () => { const [a, b] = V.get(), t = ctx.now(); return t >= a && t <= b ? t : (a + b) / 2; };
@@ -180,7 +181,7 @@ export function createTransport(ctx) {
     const txt = ok ? `frame ${a} → ${b} · ${((b - a + 1) / fps()).toFixed(2)} s` : any ? `frame ${a ?? '…'} → ${b ?? '…'}` : 'no range selected';
     if (rInfo.textContent !== txt) rInfo.textContent = txt;
     rInfo.classList.toggle('on', ok);
-    setHidden(rLoop, !ok); setHidden(rNote, !ok); setHidden(rClear, !any); rLoop.classList.toggle('on', !!ctx.loopOn());
+    setHidden(rLoop, !ok); setHidden(rNote, !ok); if(rDelete)setHidden(rDelete,!ok); setHidden(rClear, !any); rLoop.classList.toggle('on', !!ctx.loopOn());
   }
   const setHidden = (e, on) => { if (e.hidden !== on) e.hidden = on; };
 

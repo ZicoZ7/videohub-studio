@@ -44,7 +44,8 @@ export function createPeopleScene(canvas, settings) {
   }
   function stock(x, y, w, h, color = paperTone) {
     ctx.save(); ctx.shadowColor = '#392b2259'; ctx.shadowBlur = 8;
-    ctx.shadowOffsetY = 5; ctx.shadowOffsetX = 2; rect(x, y, w, h, color); ctx.restore();
+    ctx.shadowOffsetY = 6; ctx.shadowOffsetX = 4;
+    ctx.beginPath();ctx.moveTo(x,y+1);ctx.lineTo(x+w*.40,y-1.2);ctx.lineTo(x+w,y+.6);ctx.lineTo(x+w-1,y+h);ctx.lineTo(x+w*.7,y+h+1.8);ctx.lineTo(x,y+h);ctx.closePath();ctx.fillStyle=color;ctx.fill();ctx.restore();
     rect(x, y, w, h, texture);
     line(x, y + 1, x + w, y + 1, '#fff8e296');
     line(x, y + h, x + w, y + h, '#8d7457');
@@ -65,15 +66,23 @@ export function createPeopleScene(canvas, settings) {
   function stage(room) {
     rect(-ox / scale, -oy / scale, settings.width / scale, settings.height / scale, '#e4ddd0');
     const grad = ctx.createRadialGradient(225, 410, 58, 276, 494, 560);
-    grad.addColorStop(0, '#f3eddf'); grad.addColorStop(1, '#cfc4b3');
+    grad.addColorStop(0, room?'#d4ba8d':'#71918a'); grad.addColorStop(1, room?'#8b6953':'#23494c');
     rect(0, 0, W, H, grad);
     for (let i = 12; i < W; i += 18) line(i, 0, i, H, '#7160491b');
     for (let i = 18; i < H; i += 18) line(0, i, W, i, '#7160491b');
     if (room) {
+      const light=ctx.createLinearGradient(0,240,0,630);light.addColorStop(0,'#f8db9da8');light.addColorStop(1,'#f8db9d00');
+      ctx.save();ctx.beginPath();ctx.moveTo(-23,219);ctx.lineTo(111,225);ctx.lineTo(395,620);ctx.lineTo(202,620);ctx.closePath();ctx.fillStyle=light;ctx.fill();ctx.restore();
+      rect(27,265,130,171,'#776345');rect(33,272,116,153,'#597b79');
+      for(let x=62;x<147;x+=39)line(x,272,x,424,'#cbb486',4);for(let y=311;y<425;y+=51)line(34,y,149,y,'#cbb486',4);rect(21,425,142,8,'#e0bc8f');
+      rect(466,296,61,323,'#594738');rect(477,303,43,316,'#826a50');for(let y=330;y<597;y+=45)line(477,y,520,y,'#463c32',1.4);
       rect(0, 620, W, 10, '#987d6055');
       line(0, 619, W, 619, '#5442308c', 1.6);
       for (let i = -1; i <= 8; i++) line(i * 74, 624, (i - 3) * 130 + 270, H, '#765c4437');
       for (const y of [645, 678, 723, 782, 864]) line(0, y, W, y, '#765c4434');
+    }else{
+      ctx.save();ctx.translate(505,720);ctx.rotate(.24);stock(-69,-30,116,220,'#ad8763');for(let y=0;y<165;y+=12)line(-55,y,21,y,'#665141a2');ctx.restore();
+      ctx.save();ctx.translate(57,742);ctx.rotate(-.38);rect(-8,-53,17,254,'#b07d3d');rect(-9,-52,19,32,'#89403e');ctx.restore();
     }
     rect(0, 0, W, H, texture);
   }
@@ -198,11 +207,10 @@ export function createPeopleScene(canvas, settings) {
     const handB = sprite(jules, julesX, 650, 6, {face:-1, stride:pace, reach});
     const u = move(t, 2.81, 2.95);
     key(lerp(handA[0], handB[0], u), lerp(handA[1], handB[1], u), 1.58, -.13 + .30 * u);
-    type('Mina', 162, 684, 20, {align:'center'});
-    type('Jules', julesX, 684, 20, {align:'center'});
+    if(t<1.83){tag('MINA',114,388,63);tag('JULES',julesX-25,388,72);}
     const mark = move(t, 4.01, 4.38);
     if (mark) {
-      ctx.save(); ctx.globalAlpha = mark; tag('KEY RECEIVED', 223, 723, 121); ctx.restore();
+      ctx.save(); ctx.globalAlpha = mark; tag('KEY RECEIVED', 211, 550, 121); ctx.restore();
     }
     note('THE HANDOFF', ['Mina hands it over.', 'Jules takes the key.'], t);
   }

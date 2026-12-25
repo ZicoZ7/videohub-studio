@@ -7,8 +7,8 @@ VideoHub is a local-first studio for building, previewing and reviewing videos m
 Open **Releases** and download the VideoHub Studio installer listed under **Assets**. The automatic GitHub **Source code (zip)** is for developers, not the Windows installer. Close Studio before upgrading. Follow the checksums and platform status in the release notes.
 
 - **Windows x64:** [Download the stable release](https://github.com/ZicoZ7/videohub-studio/releases/latest).
-- **Ubuntu 24.04 x64:** [Download the `.deb` preview or read the install steps](https://github.com/ZicoZ7/videohub-studio/releases/tag/v0.1.13). Other Linux distributions aren’t verified.
-- **macOS:** [Download the Apple silicon or Intel preview](https://github.com/ZicoZ7/videohub-studio/releases/tag/v0.1.13). It is not notarized and macOS may block it. [Source setup](#set-up-from-source-with-an-ai-coding-agent) is a separate fallback.
+- **Ubuntu 24.04 x64:** [Download the `.deb` preview or read the install steps](https://github.com/ZicoZ7/videohub-studio/releases/latest). Other Linux distributions aren’t verified.
+- **macOS:** [Download the Apple silicon or Intel preview](https://github.com/ZicoZ7/videohub-studio/releases/latest). It is not notarized and macOS may block it. [Source setup](#set-up-from-source-with-an-ai-coding-agent) is a separate fallback.
 
 ## Set up from source with an AI coding agent
 
@@ -45,9 +45,9 @@ For video work, read SKILL.md and STYLE-DOCS.json, then follow the shared produc
 
 ## Styles
 
-**Main Styles.** Version 0.1.9 includes 12 built-in styles, including Explainer Pro, 3D Film Pro, and PS2.
+**Main Styles.** Includes 16 built-in styles including Explainer Pro, 3D Film Pro, PS2, Paper Systems, Gym Explainer (3D Basic and Pro), and the optional arc LockIn Assets library. Anatomical models and synthetic health/fitness/UI previews are supplied locally with credits.
 
-![VideoHub Main Styles showing all 12 built-in styles](docs/screenshots/main-styles.png)
+![VideoHub Main Styles showing earlier built-in styles](docs/screenshots/main-styles.png)
 
 <details>
 <summary>See the optional Alternative Styles catalog</summary>

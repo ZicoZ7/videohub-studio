@@ -20,6 +20,7 @@ import * as channel from './channel.js';
 import * as jobs from './jobs.js';
 import * as media from './media.js';
 import * as live from './live.js';
+import { readTimelineEdit, saveTimelineEdit, editFacts } from './timeline-edit.js';
 import { refreshSources } from './source-revision.js';
 import * as sound from './sound.js';
 import * as outputsApi from './outputs.js';
@@ -32,6 +33,7 @@ import * as tweaksApi from './tweaks.js';
 import { readHookText, saveHookText } from './hook-text.js';
 import { openFile } from './open-file.js';
 import { transcript } from './transcript.js';
+import { titleSuggestions, validTitleIdeas, validPostIdeas } from './title-ideas.js';
 import { setupStudio } from './studio.js';
 import { createFfmpegSetup } from './ffmpeg-setup.js';
 import { agentSetup } from './agent-setup.js';
@@ -190,11 +192,30 @@ route('GET', '/api/project/:id', async (req, url, { id }) => {
   const history = guardHistory(1000).filter(h => h.project && (h.project.toLowerCase().replaceAll('\\', '/').endsWith('/' + name) || h.project.toLowerCase() === name)).slice(0, 60);
   // the review page does not need the cleanup list (lite=1); the project page waits at most 1.5 s for it
   const cand = url.searchParams.get('lite') ? null : await Promise.race([findCandidates().catch(() => []), new Promise(r => setTimeout(() => r(null), 1500))]);
-  return { ...p, label: shortPath(p.path), cleanup: (cand || []).filter(c => c.project === id), cleanupPending: !cand && !url.searchParams.get('lite'), busy: busyProjects().find(b => b.project === id)?.reason || null, notes: notesApi.list(p), versionsLog: notesApi.versions(p), history };
+  let titleIdeas, postIdeas;
+  if (!url.searchParams.get('lite')) {
+    const meta = readMeta(projectMetaPath(p), {}); const saved = meta.titleIdeas; postIdeas = validPostIdeas(meta.postIdeas) || [];
+    let phrases;
+    if (!validTitleIdeas(saved) && !p.group) {
+      try { phrases = transcript(p).phrases; } catch { /* Missing or unreadable source: use the project title. */ }
+    }
+    titleIdeas = titleSuggestions({ saved, title: p.title || p.name, phrases });
+  }
+  return { ...p, titleIdeas, postIdeas, label: shortPath(p.path), cleanup: (cand || []).filter(c => c.project === id), cleanupPending: !cand && !url.searchParams.get('lite'), busy: busyProjects().find(b => b.project === id)?.reason || null, notes: notesApi.list(p), versionsLog: notesApi.versions(p), history };
 });
 route('POST', '/api/project/:id/meta', async (req, url, { id }) => {
   const p = project(id); if (!p) throw Object.assign(new Error('Project not found'), { code: 404 });
   const body = await readBody(req), file = projectMetaPath(p);
+  if (Object.hasOwn(body, 'titleIdeas')) {
+    const titles = validTitleIdeas(body.titleIdeas);
+    if (!titles) throw Object.assign(new Error('Provide exactly three different title ideas, up to 100 characters each.'), { code: 400 });
+    body.titleIdeas = titles;
+  }
+  if (Object.hasOwn(body, 'postIdeas')) {
+    const posts = validPostIdeas(body.postIdeas);
+    if (!posts) throw Object.assign(new Error('Provide exactly two distinct X post drafts, up to 280 characters each.'), { code: 400 });
+    body.postIdeas = posts;
+  }
   const meta = normalizeMeta({ ...readMeta(file, {}), ...body, updated: new Date().toISOString() });   // a Turkish status word is accepted too
   writeJson(file, meta);
   return await rescanProject(id).then(lite);
@@ -595,6 +616,17 @@ route('POST', '/api/show', async (req) => {
 });
 
 // live preview (no render): what to play for a project; open players hear about code changes
+route('GET', '/api/project/:id/timeline-edit', async (req, url, { id }) => {
+  const p=project(id);if(!p)throw Object.assign(new Error('Project not found'),{code:404});
+  const source=await live.liveInfo(p);if(!source.ok)throw Object.assign(new Error('Open a live source to make timeline cuts.'),{code:400});
+  const edit=readTimelineEdit(p,source);return {edit,facts:editFacts(edit)};
+});
+route('PUT', '/api/project/:id/timeline-edit', async (req, url, { id }) => {
+  const p=project(id);if(!p)throw Object.assign(new Error('Project not found'),{code:404});
+  const source=await live.liveInfo(p);if(!source.ok)throw Object.assign(new Error('Open a live source to make timeline cuts.'),{code:400});
+  const body=await readBody(req),edit=saveTimelineEdit(p,body,source);
+  return {edit,facts:editFacts(edit)};
+});
 route('GET', '/api/project/:id/live', async (req, url, { id }) => {
   const p = project(id); if (!p) throw Object.assign(new Error('Project not found'), { code: 404 });
   const info = await live.liveInfo(p);

@@ -8,6 +8,7 @@ export function createLiveSource(info, { onStatus } = {}) {
   const box = h('div', { class: 'livebox' });
   let waitTimer = 0, iframe = null, win = null, ready = false, t = 0, paused = true, rate = 1, seeking = false;
   let displayedTime = 0, destroyed = false, loadVersion = 0, seekVersion = 0, seekTimer = 0, playTimer = 0;
+  let cutRanges=null,cutEnded=false; // Source timeline is retained for notes, audio layers and exact seeking.
   let wantPlay = false;   // play asked for while the page was loading: start once it is ready
   let base = { t: 0, at: 0 }, raf = 0, need = false, rvfc = [], frames = 0, fpsAt = performance.now(), drawMs = 0, scale = 1;
   const audio = info.audio ? h('audio', { src: info.audio, preload: 'auto' }) : null;
@@ -98,11 +99,27 @@ export function createLiveSource(info, { onStatus } = {}) {
     if (audio.paused || audio.ended || audio.seeking || audio.readyState < 2) return;
     if (t < (audio.duration || Infinity) - 0.3 && Math.abs(audio.currentTime - t) > 0.2) try { audio.currentTime = t; } catch { }
   }
+  // Advance across deleted ranges BEFORE drawing a frame. The wall clock and audio jump together.
+  function skipCuts(at,from=base.t){
+    if(!cutRanges?.length)return {at,ended:false};
+    let i=cutRanges.findIndex(([a,b])=>from>=a-1e-6&&from<b-1e-6);
+    if(i<0){i=cutRanges.findIndex(([a])=>a>from);if(i<0)return {at:cutRanges.at(-1)[1],ended:true};at=Math.max(at,cutRanges[i][0]);}
+    for(;i<cutRanges.length;i++){const [a,b]=cutRanges[i];if(at<b-1e-6)return {at:Math.max(a,at),ended:false};if(i+1<cutRanges.length)at=cutRanges[i+1][0]+Math.max(0,at-b);}
+    return {at:cutRanges.at(-1)[1],ended:true};
+  }
+  function setCutPreview(ranges){
+    cutRanges=Array.isArray(ranges)&&ranges.length?ranges.map(([a,b])=>[+a,+b]):null;
+    cutEnded=false;
+  }
   function loop() {
     if (destroyed) return;
     raf = requestAnimationFrame(loop);
     if (!paused) {
-      t = Math.min(info.dur, clock()); syncAudio();
+      const rawT=Math.min(info.dur,clock()),next=skipCuts(rawT);
+      if(next.ended){cutEnded=true;const final=Math.max(cutRanges.at(-1)[0],next.at-.5/(info.fps||30));pauseAt(final);fire('ended');return;}
+      t=next.at;
+      if(cutRanges&&Math.abs(t-rawT)>1e-6){base={t,at:performance.now()};if(audio)try{audio.currentTime=t;}catch{};fire('timeupdate');}
+      syncAudio();
       present(); if (frames % 6 === 0) fire('timeupdate');
       if (t >= info.dur - 1e-3) { pause(); fire('ended'); }
     } else if (need) { present(); }
@@ -116,7 +133,9 @@ export function createLiveSource(info, { onStatus } = {}) {
     if (!ready) { const asked = wantPlay; wantPlay = true; status({ state: 'loading', note: 'will play when ready' }); if (!asked) fire('play'); return Promise.resolve(); }
     if (!paused) return Promise.resolve();   // HTMLVideoElement.play() is idempotent; never rewind to the last rendered frame.
     wantPlay = false;
-    if (t >= info.dur - 1e-3) t = 0;
+    if (t >= info.dur - 1e-3 || cutEnded) t = 0;
+    cutEnded=false;
+    if(cutRanges){const next=skipCuts(t,t);t=next.ended?cutRanges[0][0]:next.at;}
     paused = false; base = { t, at: performance.now() };
     if (audio) { try { audio.currentTime = t; audio.playbackRate = rate; } catch { } audio.play().catch(() => { }); }
     fire('play'); return Promise.resolve();
@@ -171,7 +190,7 @@ export function createLiveSource(info, { onStatus } = {}) {
     displayedTime: { get: () => displayedTime },
     currentTime: { get: () => paused ? t : Math.min(info.dur, clock()), set: v => {
       if (destroyed) return;
-      t = clampTime(v); base = { t, at: performance.now() };
+      t = clampTime(v); cutEnded=false; base = { t, at: performance.now() };
       if (audio) try { audio.currentTime = t; } catch { }
       seeking = true; need = true; const version = ++seekVersion; clearTimeout(seekTimer);
       // Background windows may receive no animation frames; playing and paused seeks must both settle.
@@ -186,7 +205,7 @@ export function createLiveSource(info, { onStatus } = {}) {
     paused: { get: () => paused && !wantPlay },
     win: { get: () => win },   // the page itself (scene editor: window.VH_EDIT)
     seeking: { get: () => seeking },
-    ended: { get: () => t >= info.dur - 1e-3 },
+    ended: { get: () => cutEnded || t >= info.dur - 1e-3 },
     duration: { get: () => info.dur },
     videoWidth: { get: () => info.w }, videoHeight: { get: () => info.h },
     playbackRate: { get: () => rate, set: v => { const now = src.currentTime; rate = +v || 1; base = { t: now, at: performance.now() }; if (audio) audio.playbackRate = rate; } },
@@ -194,7 +213,7 @@ export function createLiveSource(info, { onStatus } = {}) {
     muted: { get: () => audio ? audio.muted : true, set: v => { if (audio) audio.muted = v; } },
   });
   Object.assign(src, {
-    el: box, isLive: true, info, play, pause, pauseAt, capture, snap, snapDisplayed,
+    el: box, isLive: true, info, play, pause, pauseAt, capture, snap, snapDisplayed, setCutPreview,
     requestVideoFrameCallback: cb => { if (destroyed) return 0; rvfc.push(cb); return rvfc.length; },
     // the film's sound file was rebuilt (scene editor sound levels): load it again, same moment
     // a fresh mix after a sound build; while playing it carries on from the clock (a new src pauses the element)

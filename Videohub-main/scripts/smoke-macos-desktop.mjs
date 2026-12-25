@@ -44,7 +44,7 @@ try {
   const config=await (await get('/api/config')).json();
   assert.equal(path.resolve(config.workspace),workspace);
   const status=await (await get('/api/app-update')).json();
-  assert.equal(status.current,'0.1.13');
+  assert.equal(status.current,'0.1.14');
   const studio=await (await get('/api/studio/status')).json();
   const index=JSON.parse(fs.readFileSync(path.resolve(path.dirname(executable),'../Resources/studio/STYLE-DOCS.json'),'utf8'));
   assert.equal(studio.styles.length,Object.keys(index.styles).length);

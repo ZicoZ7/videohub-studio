@@ -6,11 +6,11 @@ const mainStyles=[
   ['pixel-explain','Pixel Explain'],
   ['vox','Vox'],
   ['explainer-pro','Explainer Pro'],
-  ['3d-film-pro','3D Film Pro'],
-  ['ps2','PS2'],
   ['diagram-motion','Diagram Motion'],
   ['paper-systems','Paper Systems'],
-  ['gym-explainer','Gym Explainer'],
+  ['3d-film-pro','3D Film Pro'],
+  ['ps2','PS2'],
+  ['gym-explainer','Gym Explainer'],['arc-lockin-assets','arc LockIn Assets'],
 ];
 const gymFilmSlugs={
   'cable-pushdown':'gym-explainer-cable-ratios',
@@ -94,25 +94,34 @@ async function paperSystemsMotion(study) {
   }};
 }
 
+async function anatomyMotion(study,presentation,sex='male'){
+  const {anatomyStudies,createAnatomyScene}=await import('/api/studio/anatomy-assets/scene.mjs');
+  const key=study.slice('anatomy:'.length),preset=anatomyStudies[key];if(!preset)throw Error('Unknown anatomy study.');
+  const settings={...preset,study:key,presentation,sex:preset.sexes?.includes(sex)?sex:preset.sexes?.[0]??'male'};return {settings,width:720,height:1280,create:createAnatomyScene,mix:()=>silentClock(settings.duration)};
+}
+
 const motionStudies = {
-  'paper-systems': {detail:'Market Loop · 60-second showcase',defaultStudy:'orange',load:paperSystemsMotion},
-  'gym-explainer': {
-    detail:'Five full exercise films with their original scene timing',defaultStudy:'bench-split',
-    async load(study,{hair}={}){
-      const film=await gymProjectMotion(study,hair);
-      if(!film)throw Error('This film is unavailable. Check its Live code button in Films.');
-      return film;
+  'arc-lockin-assets': {
+    detail:'Opt-in branded spatial UI, native synthetic health charts and Arc mascot',
+    defaultStudy:'overview',
+    async load(study,{cardMode='glass'}={}) {
+      const {arcStudies,createArcAssetsScene}=await import('/api/studio/arc-lockin-assets/scene.mjs');
+      const settings={...arcStudies[study],cardMode};
+      return {settings,width:720,height:1280,create:createArcAssetsScene,mix:()=>silentClock(settings.duration)};
     },
   },
-  'diagram-motion': {
-    detail:'Six original scene builds',
-    defaultStudy:'bedding',
-    async load(study) {
-      const [scene,sound] = await Promise.all([
-        import('/api/studio/diagram-motion/built.mjs'),import('/api/studio/diagram-motion/built-sound.mjs'),
-      ]);
-      return {settings:scene.builtStudies[study],width:720,height:1280,
-        create:scene.createDiagramMotionBuild,mix:sound.builtStudyMix};
+  'paper-systems': {detail:'Market Loop · 60-second showcase',defaultStudy:'orange',load:paperSystemsMotion},
+  'gym-explainer': {
+    detail:'3D Pro anatomical rig and 3D Basic full exercise films',defaultStudy:'bench-split',
+    async load(study,{hair,gymMode='pro',sex='male'}={}){
+      if(gymMode==='pro'){
+        const {gymProStudies,createGymProScene}=await import('/api/studio/gym-explainer-pro/scene.mjs');
+        const selected=gymProStudies[study];if(!selected)throw Error('Choose a 3D Pro study.');
+        const settings={...selected,study,sex};return {settings,width:720,height:1280,create:createGymProScene,mix:()=>silentClock(settings.duration)};
+      }
+      const film=await gymProjectMotion(study,hair);
+      if(!film)throw Error('This Basic film is unavailable. Check its Live code button in Films.');
+      return film;
     },
   },
   '3d-film-pro': {
@@ -136,12 +145,25 @@ const motionStudies = {
   'explainer-pro': {
     detail:'Object-led cinematic explainers',
     defaultStudy:'flask',
-    async load(study) {
+    async load(study,{sex}={}) {
+      if(study.startsWith('anatomy:'))return anatomyMotion(study,'explainer',sex);
       const [scene,sound] = await Promise.all([
         import('/api/studio/explainer-pro/scene.mjs'),import('/api/studio/explainer-pro/sound.mjs'),
       ]);
       return {settings:scene.explainerProStudies[study].settings,width:720,height:1280,
         create:scene.createExplainerProScene,mix:sound.explainerProMix};
+    },
+  },
+  'diagram-motion': {
+    detail:'Six original scene builds and optional anatomy',
+    defaultStudy:'bedding',
+    async load(study,{sex}={}) {
+      if(study.startsWith('anatomy:'))return anatomyMotion(study,'diagram',sex);
+      const [scene,sound] = await Promise.all([
+        import('/api/studio/diagram-motion/built.mjs'),import('/api/studio/diagram-motion/built-sound.mjs'),
+      ]);
+      return {settings:scene.builtStudies[study],width:720,height:1280,
+        create:scene.createDiagramMotionBuild,mix:sound.builtStudyMix};
     },
   },
   'glass-edit': {
@@ -173,14 +195,14 @@ const motionStudies = {
     },
   },
   'vox': {
-    detail:'Editorial explainers',
-    defaultStudy:'files',
+    detail:'Editorial collage and animated evidence',
+    defaultStudy:'collage',
     async load(study) {
       const [scene, sound] = await Promise.all([
         import('/api/studio/vox/scene.mjs'),
         import('/api/studio/vox/sound.mjs'),
       ]);
-      const settings = {files:scene.voxFiles, greenwich:scene.voxGreenwich, people:scene.voxPeople}[study];
+      const settings = {collage:scene.voxCollage, cyanotype:scene.voxCyanotype, funicular:scene.voxFunicular, files:scene.voxFiles, greenwich:scene.voxGreenwich, people:scene.voxPeople}[study];
       return {settings, width: 540, height: 960,
         create: scene.createVoxScene, mix: sound.voxMix};
     },
@@ -210,7 +232,12 @@ function motionPreview(id, name, studyPreview){
   const get=part=>byId(id+'-'+part);
   const dialog=get('preview'),canvas=get('canvas'),play=get('play'),seek=get('seek');
   const guide=get('guide'),doc=get('document'),feedback=get('feedback');
-  const choose=get('study'),hairSelect=id==='gym-explainer'?get('hair'):null,mute=get('mute'),audio=new Audio();
+  const choose=get('study'),hairSelect=id==='gym-explainer'?get('hair'):null,cardModeSelect=id==='arc-lockin-assets'?get('card-mode'):null,mute=get('mute'),audio=new Audio();
+  const gymModeSelect=id==='gym-explainer'?get('model'):null,gymSexSelect=id==='gym-explainer'?get('sex'):null;
+  const anatomySexSelect=['explainer-pro','diagram-motion'].includes(id)?get('anatomy-sex'):null;
+  let localAnatomyStudies={};
+  const basicGymOptions=gymModeSelect?[...choose.options].map(o=>[o.value,o.textContent]):[];
+  let selectedGymMode=null,basicChoice='bench-split',proChoice=null;
   let scene,config,animation,soundUrl;
   function pause(){
     cancelAnimationFrame(animation);
@@ -260,17 +287,44 @@ function motionPreview(id, name, studyPreview){
     }catch(error){doc.textContent=error.message;}
   };
 
+  function setOptions(entries, value){choose.replaceChildren(...entries.map(([key,label])=>{const o=element('option',label);o.value=key;return o;}));if(entries.some(([key])=>key===value))choose.value=value;}
+  async function configureGymStudies(){
+    if(!gymModeSelect)return;
+    const mode=gymModeSelect.value;if(mode===selectedGymMode)return;
+    if(selectedGymMode==='basic')basicChoice=choose.value;
+    if(selectedGymMode==='pro')proChoice=choose.value;
+    hairSelect.hidden=mode==='pro';gymSexSelect.hidden=mode!=='pro';
+    if(mode==='basic'){setOptions(basicGymOptions,basicChoice);selectedGymMode=mode;return;}
+    const {gymProStudies}=await import('/api/studio/gym-explainer-pro/scene.mjs');
+    const options=Object.entries(gymProStudies).map(([key,v])=>[key,v.label??key]);if(!options.length)throw Error('3D Pro studies are unavailable.');
+    setOptions(options,proChoice);selectedGymMode=mode;
+  }
+  async function appendAnatomyStudies(){
+    if(!['explainer-pro','diagram-motion'].includes(id)||choose.dataset.anatomyCatalog)return;
+    try{
+      const {anatomyStudies}=await import('/api/studio/anatomy-assets/scene.mjs');
+      localAnatomyStudies=anatomyStudies;
+      const group=element('optgroup');group.label='Optional Anatomy Assets';
+      for(const [key,preset] of Object.entries(anatomyStudies)){const item=element('option',preset.label??key);item.value='anatomy:'+key;group.append(item);}
+      if(group.childElementCount){choose.append(group);choose.dataset.anatomyCatalog='ready';}
+    }catch{ /* Preserve existing study options if the optional library is unavailable. */ }
+  }
+
   async function load(){
     pause();
     feedback.textContent='';
+    if(gymModeSelect){gymModeSelect.disabled=gymSexSelect.disabled=choose.disabled=true;try{await configureGymStudies();}catch(error){feedback.textContent='3D Pro could not load: '+error.message;gymModeSelect.disabled=gymSexSelect.disabled=choose.disabled=false;return;}}
     const study=choose?.value ?? studyPreview.defaultStudy;
-    const hair=hairSelect?.value??'off';
-    if(config?.study===study && config.hair===hair && scene)return;
-    const frameToRestore=config&&(config.study===study||id==='paper-systems')?seek.valueAsNumber:0;
-    play.disabled=seek.disabled=mute.disabled=true;
-    if(choose) choose.disabled=true; if(hairSelect) hairSelect.disabled=true;
+    const hair=hairSelect?.value??'off',cardMode=cardModeSelect?.value??(id==='arc-lockin-assets'?'glass':'solid');
+    const currentAnatomy=study.startsWith('anatomy:')?localAnatomyStudies[study.slice(8)]:null;
+    if(anatomySexSelect){anatomySexSelect.hidden=(currentAnatomy?.sexes?.length??0)<2;for(const op of anatomySexSelect.options)op.disabled=!!currentAnatomy&&!currentAnatomy.sexes?.includes(op.value);if(currentAnatomy&&!currentAnatomy.sexes?.includes(anatomySexSelect.value))anatomySexSelect.value=currentAnatomy.sexes[0];}
+    const gymMode=gymModeSelect?.value??'',sex=gymSexSelect?.value??(currentAnatomy?anatomySexSelect?.value:'male')??'male';
+    if(config?.uiStudy===study && config.hair===hair && config.cardMode===cardMode && config.gymMode===gymMode && config.sex===sex && scene){if(gymModeSelect)gymModeSelect.disabled=gymSexSelect.disabled=choose.disabled=false;return;}
+    const frameToRestore=config&&(config.uiStudy===study||id==='paper-systems')&&config.gymMode===gymMode?seek.valueAsNumber:0;
+    play.disabled=seek.disabled=mute.disabled=true;if(anatomySexSelect)anatomySexSelect.disabled=true;
+    if(choose) choose.disabled=true; if(hairSelect) hairSelect.disabled=true; if(cardModeSelect) cardModeSelect.disabled=true;
     try{
-      const {settings, width, height, create, mix}=await studyPreview.load(study,{hair});
+      const {settings, width, height, create, mix}=await studyPreview.load(study,{hair,cardMode,gymMode,sex});
       canvas.width=width;
       canvas.height=height;
       scene?.dispose?.();
@@ -281,7 +335,7 @@ function motionPreview(id, name, studyPreview){
       soundUrl=nextUrl;
       audio.src=soundUrl;
       scene=nextScene;
-      config={...settings,hair};
+      config={...settings,uiStudy:study,hair,cardMode,gymMode,sex};
       seek.max=config.durationInFrames-1;
       seek.value=Math.min(frameToRestore,+seek.max);
       scene.drawFrame(seek.valueAsNumber);
@@ -290,12 +344,26 @@ function motionPreview(id, name, studyPreview){
     }catch(error){
       scene=null;
       feedback.textContent='Could not open the '+name+' preview. '+error.message;
-    }finally{if(choose) choose.disabled=false;if(hairSelect) hairSelect.disabled=false;}
+    }finally{if(choose) choose.disabled=false;if(hairSelect) hairSelect.disabled=false;if(cardModeSelect) cardModeSelect.disabled=false;if(gymModeSelect)gymModeSelect.disabled=gymSexSelect.disabled=false;if(anatomySexSelect)anatomySexSelect.disabled=false;}
   }
-  if(choose) choose.onchange=load; if(hairSelect) hairSelect.onchange=load;
+  if(anatomySexSelect)anatomySexSelect.onchange=load;
+  if(gymModeSelect)gymModeSelect.onchange=load;if(gymSexSelect)gymSexSelect.onchange=load;
+  if(choose) choose.onchange=load; if(hairSelect) hairSelect.onchange=load; if(cardModeSelect) cardModeSelect.onchange=load;
   return async()=>{
     dialog.showModal();
-    if(id==='ps2')await addLocalPS2Versions().catch(()=>{});
+    await appendAnatomyStudies();
+    if(id==='arc-lockin-assets'&&!choose.dataset.arcCatalog){
+      try {
+        const {arcGroups}=await import('/api/studio/arc-lockin-assets/scene.mjs');
+        const prior=choose.value;
+        choose.replaceChildren(...arcGroups.map(group=>{
+          const items=element('optgroup');items.label=group.label;
+          for(const [value,label] of group.options){const op=element('option',label);op.value=value;items.append(op)}
+          return items;
+        }));
+        choose.value=prior||studyPreview.defaultStudy;choose.dataset.arcCatalog='ready';
+      }catch(error){feedback.textContent='Could not load Arc asset library: '+error.message;return}
+    }
     await load();
   };
 }
@@ -363,7 +431,7 @@ export async function initStyles(statusPromise){
     const studyPreview=motionStudies[id];
     const card=element(studyPreview?'button':'a');
     card.className='button style-card';
-    card.append(image('/style-previews/'+id+'.jpg'),element('strong',name));
+    card.append(image('/style-previews/'+id+'.jpg'+(id==='gym-explainer'?'?cover=current-films-1':'')),element('strong',name));
     if(studyPreview){
       card.type='button';
       card.onclick=motionPreview(id,name,studyPreview);

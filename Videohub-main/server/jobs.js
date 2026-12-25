@@ -13,7 +13,8 @@ import { guardState, guardTrack, guardUntrack } from './guard.js';
 import { ramHogsNow, ramNote } from './ramhogs.js';
 import { vhDir, list as listNotes, update as updateNote } from './notes.js';
 import { DATA_DIR, HUB_DIR, readJson, writeJson, run, TOOLS, now, pLimit, refersToHub, isInside } from './util.js';
-import { audioOf } from './live.js';
+import { audioOf, liveInfo } from './live.js';
+import { readTimelineEdit, editFacts, buildTrimGraph } from './timeline-edit.js';
 import { ENCODERS, LABELS, PROBE_ORDER, encoderEnv } from './encoders.js';
 import { killTree, shellCommand, renderSpawnOptions, findBrowser } from './platform.js';
 import { PLAYBACK_SPEEDS, playbackSpeed, versionSpeed } from '../ui/playback-speed.js';
@@ -82,12 +83,16 @@ export async function create(body) {
   const p = project(body.project); if (!p) throw Object.assign(new Error('Project not found: ' + body.project), { code: 404 });
   const rc = await recipe(p);
   const mode = body.mode || 'partial';
+  const savedEdit=readTimelineEdit(p);
+  const activeEdit=savedEdit?.removed?.length ? readTimelineEdit(p,await liveInfo(p)) : null;
+  if(activeEdit&&['partial','command'].includes(mode))throw Object.assign(new Error('Timeline cuts change the film length. Render a full film or quick preview to apply them.'),{code:400});
   if (!['partial', 'full', 'preview', 'command'].includes(mode)) throw Object.assign(new Error('mode: partial | full | preview | command'), { code: 400 });
   if (body.playbackSpeed != null && !PLAYBACK_SPEEDS.includes(body.playbackSpeed)) throw Object.assign(new Error('Invalid playback speed.'), { code: 400 });
   const speed = mode === 'command' ? 1 : body.playbackSpeed ?? rc.playbackSpeed;
   const workers = +(body.workers ?? rc.workers ?? 1);
   if (!Number.isInteger(workers) || workers < 1 || workers > (p.studio ? 4 : 8)) throw Object.assign(new Error('Invalid number of render workers.'), { code: 400 });
   const job = { id: 'j' + Date.now().toString(36) + '-' + randomUUID().slice(0, 8), project: p.id, projectName: p.title || p.name, path: p.path, mode, state: 'queued', createdAt: now(), session: body.session || null, notes: body.notes || [], env: { ...rc.env, ...(body.env || {}) }, workers, playbackSpeed: speed, progress: 0 };
+  if(activeEdit)job.timelineEdit=activeEdit;
   if (mode !== 'command') {
     if (body.burnCaptions !== undefined && typeof body.burnCaptions !== 'boolean') throw Object.assign(new Error('Invalid CC setting.'), { code: 400 });
     job.env.VIDEOHUB_MANAGED_CC = '1';
@@ -97,8 +102,8 @@ export async function create(body) {
       if (!enableCC) throw Object.assign(new Error('Save CC off in Edit before rendering this older film.'), { code: 409 });
       job.legacyBurnedCaptions = true;
     } else if (enableCC) {
-      job.captionCues = exportCaptionCues(p, rc.env.DUR);
-      if (!job.captionCues.length) throw Object.assign(new Error('CC is on, but no timed captions are available for this film.'), { code: 400 });
+      job.captionCues = exportCaptionCues(p, rc.env.DUR,job.timelineEdit);
+      if (!job.captionCues.length&&(!job.timelineEdit||!exportCaptionCues(p,rc.env.DUR).length)) throw Object.assign(new Error('CC is on, but no timed captions are available for this film.'), { code: 400 });
     }
   }
   if (mode === 'partial') {
@@ -358,16 +363,18 @@ async function assembleOutput(p, video, out, rc, job) {
   const rate = playbackSpeed(job.playbackSpeed);
   const hook = job.hookText;
   const captions = job.captionCues;
-  if (rate === 1 && !hook && !captions?.length) return withAudio(p, video, out, rc, job);
+  const cut = job.timelineEdit?.removed?.length ? job.timelineEdit : null;
+  if (rate === 1 && !hook && !captions?.length && !cut) return withAudio(p, video, out, rc, job);
   const work = fs.mkdtempSync(path.join(rdir(p), 'render', 'finish-'));
   const mixed = path.join(work, 'mix.mp4'), finished = path.join(work, 'finished.mp4');
   const image = path.join(work, 'hook.png'), settings = path.join(work, 'hook.json'), captionFile = path.join(work, 'captions.ass');
   try {
     await withAudio(p, video, mixed, rc, job);
-    const probe = await spawnLogged(job, TOOLS.ffprobe, ['-v', 'error', '-select_streams', 'v:0', '-show_entries',
-      'stream=width,height,r_frame_rate', '-of', 'json', mixed]);
+    const probe = await spawnLogged(job, TOOLS.ffprobe, ['-v', 'error', '-show_entries',
+      'stream=codec_type,width,height,r_frame_rate', '-of', 'json', mixed]);
     assertActive(job);
-    const stream = probe.code === 0 ? JSON.parse(probe.stdout).streams?.[0] : null;
+    const streams = probe.code === 0 ? JSON.parse(probe.stdout).streams || [] : [];
+    const stream=streams.find(s=>s.codec_type==='video'),hasAudio=streams.some(s=>s.codec_type==='audio');
     const fps = stream?.r_frame_rate;
     if (!stream?.width || !stream.height || !/^[1-9]\d*\/[1-9]\d*$/.test(fps)) throw new Error('Could not read the rendered video size or frame rate.');
     const inputs = ['-i', mixed], filters = [];
@@ -391,17 +398,20 @@ async function assembleOutput(p, video, out, rc, job) {
       filters.push(picture + 'ass=filename=captions.ass[captioned]');
       picture = '[captioned]';
     }
+    let mappedAudio=null;
+    if(cut){const [num,den]=fps.split('/').map(Number);const graph=buildTrimGraph(cut,num/den,picture,hasAudio);filters.push(...graph.filters);picture=graph.picture;mappedAudio=graph.audio;}
     if (rate !== 1) {
       filters.push(`${picture}settb=AVTB,setpts=(PTS-STARTPTS)/${rate},fps=${fps}:round=up[retimed]`);
       picture = '[retimed]';
     }
-    const audio = rate === 1 ? ['-c:a', 'copy'] : ['-af', tempoFilters(rate), '-c:a', 'aac', '-b:a', '320k'];
+    if(mappedAudio&&rate!==1){filters.push(mappedAudio+tempoFilters(rate)+'[pacedAudio]');mappedAudio='[pacedAudio]';}
+    const audio = mappedAudio ? ['-c:a','aac','-b:a','320k'] : rate === 1 ? ['-c:a', 'copy'] : ['-af', tempoFilters(rate), '-c:a', 'aac', '-b:a', '320k'];
     const result = await spawnLogged(job, TOOLS.ffmpeg, ['-v', 'error', '-nostdin', '-y', ...inputs,
-      '-filter_complex', filters.join(';'), '-map', picture, '-map', '0:a:0?',
+      '-filter_complex', filters.join(';'), '-map', picture, '-map', mappedAudio||'0:a:0?',
       '-c:v', 'libx264', '-preset', 'veryfast', '-crf', '16', '-threads', '4',
-      ...audio, '-movflags', '+faststart', finished], { cwd: work });
+      ...(cut?['-r',fps,'-fps_mode','cfr']:[]), ...audio, '-movflags', '+faststart', finished], { cwd: work });
     assertActive(job);
-    if (result.code !== 0) throw new Error(`Finishing the video (${captions?.length ? 'captions' : hook ? 'Hook Text' : 'playback speed'}) failed: ` + result.stderr.slice(-400));
+    if (result.code !== 0) throw new Error(`Finishing the video (${captions?.length ? 'captions' : hook ? 'Hook Text' : cut ? 'timeline cuts' : 'playback speed'}) failed: ` + result.stderr.slice(-400));
     fs.renameSync(finished, out);
     if (captions?.length) job.burnedCaptions = true;
     return out;
@@ -490,6 +500,7 @@ async function register(p, job, file, vN, changedRanges, kind = 'final') {
   const entry = { v: vN, file: relOf(p, file), kind, created: now(), job: job.id, mode: job.mode, session: job.session, parent: prevFinal?.rel || null, changedRanges, chunks: job.chunks || null, notes: job.notes || [], note: job.note || null };
   if (job.hookText) entry.hookText = job.hookText;
   if (job.burnedCaptions || job.legacyBurnedCaptions) entry.burnedCaptions = true;
+  if(job.timelineEdit)entry.timelineEdit=job.timelineEdit;
   if (job.playbackSpeed && job.playbackSpeed !== 1) entry.playbackSpeed = job.playbackSpeed;
   versions.push(entry); writeJson(vf, versions);
   job.linkedTo = linkOutput(file, { title: p.title || p.name, v: vN, kind });   // the global outputs folder: a hard link, no extra space
@@ -570,7 +581,7 @@ async function renderInfo(p) {
   const vN = Math.max(versions.reduce((m, v) => Math.max(m, v.v || 0), 0), maxNameVersion(p)) + 1;
   const done = jobs.filter(j => j.project === p.id && j.state === 'done' && j.durationSec).reverse();
   const lastFull = done.find(j => j.mode === 'full'), lastPart = done.find(j => j.mode === 'partial' && j.chunks?.length);
-  return { w, h, fps: out?.fps || rc.fps, dur, chunkSec: rc.chunkSec || null, dir: rdir(p),
+  return { w, h, fps: out?.fps || rc.fps, dur, edit:editFacts(readTimelineEdit(p)), chunkSec: rc.chunkSec || null, dir: rdir(p),
     next: { v: vN, file: `${baseOf(p)}_v${vN}.mp4`, preview: `${baseOf(p)}_preview_v${vN}.mp4`, previewDir: p.path },
     bytesPerSec: out?.size && out?.dur ? out.size / out.dur : null, fullSec: lastFull?.durationSec || null, fullFps: lastFull ? +(lastFull.env?.FPS || rc.fps) : null,
     partSecPerChunk: lastPart ? lastPart.durationSec / lastPart.chunks.length : null };

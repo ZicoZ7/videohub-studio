@@ -12,6 +12,7 @@ import { h } from '../app.js';
 import { icon } from '../icons.js';
 import { createView } from './tlview.js';
 import { ls } from './dock.js';
+import {keptTimes} from './trim-model.js';
 import { buildRows, tickSpec, fmtTick, clipLen, assignLane, findDragSnap, snapEdgeTime, edgeScrollStep } from './tracks.js';
 
 const STATUS_COLOR = { 'open': '#e6c14d', claude: '#f08a3c', 'fixed': '#46c480', 'approved': '#3a7d58', 'reopened': '#e85454' };
@@ -48,17 +49,39 @@ export function createTimeline(ctx) {
   let bands = [], bandOps = null, bandDrag = null, dropAt = null;   // P4: music-level bands on the Music row; a drop's target
   const layerImg = {}, peaks = new Map(), waveCache = new Map(), asked = new Set();
   let collapsed = new Set(ls.get(ROWS_KEY, []) || []), rows = [], H = 40, headEls = new Map();
-  const dur = () => ctx.dur() || 1;
-  const V = createView({ dur });
-  const v = () => V.get();
+  const dur=()=>ctx.dur()||1; // source duration for song/clip loop and waveform math
+  let cachedEdit=null,spans=[],activeSegment=null;
+  function ripple(){
+    const edit=ctx.rippleEdit?.()||null;
+    if(edit!==cachedEdit){cachedEdit=edit;let output=0;spans=edit?keptTimes(edit).map(([a,b])=>{const q={a,b,o0:output,o1:output+b-a};output=q.o1;return q}):[];waveCache.clear()}
+    return edit;
+  }
+  const displayDur=()=>ripple()?spans.at(-1).o1:dur();
+  const V=createView({dur:displayDur});
+  const v=()=>{const [a,b]=V.get();return activeSegment?[activeSegment.a+a-activeSegment.o0,activeSegment.a+b-activeSegment.o0]:[a,b]};
+  function toOutput(t){
+    if(activeSegment)return activeSegment.o0+t-activeSegment.a;
+    if(!ripple())return t;
+    for(const q of spans){if(t<q.a)return q.o0;if(t<q.b)return q.o0+t-q.a}
+    return spans.at(-1).o1;
+  }
+  function toSource(t){
+    if(activeSegment)return activeSegment.a+t-activeSegment.o0;
+    if(!ripple())return t;
+    for(const q of spans)if(t<q.o1)return q.a+Math.max(0,t-q.o0);
+    return spans.at(-1).b;
+  }
+  function visibleSource(t){if(activeSegment)return t>=activeSegment.a&&t<activeSegment.b;return !ripple()||spans.some(q=>t>=q.a&&t<q.b)}
   const offView = V.onChange(() => draw());
   // widths read only on resize: reading clientWidth while drawing every frame forced a reflow of the whole page
   // (10 ms per frame with ~100 note cards, enough to make the live preview drop frames)
   let cw = 600, dpr = 1;
   const W = () => cw;
-  const tx = t => (t - v()[0]) / (v()[1] - v()[0]) * W();
-  const xt = x => v()[0] + Math.max(0, Math.min(1, x / W())) * (v()[1] - v()[0]);
-  const pps = () => W() / (v()[1] - v()[0]);
+  const outX=t=>(t-V.get()[0])/(V.get()[1]-V.get()[0])*W();
+  const outAt=x=>V.get()[0]+Math.max(0,Math.min(1,x/W()))*(V.get()[1]-V.get()[0]);
+  const tx=t=>outX(toOutput(t));
+  const xt=x=>toSource(outAt(x));
+  const pps=()=>W()/(V.get()[1]-V.get()[0]);
   const rowOf = id => rows.find(r => r.id === id) || null;
   const rowAt = y => rows.find(r => y >= r.y && y < r.y + r.h) || null;
   const colorOf = (sc, i) => { const k = sc.set || sc.name; let hsh = 0; for (const c of String(k)) hsh = (hsh * 31 + c.charCodeAt(0)) >>> 0; return SCENE_COLORS[(sc.set ? hsh : i) % SCENE_COLORS.length]; };
@@ -68,7 +91,7 @@ export function createTimeline(ctx) {
   function relayout(live = true) {   // live = false while being built: the caller's ctx (dur, time…) is not ready yet
     // an old clip without a lane gets one once (timestamp order); it is saved with it on the next real change
     if (clips) for (const c of clips.filter(q => !Number.isInteger(q.lane)).sort((p, q) => p.t - q.t)) c.lane = assignLane(clips, c, dur());
-    rows = buildRows({ live: !!ctx.live, strip, scenes, transcript: tr, layers, cues, clips, canClips: !!clips, collapsed });
+    rows = buildRows({ live: !!ctx.live, strip, scenes, transcript: tr, layers, cues, clips, canClips: !!clips, collapsed,videoCuts:!!ctx.videoCuts });
     H = Math.max(20, rows.reduce((s, r) => s + r.h, 0));
     heads.innerHTML = ''; headEls = new Map();
     for (const r of rows) {
@@ -119,6 +142,8 @@ export function createTimeline(ctx) {
     rg.clearRect(0, 0, w, RULER); rg.fillStyle = '#121318'; rg.fillRect(0, 0, w, RULER);
     // changed ranges: a band along the bottom
     rg.fillStyle = 'rgba(96,156,255,.45)'; for (const [x, y] of ctx.changed() || []) rg.fillRect(tx(x), RULER - 4, Math.max(2, tx(y) - tx(x)), 4);
+    // Cut marks reflect the original frame positions (red = omitted from output).
+    const edit=ctx.editModel?.();if(edit&&!ripple()){rg.fillStyle='rgba(230,75,90,.24)';for(const [x,y] of edit.removed)rg.fillRect(tx(x/edit.fps),0,Math.max(1,tx(y/edit.fps)-tx(x/edit.fps)),RULER);rg.fillStyle='#b6e9ff';for(const f of edit.splits)rg.fillRect(tx(f/edit.fps),0,1,RULER)}
     // the I/O range: a band with bright sides (brighter while it loops)
     const K = keys();
     if (K.length === 2) {
@@ -127,16 +152,17 @@ export function createTimeline(ctx) {
       rg.globalAlpha = lp ? 1 : 0.7; rg.fillStyle = '#ffd83d'; rg.fillRect(K[0].x - 1, 0, 2, RULER); rg.fillRect(K[1].x - 1, 0, 2, RULER); rg.globalAlpha = 1;
     }
     // ticks
-    const T = tickSpec(dur(), p, fps);
+    const T = tickSpec(displayDur(), p, fps);
     rg.fillStyle = '#4a4d58';
-    if (T.minor < T.major && T.minor * p >= 8) for (let i = Math.ceil(a / T.minor), n = 0; i * T.minor <= b && n < 4000; i++, n++) rg.fillRect(Math.round(tx(i * T.minor)), RULER - 5, 1, 5);
+    if (T.minor < T.major && T.minor * p >= 8) for (let i = Math.ceil(a / T.minor), n = 0; i * T.minor <= b && n < 4000; i++, n++) rg.fillRect(Math.round(outX(i * T.minor)), RULER - 5, 1, 5);
     rg.fillStyle = '#8c8f9c'; rg.font = '10px Segoe UI'; rg.textBaseline = 'top';
     for (let i = Math.ceil(a / T.major - 1e-9), n = 0; i * T.major <= b + 1e-9 && n < 1000; i++, n++) {
-      const t = i * T.major, x = Math.round(tx(t)); rg.fillRect(x, RULER - 10, 1, 10); rg.fillText(fmtTick(t, fps, T.frames), x + 3, 2);
+      const t = i * T.major, x = Math.round(outX(t)); rg.fillRect(x, RULER - 10, 1, 10); rg.fillText(fmtTick(t, fps, T.frames), x + 3, 2);
     }
     // render chunks: short marks at the bottom
-    const cs = ctx.chunkSec();
+    const cs = ripple()?null:ctx.chunkSec();
     if (cs && cs * p > 7) { rg.fillStyle = 'rgba(140,200,255,.55)'; for (let t = Math.ceil(a / cs) * cs; t <= b; t += cs) rg.fillRect(tx(t), RULER - 7, 1, 7); }
+    if(ripple()){rg.fillStyle='#8dd4f0';for(const q of spans.slice(1))rg.fillRect(outX(q.o0)-.5,0,1,RULER)}
     for (const k of K) diamond(rg, k.x, KY);
     if (hoverRow === 'ruler' && hoverX != null && !dragging) { rg.fillStyle = 'rgba(255,255,255,.35)'; rg.fillRect(hoverX, 0, 1, RULER); }
     // playhead flag
@@ -153,11 +179,19 @@ export function createTimeline(ctx) {
       g.fillStyle = i % 2 ? '#14151a' : '#17181e'; g.fillRect(0, r.y, w, r.h);
       const dim = r.kind === 'layer' && !on(r.id);
       const he = headEls.get(r.id); if (he && he.off !== dim) { he.off = dim; he.el.classList.toggle('off', dim); }
-      ({ pic: drawPic, mix: drawMix, scenes: drawScenes, notes: drawNotes, text: drawText, layer: drawLayer, cues: drawLayer, clips: drawClips })[r.kind]?.(r, a, b, now, dim);
-      if (r.id === 'music' && bands.length) drawBands(r);
+      const renderRow=()=>{const [ra,rb]=v();({ videoCuts:drawVideoCuts,pic:drawPic,mix:drawMix,scenes:drawScenes,notes:drawNotes,text:drawText,layer:drawLayer,cues:drawLayer,clips:drawClips })[r.kind]?.(r,ra,rb,now,dim);if(r.id==='music'&&bands.length)drawBands(r)};
+      if(ripple()){
+        // Every track uses the same kept source intervals and exact edit boundaries.
+        for(const q of spans){
+          const x0=outX(q.o0),x1=outX(q.o1);if(x1<=0||x0>=w)continue;
+          g.save();g.beginPath();g.rect(Math.max(0,x0),r.y,Math.min(w,x1)-Math.max(0,x0),r.h);g.clip();
+          activeSegment=q;try{renderRow()}finally{activeSegment=null;g.restore()}
+        }
+      }else renderRow();
       g.restore();
       g.fillStyle = '#0d0e12'; g.fillRect(0, r.y + r.h - 1, w, 1);
     });
+    if(ripple()){groups=noteGroups();g.fillStyle='rgba(141,212,240,.45)';for(const q of spans.slice(1))g.fillRect(outX(q.o0)-.5,0,1,H)}
     // the range's edges as faint lines through every row
     for (const k of keys()) { g.fillStyle = 'rgba(255,216,61,.35)'; g.fillRect(k.x - 0.5, 0, 1, H); }
     // the snap guide of a clip drag
@@ -183,6 +217,15 @@ export function createTimeline(ctx) {
     for (const n of ctx.notes()) { g.fillStyle = STATUS_COLOR[n.status] || '#e6c14d'; g.globalAlpha = n.id === sel ? 0.9 : 0.35; g.fillRect(tx(n.t) - 0.5, y, n.id === sel ? 2 : 1, hh); }
     g.globalAlpha = 1;
     if (hoverX != null && !dragging && hoverRow !== 'ruler') { g.fillStyle = 'rgba(255,255,255,.35)'; g.fillRect(hoverX, y, 1, hh); }
+  }
+  function drawVideoCuts(r){
+    const edit=ctx.editModel?.(),list=ctx.videoCuts?.()||[],y=r.y,h=r.h;
+    g.fillStyle='#202e39';g.fillRect(0,y,W(),h);
+    if(!edit||!list.length){g.fillStyle='#d2e9f3';g.font='12px Segoe UI';g.fillText('Click to edit video',8,y+h/2+4);return}
+    for(const s of list){if(ripple()&&s.removed)continue;const a=tx(s.a/edit.fps),b=tx(s.b===edit.frames?edit.duration:s.b/edit.fps),w=Math.max(1,b-a-2);g.fillStyle=s.removed?'#7b343e':'#38677b';g.fillRect(a+1,y+3,w,h-6);
+      if(s.a===ctx.cutSelected?.()){g.strokeStyle='#adf1ff';g.lineWidth=2;g.strokeRect(a+1,y+3,w,h-6)}
+      if(w>55){g.save();g.beginPath();g.rect(a+3,y+3,w-4,h-6);g.clip();g.fillStyle='#fff';g.font='600 11px Segoe UI';g.textBaseline='middle';g.fillText((s.removed?'Removed · ':'')+((s.b-s.a)/edit.fps).toFixed(2)+'s',Math.max(3,a+8),y+h/2);g.restore();}
+    }
   }
   function drawPic(r, a, b) {
     const w = W();
@@ -213,7 +256,7 @@ export function createTimeline(ctx) {
   let groups = [];
   function noteGroups() {
     const out = [];
-    for (const n of ctx.notes().slice().sort((p, q) => p.t - q.t)) {
+    for (const n of ctx.notes().filter(n=>visibleSource(n.t)).slice().sort((p, q) => p.t - q.t)) {
       const x = tx(n.t); if (x < -10 || x > W() + 10) continue;
       const last = out[out.length - 1];
       if (last && x - last.x0 < 14) { last.notes.push(n); last.x = (last.x0 + x) / 2; } else out.push({ x0: x, x, notes: [n] });
@@ -258,7 +301,7 @@ export function createTimeline(ctx) {
     if (r.cues && cues) {
       g.fillStyle = '#f08a3c'; g.font = '9.5px Segoe UI'; g.textBaseline = 'middle';
       const named = pps() > 35 && hh >= 18; let lastX = -99;
-      for (const c of cues) { const x = tx(c.t); if (x < -2 || x > w + 2) continue; g.fillRect(x, y0 + 2, 1.5, hh - 4); if (named && x - lastX > 48) { g.fillText(c.name, x + 3, y0 + hh / 2); lastX = x; } }
+      for (const c of cues) { if(!visibleSource(c.t))continue; const x = tx(c.t); if (x < -2 || x > w + 2) continue; g.fillRect(x, y0 + 2, 1.5, hh - 4); if (named && x - lastX > 48) { g.fillText(c.name, x + 3, y0 + hh / 2); lastX = x; } }
     }
     g.globalAlpha = 1;
   }
@@ -292,12 +335,12 @@ export function createTimeline(ctx) {
     const w = W(), [a, b] = v(), P = peaks.get(id);
     if (P) {
       const key = `${a}|${b}|${w}|${r.h}|${dpr}`;
-      let c = waveCache.get(id);
+      const cacheId=id+(activeSegment?'@'+activeSegment.a:'');let c=waveCache.get(cacheId);
       if (!c || c.key !== key) {
         const oc = c?.cv || document.createElement('canvas'); oc.width = Math.max(1, Math.round(w * dpr)); oc.height = Math.max(1, Math.round((r.h - 2) * dpr));
         const og = oc.getContext('2d'); og.clearRect(0, 0, oc.width, oc.height);
         paintPeaks(og, P, x => a + x / oc.width * (b - a), 0, oc.width, oc.height / 2, oc.height / 2 - dpr, color, 1);
-        c = { key, cv: oc }; waveCache.set(id, c);
+        c = { key, cv: oc }; waveCache.set(cacheId, c);
       }
       g.drawImage(c.cv, 0, r.y + 1, w, r.h - 2);
     } else if (img) g.drawImage(img, a / dur() * img.width, 0, (b - a) / dur() * img.width, img.height, 0, r.y + 1, w, r.h - 2);
@@ -333,7 +376,7 @@ export function createTimeline(ctx) {
   function clipAt(x, y, r) {
     if (!clips || !r || r.kind !== 'clips') return null;
     const lh = r.h / r.lanes, lane = Math.floor((y - r.y) / lh);
-    return clips.slice().reverse().find(c => kindOf(c) === r.clipKind && laneOf(c, r) === lane && x >= tx(c.t) - 3 && x <= tx(c.t + clipLen(c, dur())) + 3) || null;
+    return clips.slice().reverse().find(c => kindOf(c) === r.clipKind && laneOf(c, r) === lane && tx(c.t + clipLen(c,dur()))-tx(c.t)>0.5 && x >= tx(c.t) - 3 && x <= tx(c.t + clipLen(c, dur())) + 3) || null;
   }
   // which part of a clip is under the pointer: fin / fout squares, trimL / trimR edges, body
   function clipHit(x, y, r) {
@@ -400,12 +443,12 @@ export function createTimeline(ctx) {
   // overview: the whole film, the view's window and the playhead
   let ovLast = '';
   function drawOverview() {
-    const d = dur(), [a, b] = v(), label = V.label(), p = ctx.time() / d * 100;
+    const d=displayDur(),[a,b]=V.get(),label=V.label(),p=toOutput(ctx.time())/d*100;
     const s = `${a}|${b}|${label}|${p.toFixed(2)}`; if (s === ovLast) return; ovLast = s;
     ovWin.style.left = (a / d * 100) + '%'; ovWin.style.width = ((b - a) / d * 100) + '%';
     ovHead.style.left = `calc(${Math.max(0, Math.min(100, p))}% - 1px)`;
     if (ovLab.textContent !== label) ovLab.textContent = label;
-    const sp = b - a, ct = V.isZoomed() ? 'zoom · ' + (sp < 60 ? sp.toFixed(1) + ' s' : mmss(sp)) : 'whole film';
+    const sp = b - a, ct = ripple()&&!V.isZoomed()?'edited film':V.isZoomed() ? 'zoom · ' + (sp < 60 ? sp.toFixed(1) + ' s' : mmss(sp)) : 'whole film';
     if (cornerTxt.textContent !== ct) cornerTxt.textContent = ct;
   }
 
@@ -473,6 +516,7 @@ export function createTimeline(ctx) {
     capture(cv, e);
     const x = xOf(e), y = yOf(e), t = xt(x), r = rowAt(y);
     if (!r) return scrub(t);
+    if(r.kind==='videoCuts'){ctx.pause?.();ctx.selectCut?.(t);draw();return;}
     if (r.kind === 'notes') {
       const gr = groupAt(x, r);
       if (gr) {   // a note marker; a group steps to its next note on every click
@@ -640,7 +684,7 @@ export function createTimeline(ctx) {
   // ---- wheel: Ctrl = zoom at the pointer; Shift / sideways = pan; plain = zoom on the ruler, native scroll on the rows
   function onWheel(e, zoomPlain, x) {
     const [a, b] = v(), span = b - a, sideways = Math.abs(e.deltaX) > Math.abs(e.deltaY);
-    if (e.ctrlKey || (zoomPlain && !e.shiftKey && !sideways)) { e.preventDefault(); if (e.deltaY) V.zoomBy(e.deltaY > 0 ? 1.25 : 0.8, xt(x)); return; }
+    if (e.ctrlKey || (zoomPlain && !e.shiftKey && !sideways)) { e.preventDefault(); if (e.deltaY) V.zoomBy(e.deltaY > 0 ? 1.25 : 0.8, outAt(x)); return; }
     if (e.shiftKey || sideways) { e.preventDefault(); V.panBy((sideways ? e.deltaX : e.deltaY || e.deltaX) / W() * span); }   // also keeps a sideways swipe from turning into Back/Forward
   }
   cv.addEventListener('wheel', e => onWheel(e, false, xOf(e)), { passive: false });
@@ -648,17 +692,17 @@ export function createTimeline(ctx) {
 
   // ---- overview: drag the window = pan, drag an edge = zoom, press outside = centre there
   let ovDrag = null;
-  const ovT = e => { const r = ovTrack.getBoundingClientRect(); return Math.max(0, Math.min(1, (e.clientX - r.left) / Math.max(1, r.width))) * dur(); };
+  const ovT = e => { const r = ovTrack.getBoundingClientRect(); return Math.max(0, Math.min(1, (e.clientX - r.left) / Math.max(1, r.width))) * displayDur(); };
   ovTrack.addEventListener('pointerdown', e => {
     capture(ovTrack, e);
-    const t = ovT(e), [a, b] = v(), r = ovTrack.getBoundingClientRect(), edgeT = 6 / Math.max(1, r.width) * dur();
+    const t = ovT(e), [a, b] = v(), r = ovTrack.getBoundingClientRect(), edgeT = 6 / Math.max(1, r.width) * displayDur();
     if (Math.abs(t - a) < edgeT) ovDrag = { edge: 'a' };
     else if (Math.abs(t - b) < edgeT) ovDrag = { edge: 'b' };
     else { if (t < a || t > b) V.panBy(t - (a + b) / 2); ovDrag = { last: t }; }
     e.preventDefault();
   });
   ovTrack.addEventListener('pointermove', e => {
-    const t = ovT(e), [a, b] = v(), r = ovTrack.getBoundingClientRect(), edgeT = 6 / Math.max(1, r.width) * dur();
+    const t = ovT(e), [a, b] = v(), r = ovTrack.getBoundingClientRect(), edgeT = 6 / Math.max(1, r.width) * displayDur();
     if (!ovDrag) { ovTrack.style.cursor = Math.abs(t - a) < edgeT || Math.abs(t - b) < edgeT ? 'ew-resize' : t >= a && t <= b ? 'grab' : 'pointer'; return; }
     if (ovDrag.edge === 'a') V.zoomToRange(Math.min(t, b - 2), b, 0);
     else if (ovDrag.edge === 'b') V.zoomToRange(a, Math.max(t, a + 2), 0);
@@ -676,7 +720,7 @@ export function createTimeline(ctx) {
   relayout(false);   // the ResizeObserver sizes and draws once the element is in the page
   return {
     el, draw, view: V,
-    follow(t) { V.follow(t, true); },
+    follow(t) { V.follow(toOutput(t), true); },
     setStrip(meta) { strip = meta; relayout(); const img = new Image(); img.onload = () => { stripImg = img; draw(); }; img.src = meta.url; },
     setWave(url) { const img = new Image(); img.onload = () => { waveImg = img; draw(); }; img.src = url; },
     setTranscript(t) { tr = t && t.ok ? t : null; relayout(); },
@@ -699,7 +743,7 @@ export function createTimeline(ctx) {
     // P4: music-level bands (mixer.musicBands()) + ops { select(shot|null), set(shot, {t0, t1}) }
     setBands(list, ops) { bands = Array.isArray(list) ? list : []; if (ops) bandOps = ops; draw(); },
     bandSelected: () => bands.find(e => e.sel) || null,
-    setPeaks(id, P) { if (P && P.data) peaks.set(id, P); else peaks.delete(id); waveCache.delete(id); draw(); },
+    setPeaks(id, P) { if (P && P.data) peaks.set(id, P); else peaks.delete(id); waveCache.clear(); draw(); },
     setRowsChanged() { relayout(); },
     rows: () => rows.map(r => ({ id: r.id, label: r.label, h: r.h, y: r.y, collapsed: r.collapsed })),
     destroy() { ro.disconnect(); offView(); tip.remove(); },

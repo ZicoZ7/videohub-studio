@@ -36,3 +36,7 @@ Pick a native action and use `position` and `facing` to place the actor in the s
   {actor:'Business_Male_02',action:'listen',expression:'calm',position:[.72,0,1.18],facing:-.52,rootMotion:false}
 ]}
 ```
+
+## Optional anatomical inserts
+
+Use [Anatomy Assets](ANATOMY_ASSETS.md) only when the scene needs authentic body structures: the static Open Anatomy male/female models and Écorché model support named selection and color overlays; do not replace a character or animated workout rig. Preserve license and credit requirements.

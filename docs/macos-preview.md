@@ -1,4 +1,4 @@
-# VideoHub Studio 0.1.13 macOS preview
+# VideoHub Studio 0.1.14 macOS preview
 
 Use the **arm64** DMG on Apple silicon or the **x64** DMG on Intel. This is an experimental build for macOS 15. Compare the DMG against the matching SHA-256 file before installing. The app has an ad-hoc integrity seal only. It is **not publisher-signed or notarized**. macOS may warn or block it. Keep Gatekeeper enabled; if this preview will not open, use a supported build or see the [source setup guide](../Videohub-main/docs/PLATFORMS.md).
 

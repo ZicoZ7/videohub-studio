@@ -1,12 +1,12 @@
 import fs from 'node:fs';
 import path from 'node:path';
-import { captionCues } from '../ui/review/captions.js';
+import { captionCues,sourceTranscriptForCuts } from '../ui/review/captions.js';
 import { transcript } from './transcript.js';
-export function exportCaptionCues(project, duration) {
+export function exportCaptionCues(project, duration, edit=null) {
   const t = transcript(project);
   if (!t.ok) return [];
   const max = Number(duration) > 0 ? Number(duration) : Infinity;
-  return captionCues(t.words, t.phrases)
+  return (edit?sourceTranscriptForCuts(edit,t.words,t.phrases).cues:captionCues(t.words,t.phrases))
     .map(([a,b,w]) => [Math.max(0,a),Math.min(max,b),w])
     .filter(([a,b,w]) => Number.isFinite(a) && Number.isFinite(b) && b-a >= .01 && !!w);
 }

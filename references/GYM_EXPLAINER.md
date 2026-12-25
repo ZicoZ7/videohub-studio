@@ -19,3 +19,7 @@ Track a leader to the actual bar, grip, joint or hardware point in scene space. 
 The bundled character inputs are described in the [asset provenance](../templates/styles/gym-explainer/webgl/ASSET-PROVENANCE.md). Keep those licenses and attribution intact. The figures, wardrobes, equipment and previews use local files; no Blender installation or network asset download is required. Reference clips, reference voice/music and private proof sheets are not part of this release.
 
 Check the exact gallery or VideoHub live preview before rendering. Spot-check the start, the final timestamp, a contact pose mid-rep, and the fade and settled state of the main comparison graphics. A playable study is not proof of a reference match.
+
+## 3D Pro and 3D Basic
+Keep the existing articulated Basic exercise demos. The optional/default 3D Pro library contains both male and female anatomical rigs, with dedicated exercise studies, actual named muscle meshes, gray-neutral bodies and a red-range activation palette. Highlight only the relevant muscle geometry, not floating circles. Selective highlights, equipment, motion, and camera should serve the actual exercise. Do not present a demonstration as measured activation or diagnosis.
+Read [3D Pro library and license](../templates/styles/gym-explainer/pro/README.md) for setup, animation, credits and upstream pin. Use optional [Anatomy Assets](ANATOMY_ASSETS.md) for static anatomy inserts when helpful.

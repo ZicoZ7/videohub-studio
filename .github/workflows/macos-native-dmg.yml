@@ -1,7 +1,7 @@
-name: macOS 0.1.13 preview build and install tests
+name: macOS 0.1.14 preview build and install tests
 on:
   push:
-    branches: [release/v0.1.13]
+    branches: [release/v0.1.14]
 permissions:
   contents: read
 jobs:
@@ -11,7 +11,7 @@ jobs:
       matrix:
         os: [macos-15, macos-15-intel]
     runs-on: ${{ matrix.os }}
-    timeout-minutes: 20
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
@@ -105,7 +105,7 @@ jobs:
           wc -c *.dmg
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: videohub-0.1.13-macos-preview-${{ runner.arch }}
+          name: videohub-0.1.14-macos-preview-${{ runner.arch }}
           path: |
             ${{ env.VIDEOHUB_NATIVE_STAGE }}/out/*.dmg
             ${{ env.VIDEOHUB_NATIVE_STAGE }}/out/SHA256SUMS-*.txt

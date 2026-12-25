@@ -1,7 +1,7 @@
 name: Ubuntu native installer QA
 on:
   push:
-    branches: [release/v0.1.13]
+    branches: [release/v0.1.14]
   workflow_dispatch:
     inputs:
       version:
@@ -38,7 +38,7 @@ jobs:
           package-manager-cache: false
       - name: Build the Ubuntu DEB without publishing
         env:
-          VERSION: ${{ inputs.version || (github.ref_name == 'release/v0.1.13' && '0.1.13') || '' }}
+          VERSION: ${{ inputs.version || (github.ref_name == 'release/v0.1.14' && '0.1.14') || '' }}
         run: bash Videohub-main/desktop/linux/build-deb.sh "${VERSION:---qa}" "$RUNNER_TEMP/videohub-ubuntu"
       - name: Install on the runner from the normal apt entry point
         run: |
@@ -50,9 +50,10 @@ jobs:
           test "${#packages[@]}" -eq 1
           name="${packages[0]}"
           sha256sum -c "$name.sha256"
+          printf 'VIDEOHUB_SMOKE_VERSION=%s\n' "$(dpkg-deb --field "$name" Version)" >> "$GITHUB_ENV"
           pkg="$(dpkg-deb --field "$name" Package)"; [[ "$pkg" = videohub-studio || "$pkg" = videohub-studio-qa ]]
-          sudo apt-get update
-          sudo apt-get install -y "./$name" espeak-ng xvfb
+          sudo apt-get -o Acquire::Retries=4 -o APT::Update::Error-Mode=any update
+          sudo apt-get -o Acquire::Retries=4 install -y "./$name" espeak-ng xvfb
           test "$(dpkg-query -W -f='${db:Status-Status}' $pkg)" = installed
           desktop="$(dpkg -L "$pkg" | grep -E '^/usr/share/applications/[^/]+\.desktop$')"
           test -f "$desktop"
@@ -65,7 +66,7 @@ jobs:
           env -u WHISPER_CLI -u VIDEOHUB_BROWSER xvfb-run -a node Videohub-main/scripts/smoke-linux-installed-media.mjs "$(command -v videohub-studio-qa || command -v videohub-studio)" "$RUNNER_TEMP/videohub-speech.wav"
 
       - name: Preserve the exact tested release package and checksum
-        if: inputs.version != '' || github.ref_name == 'release/v0.1.13'
+        if: inputs.version != '' || github.ref_name == 'release/v0.1.14'
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
           name: ubuntu-tested-candidate
@@ -73,4 +74,4 @@ jobs:
             ${{ runner.temp }}/videohub-ubuntu/*.deb
             ${{ runner.temp }}/videohub-ubuntu/*.sha256
           if-no-files-found: error
-          retention-days: 2
+          retention-days: 7

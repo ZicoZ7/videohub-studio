@@ -1,7 +1,10 @@
-import {fileCues, greenwichCues, peopleCues, voxFiles, voxGreenwich, voxPeople} from './timing.mjs';
+import {collageCues, cyanotypeCues, funicularCues, voxCollage, voxCyanotype, voxFunicular, fileCues, greenwichCues, peopleCues, voxFiles, voxGreenwich, voxPeople} from './timing.mjs';
 
 export function voxMix(study = 'files') {
   const [settings, cues] = {
+    collage: [voxCollage, collageCues],
+    cyanotype: [voxCyanotype, cyanotypeCues],
+    funicular: [voxFunicular, funicularCues],
     files: [voxFiles, fileCues],
     greenwich: [voxGreenwich, greenwichCues],
     people: [voxPeople, peopleCues],

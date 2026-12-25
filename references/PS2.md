@@ -63,3 +63,7 @@ When asked to rebuild a source clip, matching timing alone does not count as mat
 - Low detail is for the whole shot, not a pass for unfinished foreground props. Give featured vehicles readable fenders and wheel wells, inset glass, meaningful panel breaks and contact shadows. Match the period silhouette and filtered painted surfaces to the reference and surrounding set.
 - Decide exactly what supports each handheld item before animating: fingers on the handle, palm under a bowl, or a visible resting surface. Keyframe the hand and object together at pickup, hold and release. Reject a gap or penetration from either the audience view or a profile check; an anchor near the wrist is not contact.
 - Inspect the full expression range at the shot's actual crop. Hair must not read as eyewear or occlude both eyes unless the reference calls for it. When eyewear is needed, fit it at the bridge and temples and keep it attached to the head through turns. Review in motion and compare matched source frames before delivery.
+
+## Optional anatomical inserts
+
+Use [Anatomy Assets](ANATOMY_ASSETS.md) only when the scene needs authentic body structures: the static Open Anatomy male/female models and Écorché model support named selection and color overlays; do not replace a character or animated workout rig. Preserve license and credit requirements.

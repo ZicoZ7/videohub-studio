@@ -80,7 +80,7 @@ export function createGreenwichScene(canvas, settings) {
     ctx.shadowBlur = 10 * elevation;
     ctx.shadowOffsetX = 3 * elevation;
     ctx.shadowOffsetY = 6 * elevation;
-    rect(x, y, w, h, color);
+    ctx.beginPath();ctx.moveTo(x,y+1);ctx.lineTo(x+w*.45,y-1);ctx.lineTo(x+w,y+.6);ctx.lineTo(x+w-1,y+h-.8);ctx.lineTo(x+w*.63,y+h+2);ctx.lineTo(x,y+h);ctx.closePath();ctx.fillStyle=color;ctx.fill();
     ctx.restore();
     ctx.save(); ctx.globalAlpha *= .57;
     rect(x, y, w, h, fiber);
@@ -176,11 +176,12 @@ export function createGreenwichScene(canvas, settings) {
     const p = (x, y) => [W * .52 + (x - lon) * z, H * .49 + (lat - y) * z * 1.12];
     rect(-ox / scale, -oy / scale, settings.width / scale, settings.height / scale, water);
     const shading = ctx.createRadialGradient(218, 428, 80, 320, 580, 665);
-    shading.addColorStop(0, '#ede9df');
-    shading.addColorStop(.63, '#e8e3d8');
-    shading.addColorStop(1, '#ccc5b5');
+    shading.addColorStop(0, '#9eafb0');
+    shading.addColorStop(.63, '#7c949c');
+    shading.addColorStop(1, '#456071');
     rect(0, 0, W, H, shading);
-    for (let x = 12; x < W; x += 12) line(x, 0, x, H, '#635a471c');
+    for (let x = 12; x < W; x += 12) line(x, 0, x, H, '#e0e5d527');
+    ctx.save();ctx.translate(52,922);ctx.rotate(-.12);paper(-61,-39,193,106,'#c8b48d',.8);for(let y=-20;y<50;y+=9)line(-48,y,105,y,'#705f5069');ctx.restore();
     for (let y = -12; y < H; y += z > 21 ? 9 : 12) {
       ctx.beginPath();
       for (let x = 0; x <= W; x += 7) {
@@ -339,7 +340,7 @@ export function createGreenwichScene(canvas, settings) {
     if (pop) {
       ctx.save(); ctx.globalAlpha = pop;
       const x = p(...london)[0];
-      const y = 676 + 16 * (1 - pop);
+      const y = 573 + 16 * (1 - pop);
       line(x - 49, y + 34, x, y + 34, ink, 1.4);
       paper(x - 126, y, 78, 68);
       text('0°', x - 87, y + 36, 47, {color: rust, family: 'bold', align: 'center'});
@@ -371,16 +372,16 @@ export function createGreenwichScene(canvas, settings) {
     map(-36 + ease(t, 0, 4) * 4, 37.5, 6.45);
     const a = rise(t, 0, .36);
     ctx.save(); ctx.translate(0, 24 * (1 - a));
-    paper(63, 413, 472, 327, '#eee4cc');
-    text('CHARTS IN USE', 87, 446, 17, {family: 'mono'});
-    line(86, 473, 511, 473, '#7d725c');
-    for (let i = 0; i < 3; i++) ship(154 + i * 145, 565, t - .77 - i * .41, i < 2);
+    paper(63, 357, 472, 299, '#eee4cc');
+    text('CHARTS IN USE', 87, 390, 17, {family: 'mono'});
+    line(86, 417, 511, 417, '#7d725c');
+    for (let i = 0; i < 3; i++) ship(154 + i * 145, 509, t - .77 - i * .41, i < 2);
     const show = rise(t, 2.90, 3.25);
     ctx.globalAlpha *= show;
-    line(97, 647, 359, 647, rust, 1.7);
-    line(97, 638, 97, 647, rust, 1.7); line(359, 638, 359, 647, rust, 1.7);
-    strip('GREENWICH CHARTS', 139, 654);
-    text('Share shown approximately', 87, 711, 15, {family: 'italic', color: draft});
+    line(97, 583, 359, 583, rust, 1.7);
+    line(97, 575, 97, 583, rust, 1.7); line(359, 575, 359, 583, rust, 1.7);
+    strip('GREENWICH CHARTS', 139, 589);
+    text('Share shown approximately', 87, 638, 15, {family: 'italic', color: draft});
     ctx.restore();
     headline('AT SEA', ['Nearly two-thirds of ships', 'already used Greenwich charts.'], t, 31);
   }
@@ -417,7 +418,7 @@ export function createGreenwichScene(canvas, settings) {
     const appear = rise(t, 2.32, 2.85);
     if (appear) {
       ctx.save(); ctx.globalAlpha = appear;
-      ctx.translate(83, 674 + (1 - appear) * 32); ctx.rotate(-.035);
+      ctx.translate(83, 508 + (1 - appear) * 18); ctx.rotate(-.035);
       paper(0, 0, 424, 127, '#f8edd5', 1.4);
       strip('1884 CONFERENCE DECISION', 13, -11, {max: 270});
       text('Greenwich adopted as the', 24, 48, 26);
@@ -432,15 +433,15 @@ export function createGreenwichScene(canvas, settings) {
     const p = map(mix(-3.8, 2, u), mix(52.6, 44, u), mix(36, 17, u), {coverage: 1});
     const [x] = p(...london);
     meridian(x, 1.5, {start: 287, end: 916});
-    arrows(x, 657, t - 2.08);
+    arrows(x, 469, t - 2.08);
     point(p(...lisbon), 'LISBON · 9° W', t - .77, {left: false, color: moss});
     point(p(...berlin), 'BERLIN · 13° E', t - 1.42, {left: true});
     const note = rise(t, 3.07, 3.62);
     if (note) {
       ctx.save(); ctx.globalAlpha = note;
-      paper(123, 740 + 18 * (1 - note), 354, 120);
-      text('One shared longitude', 300, 770 + 18 * (1 - note), 22, {align: 'center'});
-      dateTiles('ZERO', 300, 822, t - 3.16);
+      paper(123, 545 + 14 * (1 - note), 354, 106);
+      text('One shared longitude', 300, 571 + 14 * (1 - note), 22, {align: 'center'});
+      dateTiles('ZERO', 300, 620, t - 3.16);
       ctx.restore();
     }
     headline('READING LONGITUDE', ['Measure west or east', 'from the same reference line.'], t, 32);

@@ -43,6 +43,8 @@ Optional; Claude writes it with `hub_project({set:{…}})`. Keys:
 ```json
 {
   "title": "My film",
+  "titleIdeas": ["How I Animated a Library Scene in Code", "From a Script to a PS2-Style Short", "How This Library Scene Came to Life"],
+  "postIdeas": ["Making animation with AI does not have to mean generating one clip at a time. Build the story in code and change the exact shot that needs work. Reply for the workflow.", "The advantage of a reusable animation style guide? You can focus on the story instead of redesigning the cast for every video. Reply for the workflow."],
   "status": "in-progress",
   "render": { "script": "render.js", "workers": 2, "env": { "DUR": "42.5" }, "mux": ["-y", "-i", "{video}", "-i", "audio/mix.wav", "-map", "0:v", "-map", "1:a", "-c:v", "copy", "-c:a", "aac", "-b:a", "192k", "-shortest", "{out}"] },
   "live": { "page": "index.html", "audio": "audio/mix.wav", "dur": 42.5, "fps": 60 },
@@ -53,6 +55,10 @@ Optional; Claude writes it with `hub_project({set:{…}})`. Keys:
 `status` is one of `in-progress`, `review`, `revision`, `approved`, `published`, `archived`, `done` (without one,
 VideoHub guesses: no final → in-progress; a final older than a week → done; else review). Only an explicit
 `approved` / `published` / `archived` / `done` lets the Disk page offer the film's current chunks for cleanup.
+
+`titleIdeas` contains exactly three distinct publishable titles (up to 100 characters each). Use `hub_project({set:{titleIdeas:[...]}})` to save them without renaming the project. Film details and Review → YouTube titles show the same three options, each with its own Copy button. Projects without saved ideas show draft suggestions grounded in their current title and available captions, without padding to three with generic variants. New productions must save three authored YouTube titles. Title ideas do not affect Hook Text, captions or video output.
+
+postIdeas contains exactly two distinct X/Twitter drafts (up to 280 characters, multiline preserved). Save via hub_project({set:{postIdeas:[...]}}). Start from two different angles of the saved YouTube titleIdeas and the actual script/payoff. Write a standalone human X post about the idea, not a description of the footage, camera, shots, style or animation (unless the title is specifically about the animation workflow). Use a compelling native hook, real insight or question, natural wording and a relevant brief CTA only when useful. No URLs or fabricated claims. Both Film Details and Review / YouTube titles show both posts with individual Copy buttons. Missing posts display honestly as not yet saved. The metadata never changes video output or publishes anything.
 
 ## 2. Live preview contract
 
@@ -227,3 +233,8 @@ canvases.
 Never touched: anything outside the film folder, symbolic links and junctions (a folder holding one goes file by
 file), scan roots, skills folders, studio engines (`make.mjs` + `scenes/` + `engine/`), a film whose render is
 running or queued. A film without a finished video keeps its render folder.
+
+## Non-destructive timeline cuts (Cut / Split)
+The live Review editor has a Video track and a Cut / Split panel. Place the playhead at a source frame, split, select a segment and delete it, or delete the existing I/O range. The source remains intact. Undo, Redo, Restore selected and Restore full video are available. Ripple delete is the default: all Video, Film audio, Voice, Music, Effects, added sound, scene, text and note lanes use one compressed edited timeline, and the transport, ruler, header, playhead and range controls display edited time. All tracks close up at the identical cut boundary. The source coordinates remain stored internally so existing source notes and sound/scene edits are reversible. Show original timeline switches to the uncut source coordinates and marks removed spans in red for restoration. Playback skips omitted intervals with audio synchronized at the boundary. Caption phrases are rebuilt from the surviving timed words inside each kept interval so removed words cannot leak into adjacent captions.
+
+Saved cut decisions live in the project's .videohub/timeline-edit.json, not in the source movie or the scene transition cuts in tweaks.json. Frame boundaries are half-open [start,end). A full or quick preview render snapshots the saved cut decisions, makes normal source-time picture/sound/hook/captions, and removes the identical frame-aligned spans from picture and mixed audio before output playback speed. The final version records its timeline edit and uses the remapped scene/caption times on review. Existing renders and source audio are retained. A full or quick preview render is required when timeline length changes; partial/command renders are blocked rather than silently ignoring edits.

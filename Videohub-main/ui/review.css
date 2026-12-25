@@ -413,6 +413,8 @@
 .rv2-top .rv2-ed { background: var(--s2); border-color: var(--line2); }
 .rv2-top .rv2-ed:hover { background: var(--s3); border-color: var(--line3); }
 .rv2-top .rv2-ed-last { margin-right: 8px; }
+.rv2-title-tools { margin: 0 0 6px; }
+.rv2-title-ideas .fd-title-ideas { margin: 0; }
 .rv2-render { padding: 6px 14px; }
 
 /* tool rail: icon + name; the names hide when the rail is too short for them */
@@ -481,3 +483,25 @@
 .rv2-draft-actions > span:first-child { flex:1 1 86px; }
 .rv2-composer .rrow,.rv2-composer .rbox .row { flex-wrap:wrap; }
 .rv2-composer .rrow .fin { flex:0 1 88px; min-width:0; }
+
+/* Non-destructive video cuts: the existing source timeline stays frame-accurate. */
+.vh-cut-editor{display:grid;gap:12px;padding:12px;min-width:0}
+.vh-cut-title,.vh-cut-controls{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.vh-cut-title{justify-content:space-between}
+.vh-cut-summary{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.vh-cut-summary>div{padding:8px;border:1px solid var(--line,#555);border-radius:8px;display:grid;gap:4px;min-width:0}
+.vh-cut-summary span{font-size:11px;opacity:.8}
+.vh-cut-summary strong{font-size:15px;font-variant-numeric:tabular-nums}
+.vh-cut-section{display:grid;gap:6px;font-weight:600}
+.vh-cut-strip{display:flex;gap:2px;height:32px;padding:2px;border-radius:6px;overflow:hidden;background:#1b2430}
+.vh-cut-segment{min-width:5px;padding:0!important;border-radius:4px!important;background:#3e7185!important;border:1px solid transparent!important;color:#fff!important;overflow:hidden}
+.vh-cut-segment.removed{background:#8c3b45!important}
+.vh-cut-segment.selected{border-color:#fff!important;box-shadow:inset 0 0 0 1px #fff}
+.vh-cut-output .vh-cut-segment{background:#397b66!important}
+.vh-cut-list{display:grid;gap:4px;max-height:225px;overflow:auto}
+.vh-cut-row{display:flex;align-items:center;justify-content:space-between;gap:6px;text-align:left;border-radius:7px;font-variant-numeric:tabular-nums}
+.vh-cut-row.selected{outline:2px solid #73c7ef;outline-offset:-2px}
+.vh-cut-row.removed{color:#ef8991}
+.vh-cut-row small{font-size:11px;white-space:nowrap}
+.vh-cut-danger:not(:disabled){color:#ff9aa3;border-color:#9c4650}
+.vh-cut-pos{font-size:12px;opacity:.8}

@@ -1,7 +1,7 @@
 name: Windows exact installer smoke
 on:
   push:
-    branches: [release/v0.1.13]
+    branches: [release/v0.1.14]
   workflow_dispatch:
 
 permissions:
@@ -37,7 +37,7 @@ jobs:
         with:
           name: windows-tested-candidate
           path: |
-            ${{ runner.temp }}/videohub-windows/out/VideoHub-Studio-Setup-0.1.13.exe
-            ${{ runner.temp }}/videohub-windows/out/VideoHub-Studio-Setup-0.1.13.exe.sha256
+            ${{ runner.temp }}/videohub-windows/out/VideoHub-Studio-Setup-0.1.14.exe
+            ${{ runner.temp }}/videohub-windows/out/VideoHub-Studio-Setup-0.1.14.exe.sha256
           if-no-files-found: error
-          retention-days: 3
+          retention-days: 7

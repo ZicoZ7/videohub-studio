@@ -11,6 +11,7 @@ import { planPage } from './plan.js';
 import { nowPage } from './now.js';
 import { filesPage } from './files.js';
 import { openFinishDialog, openFinishAll } from './finish.js';
+import { titleIdeasPanel, xPostsPanel } from './title-ideas.js';
 import { skillsPage } from './skills.js';
 import { agentSetupPanel } from './agent-setup.js';
 import { appUpdatePanel } from './app-update.js';
@@ -396,7 +397,9 @@ async function projectPage(page, id) {
   const main = h('div', { class: 'fd-main' }), side = h('aside', { class: 'fd-side' });
   page.append(h('div', { class: 'fd-grid' }, main, side));
 
-  // ---- main column: versions, tidy up, notes, render history
+  // ---- main column: publishing titles, versions, tidy up, notes, render history
+  if (p.titleIdeas?.titles?.length) main.append(titleIdeasPanel(p.titleIdeas, { h, toast }));
+  if (!p.group) main.append(xPostsPanel(p.postIdeas, { h, toast }));
   main.append(h('h2', {}, `Versions · ${p.outputs.length}`));
   if (!p.outputs.length) main.append(h('div', { class: 'empty' }, 'No videos in this film yet. The live preview plays it from its code.'));
   else main.append(h('div', { class: 'panel fd-table fd-versions', tabindex: '0', role: 'region', 'aria-label': 'Film versions' }, h('table', { class: 't' },

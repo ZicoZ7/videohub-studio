@@ -126,3 +126,7 @@ dialog for the user. Do not delete them yourself.
 **Throwaway files go in `qa/` or `tmp/` inside the film**, never at its root: test stills, QA frames, contact sheets,
 experiments. Finish film removes those folders (and loose pictures the code never names), so tidying finds them;
 anything the film's code reads stays.
+
+## Reusable assets and editorial metadata
+
+Read the corresponding style guides for optional arc LockIn UI/mascot overlays, Gym 3D Pro and Anatomy Assets. Respect model credits and use fictional preview data. Cut / Split ripple edits affect the whole project timeline (picture, audio, CC). Save optional X drafts with title ideas; write a title-led hook, meaningful idea/process and relevant CTA rather than narrating the visual scenes. Do not post them automatically.

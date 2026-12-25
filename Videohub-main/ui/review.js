@@ -18,10 +18,13 @@ import { PLAYBACK_SPEEDS as SPEEDS, playbackSpeed, versionSpeed } from './playba
 import { createSplitter, fitRow, openPop } from './review/dock.js';
 import { createSidePanel } from './review/sidepanel.js';
 import { createTransport, createShuttle } from './review/transport.js';
+import { createTrimEditor } from './review/trim-editor.js';
+import { remapTimedEntries,sourceToOutput,outputToSource,editDuration } from './review/trim-model.js';
 import { createApplyQueue } from './review/applyqueue.js';
 import { createLibrary } from './review/library.js';
-import { captionAt, captionCues } from './review/captions.js';
+import { captionAt, captionCues,sourceTranscriptForCuts } from './review/captions.js';
 import { createHookText } from './review/hook-text.js';
+import { titleIdeasPanel, xPostsPanel } from './title-ideas.js';
 import { installTips } from './review/tips.js';
 import { icon, ic } from './icons.js';
 import { shellFilm, filmChannel, onFilmChannel, openAgentDrawer } from './shell.js';
@@ -84,7 +87,14 @@ export async function reviewPage(page, id, relArg = '') {
   const appEl = document.querySelector('.app'), mainEl = document.querySelector('#main');
   page.classList.add('page-wide', 'page-editor'); appEl?.classList.add('app-editor'); mainEl?.classList.add('main-editor');
   const rv2 = h('div', { class: 'rv2' });   // the editor grid; also the host of popovers, the timeline tip and (in fullscreen) toasts
-  let side = null;   // the right-hand tab panel (built once the notes panel exists)
+  let side = null, trimEditor = null;
+  const rippleEdit=()=>trimEditor?.activeEdit()||null;
+  const displayTime=t=>rippleEdit()?sourceToOutput(rippleEdit(),t):t;
+  const displayDuration=()=>rippleEdit()?editDuration(rippleEdit()):dur();
+  const fromDisplay=t=>rippleEdit()?outputToSource(rippleEdit(),Math.max(0,Math.min(displayDuration()-.0001,t))):t;
+  const displaySeek=t=>seek(fromDisplay(t));
+  const displayFrame=()=>Math.floor(displayTime(shownT())*fps()+1e-4);
+  const originalFrame=f=>Math.floor(fromDisplay((f+.5)/fps())*fps()+1e-4);   // the right-hand tab panel (built once the notes panel exists)
   const offTips = installTips(rv2, () => document.fullscreenElement || document.body);   // quick tooltips for every titled control
   // ---------- undo router: one Ctrl+Z for every editor, newest change first. Tags: draw · clips · sound · scene · 2d
   // (each domain keeps its own stack; a tag whose domain has nothing left is skipped). Scene / 2D have no redo.
@@ -168,6 +178,7 @@ export async function reviewPage(page, id, relArg = '') {
   // also on a video (a film opened on its video used to have no button); projects with no render script get told why on click
   const renderBtn = createRenderButton(p, { notes: () => notes, getSpeed: () => transport.rate(), beforeRender: async () => {
     await hookText?.save();
+    await trimEditor?.flush();
     await initialTranscript;
     await savingCaptions;
     return liveMode && trData?.exportCaptions ? { burnCaptions: ccOn } : {};
@@ -182,8 +193,9 @@ export async function reviewPage(page, id, relArg = '') {
   const edAnchor = liveRefreshBtn || folderBtn;   // the editors' buttons go between "Edit" and this one
   const sideToggle = h('button', { class:'ghost rv2-side-toggle', type:'button', 'aria-expanded':'true', onclick:()=>{ if(sideOpen) setSide(false,true); else {setSide(true,true);side.show('notes');} } }, 'Hide notes');
   const top = h('div', { class: 'rv2-top' }, fileSel, cmpSel, modeSeg, changedBtn, h('span', { class: 'spacer' }), edLabel, liveRefreshBtn, folderBtn, fileBtn, proxyPill, helpBtn, sideToggle, moreBtn);
+  const durationBadge=h('span',{class:'review-duration'},cur.dur?DUR(cur.dur):'');
   shellFilm(p, { tab: 'review', live: liveMode, actions: [renderBtn?.el],
-    meta: [liveMode ? null : cur.rel, cur.dur ? DUR(cur.dur) : null, cur.w ? `${cur.w}×${cur.h}` : null, p.notesOpen ? p.notesOpen + (p.notesOpen === 1 ? ' open note' : ' open notes') : null] });
+    meta: [liveMode ? null : cur.rel, durationBadge, cur.w ? `${cur.w}×${cur.h}` : null, p.notesOpen ? p.notesOpen + (p.notesOpen === 1 ? ' open note' : ' open notes') : null] });
 
   // tools
   const toolBtns = {};
@@ -278,6 +290,27 @@ export async function reviewPage(page, id, relArg = '') {
     pause: () => { shuttle.stop(); videoA.pause(); }, before: () => S.before,
   }) : null;
   if (hookText) top.insertBefore(pri(8, hookText.button), edAnchor);
+  if(liveSrc){trimEditor=createTrimEditor({id,...edHost('trim','Cut / Split','pen'),frame:()=>S.frame,fps,time:()=>shownT(),range:()=>rangeOk()?S.range:null,seek:t=>seek(t),pause:()=>{shuttle.stop();videoA.pause()},play:()=>videoA.play(),clearLoop:()=>{S.loopOn=false;updRange()},setPreview:r=>liveSrc.setCutPreview(r),onChange:(changed)=>{if(changed){durationBadge.textContent=DUR(displayDuration())+(rippleEdit()?' edited':'');S.range={a:null,b:null};S.loopOn=false;timeline.view.fit();transport.updRange();transport.update(displayTime(shownT()));refreshTranscript().catch(()=>{});}timeline.draw()}});top.insertBefore(pri(9,trimEditor.button),edAnchor);}
+  // Publishing titles are shared with Film details, never drawn over the video.
+  const titleHost = edHost('title-ideas', 'YouTube titles', 'text');
+  const titleBody = h('div', { class: 'rv2-title-ideas', 'aria-live': 'polite' });
+  let titleRequest = 0;
+  const titlesBtn = h('button', { class: 'ghost rv2-ed', type: 'button', title: 'Copy YouTube titles or X/Twitter posts', onclick: async () => {
+    titleHost.onOpen();
+    const request = ++titleRequest;
+    titleBody.replaceChildren(h('p', { class: 'sub' }, 'Loading publishing text...'));
+    try {
+      const { titleIdeas, postIdeas } = await api(`/api/project/${id}`);
+      if (request !== titleRequest || !titleBody.isConnected) return;
+      if (!titleIdeas?.titles?.length) throw new Error('Title ideas were not available.');
+      titleBody.replaceChildren(titleIdeasPanel(titleIdeas, { h, toast }), xPostsPanel(postIdeas, { h, toast }));
+    } catch (e) {
+      if (request === titleRequest && titleBody.isConnected) titleBody.replaceChildren(h('p', { class: 'sub' }, e.message + ' Click YouTube titles to try again.'));
+    }
+  } }, 'YouTube titles');
+  titleHost.panelHost.append(h('div', { class: 'row rv2-title-tools' }, h('span', { class: 'spacer' }),
+    h('button', { class: 'ghost sm', type: 'button', onclick: () => { ++titleRequest; titleHost.onClose(); if (titlesBtn.getClientRects().length) titlesBtn.focus(); else moreBtn.focus(); } }, 'Close titles')), titleBody);
+  top.insertBefore(pri(8, titlesBtn), edAnchor);
   const frameB = h('div', { class: 'frame', hidden: true });
   const zoomBox = h('div', { class: 'zoombox' }, frameA, frameB);
   const view = h('div', { class: 'rv2-view' }, zoomBox, zoomCtl);
@@ -293,15 +326,15 @@ export async function reviewPage(page, id, relArg = '') {
 
   // timeline (built before the transport: the transport's zoom controls drive the timeline's view)
   let layerLabels = [], soundEd = null;   // sound layer names (set once loaded), added sounds
-  const timeline = createTimeline({ overlayHost: () => rv2, live: !!liveSrc, pause: () => { if (shuttle.speed()) shuttle.stop(); else { videoA.pause(); videoB.pause(); } }, needPeaks: src => loadWave(src, p.path + '/' + src, false), layerOn: lid => mixer ? mixer.audible(lid) : true, dur: () => dur(), time: () => shownT(), fps, chunkSec, notes: () => notes, selected: () => S.selected, range: () => S.range, loopOn: () => S.loopOn, setRange: (a, b) => setRange(a, b), changed: () => versionInfo()?.changedRanges, seek: t => seek(t), selectNote: nid => selectNote(nid), onDrop: d => soundEd?.dropAdd(d) });
+  const timeline = createTimeline({ overlayHost: () => rv2, live: !!liveSrc, videoCuts:liveSrc?()=>trimEditor?.segments()||[]:null,editModel:()=>trimEditor?.edit(),rippleEdit,cutSelected:()=>trimEditor?.selected(),selectCut:t=>trimEditor?.selectAt(t), pause: () => { if (shuttle.speed()) shuttle.stop(); else { videoA.pause(); videoB.pause(); } }, needPeaks: src => loadWave(src, p.path + '/' + src, false), layerOn: lid => mixer ? mixer.audible(lid) : true, dur: () => dur(), time: () => shownT(), fps, chunkSec, notes: () => notes, selected: () => S.selected, range: () => S.range, loopOn: () => S.loopOn, setRange: (a, b) => setRange(a, b), changed: () => versionInfo()?.changedRanges, seek: t => seek(t), selectNote: nid => selectNote(nid), onDrop: d => soundEd?.dropAdd(d) });
 
   // transport: one row (ui/review/transport.js); nothing in this ctx is called while it is built
   let trData = null, ccOn = false; try { ccOn = localStorage.getItem('vh-cc') === '1'; } catch { }
   const transport = createTransport({
-    now: () => nowT(), dur: () => dur(), fps, frame: () => S.frame, chunkSec, paused: () => videoA.paused,
-    seek: t => seek(t), step: n => { shuttle.stop(); step(n); }, togglePlay: () => { shuttle.stop({ pause: false }); togglePlay(); }, setRate: r => setRate(r), speeds: SPEEDS,
-    range: () => S.range, rangeOk: () => rangeOk(), setIn: f => setIn(f), setOut: f => setOut(f), clearRange: () => clearRange(),
-    applyRange: (a, b) => applyRangeEdit(a, b), noteForRange: () => noteForRange(), loopOn: () => S.loopOn, toggleLoop: () => toggleLoop(),
+    now:()=>displayTime(nowT()),dur:displayDuration,fps,frame:displayFrame,chunkSec:()=>rippleEdit()?null:chunkSec(),paused:()=>videoA.paused,
+    seek:displaySeek, step: n => { shuttle.stop(); step(n); }, togglePlay: () => { shuttle.stop({ pause: false }); togglePlay(); }, setRate: r => setRate(r), speeds: SPEEDS,
+    range:()=>rippleEdit()?{a:S.range.a==null?null:Math.floor(displayTime(S.range.a/fps())*fps()+1e-4),b:S.range.b==null?null:Math.max(0,Math.ceil(displayTime((S.range.b+1)/fps())*fps()-1e-4)-1)}:S.range, rangeOk:()=>rangeOk(),setIn:f=>setIn(rippleEdit()?originalFrame(f):f),setOut:f=>setOut(rippleEdit()?originalFrame(f):f),clearRange:()=>clearRange(),
+    applyRange: (a, b) => applyRangeEdit(a, b), noteForRange: () => noteForRange(), deleteRange:liveSrc?()=>trimEditor?.deleteRange():null, loopOn: () => S.loopOn, toggleLoop: () => toggleLoop(),
     // while the mixer's channels play, the player stays muted: 🔊 / volume / U drive the mixer's master instead
     muted: () => master().muted, setMuted: m => setMaster({ muted: m }), volume: () => master().volume, setVolume: v => setMaster({ volume: v, muted: false }),
     captionsAvailable: () => !!trData || captionsLocked(), captionsOn: () => ccOn || captionsLocked(), captionsLocked, toggleCaptions: () => toggleCaptions(),
@@ -310,7 +343,7 @@ export async function reviewPage(page, id, relArg = '') {
   });
   // J/K/L: forward via the raw playbackRate (the speed select keeps its value), reverse by seeks
   const shuttle = createShuttle({
-    now: () => nowT(), seek: t => seek(t), play: () => { videoA.play().catch(() => { }); }, pause: () => { videoA.pause(); videoB.pause(); },
+    now:()=>displayTime(nowT()),seek:displaySeek,play: () => { videoA.play().catch(() => { }); }, pause: () => { videoA.pause(); videoB.pause(); },
     setPlaybackRate: r => applyRate(r), baseRate: () => transport.rate(), seeking: () => !!videoA.seeking,
     fps, onChange: s => transport.setShuttle(s),
   });
@@ -442,7 +475,7 @@ export async function reviewPage(page, id, relArg = '') {
   const seekFrame = f => seek((f + 0.5) / fps());
   const nowT = () => target ?? sourceTime();   // relative jumps start from where the latest seek is heading
   videoA.addEventListener('seeked', () => { if (pendingSeek != null) { const t = pendingSeek; pendingSeek = null; seek(t); } else target = null; tick(); });
-  function step(n) { videoA.pause(); videoB.pause(); const base = target != null ? Math.floor(target * fps() + 1e-4) : S.frame; seekFrame(base + n); }
+  function step(n){videoA.pause();videoB.pause();if(rippleEdit()){const f=Math.floor(displayTime(nowT())*fps()+1e-4);displaySeek((f+n+.5)/fps());return;}const base=target!=null?Math.floor(target*fps()+1e-4):S.frame;seekFrame(base+n);}
   function togglePlay() {
     if (videoA.paused) { if (S.loopOn && rangeOk()) { const [a, b] = rangeSec(), t = sourceTime(); if (t >= b - 0.5 / fps() || t < a) seek(a); } videoA.play().catch(() => { }); if (S.cmp) videoB.play().catch(() => { }); }
     else { videoA.pause(); videoB.pause(); if (S.cmp) syncCompare(); }
@@ -457,9 +490,9 @@ export async function reviewPage(page, id, relArg = '') {
       .catch(e => toast('Could not remember playback speed: ' + e.message, true));
   }
   // the compare video follows every play/pause, whatever started it (loop, 'changed only', keys)
-  videoA.addEventListener('play', () => { if (quickEmpty(S.draft)) cancelDraft(); if (shuttle.speed() < 0) shuttle.stop({ pause: false }); transport.update(shownT()); if (S.cmp) videoB.play().catch(() => { }); });
-  videoA.addEventListener('pause', () => { if (shuttle.speed() > 0) shuttle.stop({ pause: false }); transport.update(shownT()); if (S.cmp) { videoB.pause(); syncCompare(); } });
-  const updMute = () => transport.update(shownT());
+  videoA.addEventListener('play', () => { if (quickEmpty(S.draft)) cancelDraft(); if (shuttle.speed() < 0) shuttle.stop({ pause: false }); transport.update(displayTime(shownT())); if (S.cmp) videoB.play().catch(() => { }); });
+  videoA.addEventListener('pause', () => { if (shuttle.speed() > 0) shuttle.stop({ pause: false }); transport.update(displayTime(shownT())); if (S.cmp) { videoB.pause(); syncCompare(); } });
+  const updMute = () => transport.update(displayTime(shownT()));
   const master = () => mixer ? mixer.master() : { volume: videoA.volume, muted: videoA.muted };
   function setMaster(m) { if (mixer) mixer.setMaster(m); else { if (m.volume != null) videoA.volume = m.volume; if (m.muted != null) videoA.muted = m.muted; } updMute(); }
   const shownT = () => liveSrc?.displayedTime ?? sourceTime();
@@ -468,7 +501,7 @@ export async function reviewPage(page, id, relArg = '') {
     // while playing the frame callback's time is exact; once paused currentTime is the truth (a late callback can be stale)
     const t = liveSrc?.displayedTime ?? (meta && !videoA.paused ? meta.mediaTime * mediaSpeed : sourceTime());
     S.frame = Math.floor(t * fps() + 1e-4);
-    transport.update(t);
+    transport.update(displayTime(t)); trimEditor?.update();
     if (S.loopOn && rangeOk() && !videoA.paused) { const [a, b] = rangeSec(); if (t >= b - 0.5 / fps()) seek(a); }
     if (S.cmp && !videoA.paused && Math.abs(videoB.currentTime * compareSpeed() - t) > 0.12) syncCompare(t);
     if (changedRun) changedRun.check(t);
@@ -491,7 +524,7 @@ export async function reviewPage(page, id, relArg = '') {
   }
   videoA.addEventListener('timeupdate', () => tick());
   videoA.addEventListener('loadedmetadata', () => {
-    if (liveSrc) { cur.fps = liveSrc.info.fps; cur.dur = liveSrc.info.dur; cur.w = liveSrc.info.w; cur.h = liveSrc.info.h; }   // the page told its real timing/size
+    if (liveSrc) { cur.fps = liveSrc.info.fps; cur.dur = liveSrc.info.dur; cur.w = liveSrc.info.w; cur.h = liveSrc.info.h; durationBadge.textContent=DUR(displayDuration())+(rippleEdit()?' edited':''); }   // the page told its real timing/size
     layout(); startFrameLoop();
     if (S.resumeAt != null) { seek(S.resumeAt); if (S.resumePlay) videoA.play().catch(() => { }); S.resumeAt = null; return; }
     const n = notes.find(x => x.id === focusNote);
@@ -517,7 +550,7 @@ export async function reviewPage(page, id, relArg = '') {
   function toggleLoop() { if (!rangeOk()) { toast('Select a range first: «◆ Range start» (I) at the start, «Range end ◆» (O) at the end.'); return; } S.loopOn = !S.loopOn; updRange(); if (S.loopOn && videoA.paused) { seek(rangeSec()[0]); togglePlay(); } }
   function updRange() {
     const { a, b } = S.range, any = a != null || b != null;
-    transport.updRange();
+    transport.updRange(); trimEditor?.update();
     timeline.draw(); notesPanel.updateComposer(); if (quickOpen) openQuickHead();
     mixer?.refresh();   // the Channels scope select names the range
   }
@@ -533,7 +566,7 @@ export async function reviewPage(page, id, relArg = '') {
   function applyRangeEdit(aText, bText) {
     const a = parseFrame(aText), b = parseFrame(bText);
     if (a == null || b == null) { toast('Enter a frame number (e.g. 186) or time (e.g. 1:02.5).', true); return false; }
-    setRange(a, b); seekFrame(S.range.a); return true;
+    setRange(rippleEdit()?originalFrame(a):a,rippleEdit()?originalFrame(b):b); seekFrame(S.range.a); return true;
   }
   // a note for the range: on the playhead's frame if it is inside the range, else on the range's first frame
   function noteForRange() {
@@ -895,7 +928,7 @@ export async function reviewPage(page, id, relArg = '') {
         return;
       }
     }
-    api(`/api/project/${id}/scenes`).then(r => { if (r?.scenes?.length) { scenesKey = JSON.stringify(r.scenes); timeline.setScenes(r.scenes); } }).catch(() => { });
+    api(`/api/project/${id}/scenes`).then(r => { if (r?.scenes?.length) { const edit=!liveMode?versionInfo()?.timelineEdit:null; const scenes=edit?remapTimedEntries(edit,r.scenes.map(sc=>[sc.t0,sc.t1,sc])).map(([t0,t1,sc])=>({...sc,t0,t1})):r.scenes;scenesKey = JSON.stringify(scenes); timeline.setScenes(scenes); } }).catch(() => { });
   }
   function liveStatus(st) {
     if (st.state === 'ready') setTimeout(() => loadScenes(true), 0);
@@ -914,13 +947,14 @@ export async function reviewPage(page, id, relArg = '') {
     const tr = await api(transcriptUrl);
     if (request !== transcriptRequest || !page.isConnected) return;
     if (!tr?.ok) return;
-    cues = captionCues(tr.words, tr.phrases);
-    timeline.setTranscript(tr);
+    const edit=!liveMode?versionInfo()?.timelineEdit:null;const active=liveMode?rippleEdit():edit;
+    const filtered=sourceTranscriptForCuts(active,tr.words,tr.phrases);cues=edit?remapTimedEntries(edit,filtered.cues):filtered.cues;
+    timeline.setTranscript(active?{...tr,words:edit?remapTimedEntries(edit,filtered.words):filtered.words,phrases:edit?remapTimedEntries(edit,filtered.phrases):filtered.phrases}:tr);
     if (!tr.exportCaptions || liveMode) {
       trData = tr;
       if (tr.exportCaptions && typeof tr.burnIn === 'boolean' && !savingCaptions) ccOn = tr.burnIn;
     }
-    transport.update(shownT());
+    transport.update(displayTime(shownT()));
     updCaptions();
   }
   const initialTranscript = refreshTranscript().catch(() => { });
@@ -942,7 +976,7 @@ export async function reviewPage(page, id, relArg = '') {
       try { localStorage.setItem('vh-cc', ccOn ? '1' : '0'); } catch { }
     }
     updCaptions();
-    transport.update(shownT());
+    transport.update(displayTime(shownT()));
   }
   function updCaptions() {
     if (captionsLocked() || !trData || !ccOn) { capBar.hidden = true; return; }
@@ -1100,6 +1134,7 @@ export async function reviewPage(page, id, relArg = '') {
     timeline.setLayers(rowsL); mixer.setLayers(rowsL, info, tw?.sound || []);
     for (const l of L.layers) await loadWave(l.id, l.file);
   }).catch(() => { }), 1200);
+  if(liveSrc)trimEditor?.init();
   if (!liveSrc) loadScenes(false);
   if (liveSrc) { cmpSel.hidden = true; changedBtn.hidden = true; }
 
@@ -1127,6 +1162,7 @@ export async function reviewPage(page, id, relArg = '') {
     if (altArrow) { soundEd?.nudge((e.key === 'ArrowRight' ? 1 : -1) * (e.shiftKey ? 10 : 1)); return; }
     // the timeline is the active area: Delete removes the selected sound (one undo step), Esc lets go of it
     // a selected duck band (Music row): Delete removes it, Esc lets go of it
+    if(side?.current()==='trim'&&trimEditor&&!e.altKey&&!e.metaKey){if(!e.ctrlKey&&(e.key==='Delete'||e.key==='Backspace')&&trimEditor.deleteSelected()){e.preventDefault();return;}if(e.ctrlKey&&e.key.toLowerCase()==='z'&&(e.shiftKey?trimEditor.redo():trimEditor.undo())){e.preventDefault();return;}if(e.ctrlKey&&e.key.toLowerCase()==='y'&&trimEditor.redo()){e.preventDefault();return;}}
     if (area === 'timeline' && !e.ctrlKey && !e.altKey && !e.metaKey && mixer?.duckSelected()) {
       if (e.key === 'Delete' || e.key === 'Backspace') { e.preventDefault(); mixer.removeDuck(mixer.duckSelected().shot); return; }
       if (e.key === 'Escape') { mixer.selectDuck(null); return; }
@@ -1158,10 +1194,10 @@ export async function reviewPage(page, id, relArg = '') {
       if (!e.repeat) { spaceDown = true; spaceUsed = false; } return;
     }
     // frame keys take the playhead back from a running shuttle (a 1-frame step is under its "moved by someone else" check)
-    if (k === 'ArrowLeft') { e.preventDefault(); shuttle.stop(); e.shiftKey ? seek(nowT() - 5) : step(-1); return; }
-    if (k === 'ArrowRight') { e.preventDefault(); shuttle.stop(); e.shiftKey ? seek(nowT() + 5) : step(1); return; }
-    if (k === 'Home') { e.preventDefault(); shuttle.stop(); seek(0); return; }
-    if (k === 'End') { e.preventDefault(); shuttle.stop(); seek(dur() - 1 / fps()); return; }
+    if (k === 'ArrowLeft') { e.preventDefault(); shuttle.stop(); e.shiftKey ? displaySeek(displayTime(nowT())-5) : step(-1); return; }
+    if (k === 'ArrowRight') { e.preventDefault(); shuttle.stop(); e.shiftKey ? displaySeek(displayTime(nowT())+5) : step(1); return; }
+    if (k === 'Home') { e.preventDefault(); shuttle.stop(); displaySeek(0); return; }
+    if (k === 'End') { e.preventDefault(); shuttle.stop(); displaySeek(displayDuration()-1/fps()); return; }
     // Esc never throws away drawings or text: it closes help, then drops the tool, then closes an empty draft
     if (k === 'Escape') { if (!helpBox.hidden) toggleHelp(false); else if (S.draft) closeDraft(); else if (S.tool !== 'cursor') setTool('cursor'); else if (sideOpen&&rv2.classList.contains('rv2-compact')) setSide(false,true); return; }
     if (k === '?' || k === 'F1' || lk === 'h') { e.preventDefault(); toggleHelp(); return; }
@@ -1193,7 +1229,7 @@ export async function reviewPage(page, id, relArg = '') {
   function zoomTimeline(fitAll) {
     const V = timeline.view;
     if (fitAll) { V.fit(); return; }
-    if (rangeOk()) { const [a, b] = rangeSec(); V.zoomToRange(a, b); } else { const t = nowT(); V.zoomToRange(t - 5, t + 5, 0); }
+    if (rangeOk()) { const [a, b] = rangeSec(); V.zoomToRange(displayTime(a),displayTime(b)); } else {const t=displayTime(nowT()); V.zoomToRange(t - 5, t + 5, 0); }
   }
   const onKeyUp = e => { if (e.key === ' ') { if (spaceDown && !spaceUsed && !e.target.closest?.('textarea, select, input:not([type=range])')) togglePlay(); spaceDown = false; } };
   document.addEventListener('keydown', onKey); document.addEventListener('keyup', onKeyUp);
@@ -1216,7 +1252,7 @@ export async function reviewPage(page, id, relArg = '') {
     shuttle.stop({ pause: false }); transport.destroy();
     ro2.disconnect(); cancelAnimationFrame(clampRaf); topFit.destroy(); dockSplit.destroy(); sideSplit.destroy(); styleMenu?.close(); side.destroy();
     appEl?.classList.remove('app-editor', 'side-peek'); mainEl?.classList.remove('main-editor');
-    offTips(); offChan(); notesPanel.destroy(); ro.disconnect(); timeline.destroy(); clearInterval(diffTimer); offProxy(); offLive(); offNote(); renderBtn?.destroy(); sceneEd?.destroy(); scanner?.destroy(); mixer?.destroy(); mixer = null; soundEd?.destroy(); soundEd = null; edit2d?.destroy(); hookText?.destroy(); liveCover?.destroy(); liveSrc?.destroy();
+    offTips(); offChan(); notesPanel.destroy(); ro.disconnect(); timeline.destroy(); clearInterval(diffTimer); offProxy(); offLive(); offNote(); renderBtn?.destroy(); sceneEd?.destroy(); scanner?.destroy(); mixer?.destroy(); mixer = null; soundEd?.destroy(); soundEd = null; edit2d?.destroy(); hookText?.destroy(); trimEditor?.destroy(); liveCover?.destroy(); liveSrc?.destroy();
     videoA.pause(); videoA.removeAttribute('src'); videoA.load(); videoB.pause(); videoB.removeAttribute('src'); videoB.load();
     page.classList.remove('page-wide', 'page-editor');
   };

@@ -20,7 +20,9 @@
     "3d-film": [
       "references/3D_FILM.md",
       "templates/styles/3d-film/assets/SOURCES.md",
-      "studio-demos/3d-film-library/shots.json"
+      "studio-demos/3d-film-library/shots.json",
+      "references/ANATOMY_ASSETS.md",
+      "templates/styles/anatomy-assets/SOURCES.md"
     ],
     "wojak": [
       "references/WOJAK.md",
@@ -48,26 +50,40 @@
       "references/VOX.md"
     ],
     "explainer-pro": [
-      "references/EXPLAINER_PRO.md"
+      "references/EXPLAINER_PRO.md",
+      "references/ANATOMY_ASSETS.md",
+      "templates/styles/anatomy-assets/SOURCES.md"
     ],
     "ps2": [
-      "references/PS2.md"
+      "references/PS2.md",
+      "references/ANATOMY_ASSETS.md",
+      "templates/styles/anatomy-assets/SOURCES.md"
     ],
     "3d-film-pro": [
       "references/3D_FILM_PRO.md",
-      "references/3D_FILM.md"
+      "references/3D_FILM.md",
+      "references/ANATOMY_ASSETS.md",
+      "templates/styles/anatomy-assets/SOURCES.md"
     ],
     "diagram-motion": [
       "references/DIAGRAM_MOTION.md",
-      "references/DIAGRAM_MOTION_CAMERA_EDIT.md"
+      "references/DIAGRAM_MOTION_CAMERA_EDIT.md",
+      "references/ANATOMY_ASSETS.md",
+      "templates/styles/anatomy-assets/SOURCES.md"
     ],
     "gym-explainer": [
       "references/GYM_EXPLAINER.md",
       "templates/styles/gym-explainer/webgl/README.md",
-      "templates/styles/gym-explainer/webgl/ASSET-PROVENANCE.md"
+      "templates/styles/gym-explainer/webgl/ASSET-PROVENANCE.md",
+      "references/ANATOMY_ASSETS.md",
+      "templates/styles/anatomy-assets/SOURCES.md",
+      "templates/styles/gym-explainer/pro/README.md"
     ],
     "paper-systems": [
       "references/PAPER_SYSTEMS.md"
+    ],
+    "arc-lockin-assets": [
+      "references/ARC_LOCKIN_ASSETS.md"
     ]
   },
   "files": [
@@ -89,7 +105,7 @@
     },
     {
       "path": "SKILL.md",
-      "sha256": "297b675174a20ce1141ffd66a2b5630c99184fc6b2d962199c16e6018c337fd7"
+      "sha256": "5d3432f278666d4ab0972edbc7a9c9ca9bf8003835e56a5c38385add608b3974"
     },
     {
       "path": "Videohub-main/LICENSE",
@@ -101,7 +117,7 @@
     },
     {
       "path": "Videohub-main/skill/videohub/SKILL.md",
-      "sha256": "edda39d1adf94416209935ee579c2ef83f7f82a8f4528024d235621eb175ad7e"
+      "sha256": "95199be04c1dde1d59c3eeb176a315c1b2b2bc4f0913fd1f869f035f0fea6ec7"
     },
     {
       "path": "Videohub-main/templates/new-film/README.md",
@@ -129,11 +145,19 @@
     },
     {
       "path": "references/3D_FILM.md",
-      "sha256": "36d2dc09de91210a6192bf68f6bc559cf7edd2f325ffd5d7493415a181dde730"
+      "sha256": "a41d2206869f3c426105b089cfe4dab2e4850e13594352f38f1fe8eb0ea52eb2"
     },
     {
       "path": "references/3D_FILM_PRO.md",
-      "sha256": "0ec32c08472765db4aff33bade76034f401f4878ae3d800acb75dcfddc4ec536"
+      "sha256": "06332c6767b9c66cfe308efd1d26f5ef87cd93fdf3cb659a1bbe8104f9d06ef1"
+    },
+    {
+      "path": "references/ANATOMY_ASSETS.md",
+      "sha256": "85ce3a9eae8e56e13dfb8f7529325edc661c9b2208a08c145dc3429ed87c312a"
+    },
+    {
+      "path": "references/ARC_LOCKIN_ASSETS.md",
+      "sha256": "cdf02642535bc4c366da767902f4018a9af65f113a0e2db8584477c7e16789e0"
     },
     {
       "path": "references/BASIC.md",
@@ -145,7 +169,7 @@
     },
     {
       "path": "references/DIAGRAM_MOTION.md",
-      "sha256": "e5e6276c6e765cb153c2ddcd84d63aed5fb238645ac47fd7339cf9197aaef81c"
+      "sha256": "5a206fa80bba3c2e35ba826a4eaa33d583e6f53c2478454fafb9509ddf4a350c"
     },
     {
       "path": "references/DIAGRAM_MOTION_CAMERA_EDIT.md",
@@ -153,7 +177,7 @@
     },
     {
       "path": "references/EXPLAINER_PRO.md",
-      "sha256": "ce22404855b25d7de064804d254db38f4cc46ee51c471e0c352c67aa34aa2c8c"
+      "sha256": "861b857b34eb0634fd2c6953426b3e849b20b601ef3bd349f27fd27de40c594e"
     },
     {
       "path": "references/GLASS_EDIT.md",
@@ -161,7 +185,7 @@
     },
     {
       "path": "references/GYM_EXPLAINER.md",
-      "sha256": "f6207e8bb69264b0036cb5c428bb6ccf6ad034ff205d73c820b22da6af56250e"
+      "sha256": "b051c05812128d0ea97e9e2edefed4d35dca7581233632657f39f2e02f7cb0d0"
     },
     {
       "path": "references/HYBRID_EXPLAINER_PRO.md",
@@ -181,7 +205,7 @@
     },
     {
       "path": "references/PS2.md",
-      "sha256": "f910475ef22146da6d21cbb9c4b44ef298464b306918d18468f47cddf5be69bb"
+      "sha256": "ee32c5e09e245979780b5bc660ef247309e2db0b1f60d013a6f13716576375e1"
     },
     {
       "path": "references/VICE_CITY.md",
@@ -197,7 +221,7 @@
     },
     {
       "path": "references/VOX.md",
-      "sha256": "72fafefb4c72f360d950716e97eedcf821315fa277922c68f1fa0e1f979f7fa6"
+      "sha256": "ea9d7bbd4f5063da68b45f7b0c3feb2fe790198bf18fd1d1672d7d1a2337cd4a"
     },
     {
       "path": "references/WOJAK.md",
@@ -242,6 +266,70 @@
     {
       "path": "templates/styles/3d-film/assets/SOURCES.md",
       "sha256": "1c374018f10b975452fdf88112917e7b5296c202122a1c19661f4eadddc91b65"
+    },
+    {
+      "path": "templates/styles/anatomy-assets/LICENSE-meshoptimizer.md",
+      "sha256": "f03037ca7bad1e3eb7f4a63fa6084a8baabd5ba30d3c239a9a7f35705d873e26"
+    },
+    {
+      "path": "templates/styles/anatomy-assets/LICENSE-three.txt",
+      "sha256": "8b378ebe60e2fe500158cb0ac71cb5e8b7d92953c2abcc63a0eb90499653b5bc"
+    },
+    {
+      "path": "templates/styles/anatomy-assets/SOURCES.md",
+      "sha256": "b1aa499b74d4e9b4d1df3199bd1d8e200e180ae1812f0cfcd9ae4eb8b70cd927"
+    },
+    {
+      "path": "templates/styles/anatomy-assets/ecorche-ATTRIBUTION.md",
+      "sha256": "a8ab15675197a2423728b50ef641f1a5be0be736bfe6737318bacd0c34efb431"
+    },
+    {
+      "path": "templates/styles/anatomy-assets/ecorche-CC-BY-SA-4.0.txt",
+      "sha256": "258ed63e18dedbb7183b2098bdc04e363301ba58bc6aaaf90dd00f4faf198680"
+    },
+    {
+      "path": "templates/styles/anatomy-assets/ecorche-LICENSE.md",
+      "sha256": "e6667796c721c8e6d25bb474de56ca5ed8436e097c36eb1d813e12e267ceb30e"
+    },
+    {
+      "path": "templates/styles/anatomy-assets/open-anatomy-ATTRIBUTION.md",
+      "sha256": "b475f7b6fd323fde3975fab134e87f44aae82b883976e920e95d7d2ffe07773b"
+    },
+    {
+      "path": "templates/styles/anatomy-assets/open-anatomy-LICENSE-MODELS.md",
+      "sha256": "7bdd2b232ffb4715f884788b97fb136b87814ae5d3f8bd2152f324c27e24b69c"
+    },
+    {
+      "path": "templates/styles/anatomy-assets/open-anatomy-MIT.txt",
+      "sha256": "293abeb33eda2a28cfa794d90bae6b7a05299983b894754de12c32c1e47fd52d"
+    },
+    {
+      "path": "templates/styles/arc-lockin-assets/VT323-OFL.txt",
+      "sha256": "27d9af34210253e7ca1251fbace86c6f65b40031d6ce1a75493a1b2093631298"
+    },
+    {
+      "path": "templates/styles/gym-explainer/pro/LICENSE-CC-BY-4.0.txt",
+      "sha256": "9ba9550ad48438d0836ddab3da480b3b69ffa0aac7b7878b5a0039e7ab429411"
+    },
+    {
+      "path": "templates/styles/gym-explainer/pro/LICENSE-MIT.txt",
+      "sha256": "f9a132410709f6e229c241845ba1e1437a6f1e510e6be0e4bd4478e2eb8f0ab0"
+    },
+    {
+      "path": "templates/styles/gym-explainer/pro/LICENSE-three.txt",
+      "sha256": "8b378ebe60e2fe500158cb0ac71cb5e8b7d92953c2abcc63a0eb90499653b5bc"
+    },
+    {
+      "path": "templates/styles/gym-explainer/pro/README.md",
+      "sha256": "5199d9b2a0070bbffea54f56382c750a66fec4264b2468863fd8a206a44903db"
+    },
+    {
+      "path": "templates/styles/gym-explainer/pro/human-muscle-rig.NOTICE.md",
+      "sha256": "c362d52d14894af023adcc46d423cf1b35588e0d66689f85af81d6658b9274a5"
+    },
+    {
+      "path": "templates/styles/gym-explainer/pro/human-muscle-rig.female.NOTICE.md",
+      "sha256": "c362d52d14894af023adcc46d423cf1b35588e0d66689f85af81d6658b9274a5"
     },
     {
       "path": "templates/styles/gym-explainer/webgl/ASSET-PROVENANCE.md",

@@ -150,10 +150,10 @@ export const TOOLS = {
     },
   },
   hub_project: {
-    description: 'Find this project in VideoHub (project folder, name or id). Gives its status, versions, open notes and render recipe (DUR, chunk length). `set` saves title / status / render recipe; render.mux is an ffmpeg argument array with {video} and {out} placeholders.',
+    description: 'Find this project in VideoHub (project folder, name or id). Gives its status, versions, open notes and render recipe (DUR, chunk length). `set` saves project title / three copyable YouTube title ideas / two X post drafts / status / render recipe; render.mux is an ffmpeg argument array with {video} and {out} placeholders.',
     schema: {
       project: z.string().optional().describe('Project folder, name or id. Default: the working folder.'),
-      set: z.object({ title: z.string().optional(), status: z.enum([...PROJECT_STATUSES, ...PROJECT_STATUS_ALIASES]).optional().describe('in-progress | review | revision | approved | published | archived | done'), render: z.object({ script: z.string().optional(), workers: z.number().optional(), env: z.record(z.string(), z.string()).optional(), mux: z.array(z.string()).optional() }).optional() }).optional(),
+      set: z.object({ title: z.string().optional(), titleIdeas: z.array(z.string()).length(3).optional().describe('Three distinct, accurate publishable titles based on the actual film. Each up to 100 characters.'), postIdeas: z.array(z.string()).length(2).optional().describe('Two distinct copy-ready X/Twitter posts, each up to 280 characters, grounded in the actual video; include a relevant CTA and preserve newlines.'), status: z.enum([...PROJECT_STATUSES, ...PROJECT_STATUS_ALIASES]).optional().describe('in-progress | review | revision | approved | published | archived | done'), render: z.object({ script: z.string().optional(), workers: z.number().optional(), env: z.record(z.string(), z.string()).optional(), mux: z.array(z.string()).optional() }).optional() }).optional(),
     },
     run: async a => {
       let p = await resolve(a.project);

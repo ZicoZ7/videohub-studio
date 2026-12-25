@@ -2,6 +2,8 @@ $ErrorActionPreference='Stop'
 $PSNativeCommandUseErrorActionPreference=$true
 if(-not $IsWindows -or $env:RUNNER_OS -ne 'Windows' -or $env:GITHUB_ACTIONS -ne 'true'){throw 'Build only on the hosted Windows runner.'}
 $root=Resolve-Path (Join-Path $PSScriptRoot '../../..')
+$version=(git -C $root show HEAD:VIDEOHUB-RELEASE-VERSION.txt).Trim()
+if($version -notmatch '^\d+\.\d+\.\d+$'){throw 'Invalid committed release version.'}
 $build=Join-Path $env:RUNNER_TEMP 'videohub-windows'
 if(Test-Path -LiteralPath $build){throw 'Expected a fresh hosted staging directory.'}
 New-Item -ItemType Directory -Path $build | Out-Null
@@ -26,7 +28,7 @@ cmake --build $whisperBuild --config Release --target whisper-cli --parallel 3
 $whisperCli=Get-ChildItem $whisperBuild -Filter whisper-cli.exe -Recurse -File | Select-Object -First 1 -ExpandProperty FullName
 if(-not $whisperCli){throw 'No Whisper CLI built.'}
 & $whisperCli --help
-node (Join-Path $PSScriptRoot 'stage.mjs') $stage '0.1.13' (Join-Path $build $nodeName) $whisperCli (Join-Path $whisper 'LICENSE')
+node (Join-Path $PSScriptRoot 'stage.mjs') $stage $version (Join-Path $build $nodeName) $whisperCli (Join-Path $whisper 'LICENSE')
 $packager=Join-Path $root 'Videohub-main/desktop/linux'
 npm ci --prefix $packager --no-audit --no-fund
 $builder=Join-Path $packager 'node_modules/electron-builder/cli.js'
@@ -35,6 +37,7 @@ try {
   $env:CSC_IDENTITY_AUTO_DISCOVERY='false'
   node $builder --win nsis --x64 --publish never --config (Join-Path $stage 'electron-builder.json')
 } finally {Pop-Location}
-$installer=Join-Path $build 'out/VideoHub-Studio-Setup-0.1.13.exe'
+$assetName="VideoHub-Studio-Setup-$version.exe"
+$installer=Join-Path $build ('out/'+$assetName)
 $hash=(Get-FileHash $installer -Algorithm SHA256).Hash.ToLowerInvariant()
-"$hash  VideoHub-Studio-Setup-0.1.13.exe" | Set-Content "$installer.sha256" -Encoding ascii
+"$hash  $assetName" | Set-Content "$installer.sha256" -Encoding ascii

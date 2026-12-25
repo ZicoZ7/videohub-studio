@@ -45,7 +45,10 @@ for (const row of git(['ls-tree','-rz','--full-tree',revision]).split('\0').filt
 }
 
 const docs = JSON.parse(fs.readFileSync(path.join(studio,'STYLE-DOCS.json'),'utf8'));
-assert.equal(Object.keys(docs.styles).length,15,'The 0.1.13 style index must contain every main style');
+const member = JSON.parse(fs.readFileSync(path.join(studio,'MEMBER-BUILD.json'),'utf8'));
+assert.ok(Array.isArray(member.styles) && member.styles.length > 0, 'Member style list missing');
+assert.equal(new Set(member.styles).size,member.styles.length,'Duplicate member styles');
+assert.deepEqual(Object.keys(docs.styles).sort(),[...member.styles].sort(),'Member and style guide index differ');
 const hashes = new Map(docs.files.map(row=>[row.path,row.sha256]));
 for (const name of [...new Set([...docs.shared,...Object.values(docs.styles).flat()])]) {
   assert.ok(typeof name==='string' && !path.isAbsolute(name) && !name.split('/').includes('..'));
@@ -63,7 +66,7 @@ fs.copyFileSync(path.resolve(process.execPath,'../../LICENSE'),path.join(runtime
 for(const name of ['main.js','installed-runtime.js','hub-link.js']){
   fs.copyFileSync(path.join(root,'Videohub-main','desktop',name),path.join(app,name));
 }
-const version='0.1.13';
+const version='0.1.14';
 const folder=path.join(studio,'Videohub-main');
 fs.writeFileSync(path.join(studio,'VIDEOHUB-RELEASE-VERSION.txt'),version+'\n');
 const dev = JSON.parse(fs.readFileSync(path.join(root,'Videohub-main','desktop','package.json'),'utf8'));

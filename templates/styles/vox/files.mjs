@@ -3,7 +3,7 @@ import {voxFiles} from './timing.mjs';
 const width = 540;
 const height = 960;
 const ink = '#24201c';
-const orange = '#af4e2b';
+const orange = '#a02f3b';
 const muted = '#6d6154';
 const sheet = '#f3ede0';
 const entries = [
@@ -50,7 +50,7 @@ export function createFilesScene(canvas, settings) {
   function paper(x, y, w, h, fill = sheet) {
     ctx.save(); ctx.shadowColor = '#382c2259'; ctx.shadowBlur = 8;
     ctx.shadowOffsetX = 2; ctx.shadowOffsetY = 5;
-    rect(x, y, w, h, fill);
+    ctx.beginPath();ctx.moveTo(x,y+1);ctx.lineTo(x+w*.32,y-1.4);ctx.lineTo(x+w,y+.6);ctx.lineTo(x+w-1,y+h-1.1);ctx.lineTo(x+w*.68,y+h+1.8);ctx.lineTo(x+1,y+h);ctx.closePath();ctx.fillStyle=fill;ctx.fill();
     ctx.restore();
     ctx.save(); ctx.globalAlpha *= .62; rect(x, y, w, h, texture); ctx.restore();
     line(x, y + 1, x + w, y + 1, '#fff3dca1');
@@ -60,12 +60,15 @@ export function createFilesScene(canvas, settings) {
   function background() {
     rect(-ox / scale, -oy / scale, settings.width / scale, settings.height / scale, '#e6dfd2');
     const shade = ctx.createRadialGradient(227, 345, 125, 263, 488, 570);
-    shade.addColorStop(0, '#ede9df'); shade.addColorStop(1, '#d3cbba');
+    shade.addColorStop(0, '#37566b'); shade.addColorStop(1, '#14293c');
     rect(0, 0, width, height, shade);
     for (let i = 34; i < width; i += 22) line(i, 0, i, height, '#75664b18');
     for (let i = 30; i < height; i += 22) line(0, i, width, i, '#75664b18');
     rect(0, 0, width, height, texture);
-    line(39, 0, 39, height, '#784a383b', 1.2);
+    for(let y=625;y<height;y+=31) line(0,y,width,y+72,'#aec9cd1f',1.2);
+    ctx.save();ctx.translate(32,806);ctx.rotate(-.17);paper(-92,-17,281,184,'#c1aa81');
+    for(let y=11;y<166;y+=10)line(-54,y,155-(y%5)*12,y,'#6753467d');ctx.restore();
+    ctx.save();ctx.translate(493,750);ctx.rotate(.4);paper(-34,-15,124,250,'#43413b');line(0,0,3,222,'#e2b97578',3);ctx.restore();
   }
 
   function label(copy, x, y, w) {
@@ -75,9 +78,9 @@ export function createFilesScene(canvas, settings) {
 
   function note(tag, words, t, y = 102) {
     const u = arrive(t, -.1, .41);
-    ctx.save(); ctx.translate(45 - (1 - u) * 13, y); ctx.rotate(-.025);
+    ctx.save(); ctx.translate(45 - (1 - u) * 30, y); ctx.rotate(-.052 + .027*u);
     paper(0, 0, 345, 100);
-    label(tag, -2, -10, 106);
+    label(tag, -2, -10, Math.min(170,tag.length*7.6+14));
     const count = Math.max(0, Math.floor((t + .11) * 45));
     const [a, b] = words;
     text(a.slice(0, count), 15, 34, 28, {max: 312});
@@ -103,6 +106,9 @@ export function createFilesScene(canvas, settings) {
     text(file.type, 24, 24, 11, {color: sheet, mono: true, align: 'center'});
     for (let i = 0; i < 6; i++) line(12, 87 + i * 5, 104 - i % 3 * 13, 87 + i * 5, '#695a4665');
     text(file.name, 12, 55, 18, {strong: true, max: 98});
+    if(file.type==='JPG'){rect(58,14,40,21,'#93a4a1');line(61,31,72,20,'#293d42',2);line(72,20,92,32,'#293d42',2);}
+    if(file.type==='PDF')for(let j=0;j<4;j++) line(63,16+j*5,99-j*4,16+j*5,'#79634f',1.1);
+    if(file.type==='MP4'){rect(58,14,41,22,'#514a42');ctx.beginPath();ctx.moveTo(74,18);ctx.lineTo(86,25);ctx.lineTo(74,32);ctx.fillStyle='#f3ddad';ctx.fill();}
     text(file.size + ' MB', 12, 132, 15, {mono: true});
     check(102, 19, complete, .82);
     ctx.restore();

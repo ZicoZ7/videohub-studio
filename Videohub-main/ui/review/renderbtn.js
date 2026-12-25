@@ -37,7 +37,8 @@ export function createRenderButton(p, { notes, getSpeed = () => 1, beforeRender 
     const canFull = !!(p.studio || ro.script || rc.script);
     if (!canFull) { toast(`This project has no render script (render.js) that VideoHub can run. Ask ${agentName()} to render it.`, true); return; }
     const fixed = notes().filter(n => FIXED.includes(n.status)).map(n => n.id);
-    const canPart = !!rc.chunkSec && fixed.length > 0 && (p.studio || p.family === 'A');
+    const cutActive=!!ro.info?.edit?.active;
+    const canPart = !cutActive && !!rc.chunkSec && fixed.length > 0 && (p.studio || p.family === 'A');
     const playbackSpeed = getSpeed();
     // settings: only what this project's render understands, defaults from its recipe
     const set = { workers: ro.workers?.default || 2, fps: ro.fps?.default || null, codec: ro.codecDefault || 'auto' };
@@ -63,7 +64,8 @@ export function createRenderButton(p, { notes, getSpeed = () => 1, beforeRender 
       if (w && hh) facts.push(['Size', `${w}×${hh}${hh > w ? ' · vertical' : hh === w ? ' · square' : ''}`]);
       if (fps) facts.push(['FPS', String(fps)]);
       facts.push(['Playback speed', playbackSpeed + '×']);
-      const outputDuration = inf.dur / playbackSpeed;
+      const outputDuration = (inf.edit?.active ? inf.edit.duration : inf.dur) / playbackSpeed;
+      if(inf.edit?.active)facts.push(['Timeline edits', 'Applied to picture, sound and captions']);
       if (outputDuration) facts.push(['Duration', MMSS(outputDuration) + (fps ? ` · ${Math.round(outputDuration * fps).toLocaleString('en-US')} frames` : '')]);
       let sec = null;
       if (mode === 'full' && inf.fullSec) sec = inf.fullSec * (fps && inf.fullFps ? fps / inf.fullFps : 1);
@@ -85,7 +87,7 @@ export function createRenderButton(p, { notes, getSpeed = () => 1, beforeRender 
     updInfo();
     const ok = await confirmBox('Render', h('div', { class: 'rdialog' },
       canPart ? opt('partial', `Only the fixed parts (${fixed.length} note${fixed.length === 1 ? '' : 's'})`, 'Re-render the 2-second chunks touched by notes, then join the film. Review just the changes in the new version.') : null,
-      opt('full', 'Full film', `Render the whole film again${mins ? ` (${mins} min film)` : ''}.`),
+      opt('full', cutActive?'Render edited film':'Full film', `Render the whole film again${mins ? ` (${mins} min film)` : ''}.`),
       ro.preview ? opt('preview', 'Quick preview', 'Half resolution, 30 fps: a faster render for checking the film before the final version.') : null,
       h('div', { class: 'rsec' }, 'Output'), infoEl,
       h('div', { class: 'rsec' }, 'Settings'), settings,

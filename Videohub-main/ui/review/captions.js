@@ -1,3 +1,4 @@
+import {keptTimes} from './trim-model.js';
 function join(text, word) {
   return text && !/^['’,.!?;:)]/.test(word) ? text + ' ' + word : text + word;
 }
@@ -36,4 +37,18 @@ export function captionAt(cues, time) {
   }
   const cue = cues[lo - 1];
   return cue && time < cue[1] ? cue[2] : '';
+}
+
+// Rebuild word-level caption phrases independently within each surviving source interval.
+// This prevents a deleted word being carried into a neighbouring retained caption.
+export function sourceTranscriptForCuts(edit,words=[],phrases=[]){
+ if(!edit?.removed?.length)return {words,phrases,cues:captionCues(words,phrases)};
+ const result={words:[],phrases:[],cues:[]};
+ const clip=(rows,a,b)=>rows.flatMap(([s,e,t])=>{const x=Math.max(s,a),y=Math.min(e,b);return y>x?[[x,y,t]]:[]});
+ for(const [a,b] of keptTimes(edit)){
+   const w=clip(words,a,b),p=words.length?[]:clip(phrases,a,b);
+   const cues=captionCues(w,p).map(([s,e,t])=>[Math.max(a,s),Math.min(b,e),t]).filter(([s,e])=>e>s);
+   result.words.push(...w);result.phrases.push(...(words.length?cues:p));result.cues.push(...cues);
+ }
+ return result;
 }

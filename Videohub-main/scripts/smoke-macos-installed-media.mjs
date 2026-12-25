@@ -49,7 +49,7 @@ try {
   const index=JSON.parse(fs.readFileSync(path.resolve(path.dirname(executable),'../Resources/studio/STYLE-DOCS.json'),'utf8'));
   assert.equal(studio.styles.length,Object.keys(index.styles).length);
   const update=await (await call('/api/app-update')).json();
-  assert.equal(update.current,'0.1.13');
+  assert.equal(update.current,'0.1.14');
   console.log('PASS: DMG app copied to the disposable runner and unprivileged packaged desktop launch; no Chromium sandbox bypass.');
   const t=await (await call('/api/studio/transcribe?name=videohub-speech.wav&lang=en',
     {method:'POST',headers:{'content-type':'application/octet-stream',origin},body:fs.readFileSync(fixture)},150000)).json();

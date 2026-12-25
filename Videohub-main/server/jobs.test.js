@@ -8,6 +8,8 @@ import { randomUUID } from 'node:crypto';
 import { refersToHub, isInside } from './util.js';
 import { ENCODERS, LABELS, PROBE_ORDER, encoderEnv } from './encoders.js';
 import { PLAYBACK_SPEEDS, playbackSpeed, versionSpeed } from '../ui/playback-speed.js';
+import { buildTrimGraph,editFacts } from './timeline-edit.js';
+import { emptyEdit,removeInterval } from '../ui/review/trim-model.js';
 
 // Run the actual queue with in-memory files and fake child processes: never renders a film.
 const code = fs.readFileSync(new URL('./jobs.js', import.meta.url), 'utf8')
@@ -41,7 +43,7 @@ function harness(platform = {}) {
     readJson: (file, fallback) => file.endsWith('project.json') ? { render: { workers } }
       : file.endsWith('manifest.json') ? { dur: 2, fps: 60, chunkFrames: 120, chunkSec: 2 } : fallback,
     writeJson() {}, config: () => ({ maxParallelRenders: maxParallel, render: { encoder } }), ENCODERS, LABELS, PROBE_ORDER, encoderEnv, project: id => projects.get(id),
-    PLAYBACK_SPEEDS, playbackSpeed, versionSpeed, readHookText: () => null, usesLegacyRemotionCaptions: () => false,
+    PLAYBACK_SPEEDS, playbackSpeed, versionSpeed, readHookText: () => null, usesLegacyRemotionCaptions:()=>false,readTimelineEdit:()=>null,editFacts,buildTrimGraph,liveInfo:async()=>({ok:true,fps:60,dur:2}),
     guardState: () => guard, guardTrack: () => { }, guardUntrack: () => { }, ramHogsNow: async () => [], ramNote: () => null,
     vhDir: p => path.join(p.path, '.videohub'), listNotes: () => [], updateNote() {},
     linkOutput: () => null, rescanProject: async () => {}, now: () => new Date().toISOString(),
@@ -126,7 +128,7 @@ test('the selected output speed travels with the job and retimes picture and aud
   const { job } = await renderUpToSound(h, { playbackSpeed: 1.7 });
   const mux = h.children.at(-1), mix = mux.args.at(-1);
   await h.close(mux);
-  await h.close(h.children.at(-1), '{"streams":[{"width":1080,"height":1920,"r_frame_rate":"30/1"}]}');
+  await h.close(h.children.at(-1), '{"streams":[{"codec_type":"video","width":1080,"height":1920,"r_frame_rate":"30/1"},{"codec_type":"audio"}]}');
   const retime = h.children.at(-1);
   assert.equal(job.playbackSpeed, 1.7);
   assert.equal(retime.args[retime.args.indexOf('-i') + 1], mix);
@@ -146,7 +148,7 @@ test('a queued hook keeps its saved timing and position and is drawn before reti
   saved = { ...saved, text: 'Saved later', x: .9 };
   assert.equal(job.hookText.text, 'First hook');
   await h.close(h.children.at(-1));
-  await h.close(h.children.at(-1), '{"streams":[{"width":1080,"height":1920,"r_frame_rate":"30/1"}]}');
+  await h.close(h.children.at(-1), '{"streams":[{"codec_type":"video","width":1080,"height":1920,"r_frame_rate":"30/1"},{"codec_type":"audio"}]}');
   const png = h.children.at(-1);
   assert.match(png.args[0], /hook-image\.js$/);
   await h.close(png);
@@ -359,7 +361,7 @@ test('CC is captured when the user starts a normal render and burned only when e
   burnIn = false;
   assert.equal(job.captionCues[0][2], 'Synced words');
   await h.close(h.children.at(-1));
-  await h.close(h.children.at(-1), '{"streams":[{"width":720,"height":1280,"r_frame_rate":"30/1"}]}');
+  await h.close(h.children.at(-1), '{"streams":[{"codec_type":"video","width":720,"height":1280,"r_frame_rate":"30/1"},{"codec_type":"audio"}]}');
   const encode = h.children.at(-1);
   assert.match(encode.args[encode.args.indexOf('-filter_complex') + 1], /ass=filename=captions\.ass/);
   assert.ok(encode.args.includes('copy'), 'copy the audio unchanged');
@@ -384,4 +386,21 @@ test('the Edit CC choice works on a new project and overrides a saved choice', a
   const off = await h.create({project:'p2',mode:'full',burnCaptions:false});
   assert.equal(off.captionCues, undefined);
   assert.equal(off.env.VIDEOHUB_MANAGED_CC, '1');
+});
+
+test('saved cut snapshot reaches final mux after captions and before playback speed',async()=>{
+ let saved=removeInterval(emptyEdit(60,2),30,60);
+ const h=harness({readTimelineEdit:()=>saved,exportCaptionCues:()=>[[0,1,'Caption']],captionAss:c=>JSON.stringify(c)});
+ h.files.add(path.join(h.projects.get('p1').path,'audio','mix.wav'));
+ const {job}=await renderUpToSound(h,{burnCaptions:true,playbackSpeed:2});
+ saved=emptyEdit(60,2);
+ assert.deepEqual(Array.from(job.timelineEdit.removed[0]),[30,60]);
+ await h.close(h.children.at(-1));await h.close(h.children.at(-1),'{"streams":[{"codec_type":"video","width":720,"height":1280,"r_frame_rate":"60/1"},{"codec_type":"audio"}]}');
+ const encode=h.children.at(-1),graph=encode.args[encode.args.indexOf('-filter_complex')+1];
+ assert.match(graph,/ass=filename=captions\.ass\[captioned\];\[captioned\]split=2/);
+ assert.match(graph,/trim=start_frame=0:end_frame=30/);assert.match(graph,/trim=start_frame=60:end_frame=120/);
+ assert.match(graph,/atrim=start=0\.000000000:end=0\.500000000/);
+ assert.match(graph,/concat=n=2:v=1:a=1\[trimmed\]\[trimmedAudio\]/);
+ assert.match(graph,/\[trimmedAudio\]atempo=2\[pacedAudio\]/);
+ await h.close(encode);assert.equal(h.get(job.id).state,'done');
 });

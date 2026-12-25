@@ -296,6 +296,7 @@
             <option value="buzz">Why the Nightstand Buzzes</option>
             <option value="gear">What a Lower Bike Gear Changes</option>
           </select>
+          <select id="explainer-pro-anatomy-sex" aria-label="Anatomy body" hidden><option value="male" selected>Male</option><option value="female">Female</option></select>
           <input id="explainer-pro-seek" type="range" min="0" max="0" value="0" aria-label="Preview position" disabled>
           <button id="explainer-pro-guide" type="button" aria-controls="explainer-pro-document" aria-expanded="false">Style guide</button>
         </div>
@@ -313,6 +314,25 @@
         </div>
         <section id="3d-film-pro-document" class="style-document" aria-label="3D Film Pro style guide" tabindex="0" hidden></section>
         <p id="3d-film-pro-feedback" class="status" role="status"></p>
+      </dialog>
+      <dialog id="arc-lockin-assets-preview" class="panel style-dialog" aria-labelledby="arc-lockin-assets-title">
+        <div class="film-heading"><h2 id="arc-lockin-assets-title">arc LockIn Assets</h2><button id="arc-lockin-assets-close" type="button" aria-label="Close preview">x</button></div>
+        <canvas id="arc-lockin-assets-canvas" width="720" height="1280" aria-label="Arc spatial UI study"></canvas>
+        <div class="actions">
+          <button id="arc-lockin-assets-play" type="button" disabled>Play</button>
+          <button id="arc-lockin-assets-mute" type="button" aria-pressed="false" disabled>Mute</button>
+          <select id="arc-lockin-assets-study" aria-label="Arc asset study">
+            <option value="overview">Health overview - native gauges</option>
+            <option value="energy">Today Energy - native dot chart</option>
+            <option value="coach">Arc speaks - native mascot and pixel bubble</option>
+            <option value="stack">Spatial handoff - chart layers and Arc coach</option>
+          </select>
+          <select id="arc-lockin-assets-card-mode" aria-label="Chart background style"><option value="glass" selected>Cards: Transparent</option><option value="solid">Cards: Solid</option></select>
+          <input id="arc-lockin-assets-seek" type="range" min="0" max="0" value="0" aria-label="Preview position" disabled>
+          <button id="arc-lockin-assets-guide" type="button" aria-controls="arc-lockin-assets-document" aria-expanded="false">Style guide</button>
+        </div>
+        <section id="arc-lockin-assets-document" class="style-document" tabindex="0" hidden></section>
+        <p id="arc-lockin-assets-feedback" class="status" role="status"></p>
       </dialog>
       <dialog id="paper-systems-preview" class="panel style-dialog" aria-labelledby="paper-systems-title">
         <div class="film-heading"><h2 id="paper-systems-title">Paper Systems</h2><button id="paper-systems-close" type="button" aria-label="Close preview">x</button></div>
@@ -341,6 +361,7 @@
             <option value="highway">Highway Crosswind</option>
             <option value="potatoes">Potatoes in the Cupboard and Fridge</option>
           </select>
+          <select id="diagram-motion-anatomy-sex" aria-label="Anatomy body" hidden><option value="male" selected>Male</option><option value="female">Female</option></select>
           <input id="diagram-motion-seek" type="range" min="0" max="0" value="0" aria-label="Preview position" disabled>
           <button id="diagram-motion-guide" type="button" aria-controls="diagram-motion-document" aria-expanded="false">Style guide</button>
         </div>
@@ -353,6 +374,8 @@
         <div class="actions">
           <button id="gym-explainer-play" type="button" disabled>Play</button>
           <button id="gym-explainer-mute" type="button" aria-pressed="false" disabled>Mute</button>
+          <select id="gym-explainer-model" aria-label="Gym Explainer 3D model"><option value="pro" selected>3D Pro</option><option value="basic">3D Basic</option></select>
+          <select id="gym-explainer-sex" aria-label="3D Pro body"><option value="male" selected>Male</option><option value="female">Female</option></select>
           <select id="gym-explainer-study" aria-label="Gym Explainer film">
             <option value="bench-split">Bench Press Comparison</option>
             <option value="cable-pushdown">Cable Ratios</option>
@@ -360,7 +383,7 @@
             <option value="pull-up">Pull-up Range</option>
             <option value="dumbbell-press">Dumbbell Press</option>
           </select>
-          <select id="gym-explainer-hair" aria-label="Gym Explainer hair"><option value="off">Bald</option><option value="on">Hair</option></select>
+          <select id="gym-explainer-hair" aria-label="3D Basic character variant" hidden><option value="off">Bald</option><option value="on">Hair</option></select>
           <input id="gym-explainer-seek" type="range" min="0" max="0" value="0" aria-label="Preview position" disabled>
           <button id="gym-explainer-guide" type="button" aria-controls="gym-explainer-document" aria-expanded="false">Style guide</button>
         </div>
@@ -390,6 +413,9 @@
           <button id="vox-play" type="button" disabled>Play</button>
           <button id="vox-mute" type="button" aria-pressed="false" disabled>Mute</button>
           <select id="vox-study" aria-label="Vox study">
+            <option value="collage">Lighthouse Signals - Editorial Collage</option>
+            <option value="cyanotype">Paper That Remembers Light - Cyanotype</option>
+            <option value="funicular">Up the Hill - Cable Railway</option>
             <option value="files">Two of Three · Interface and data</option>
             <option value="greenwich">Why Greenwich? · Geography</option>
             <option value="people">The Spare Key · Pixel People</option>
